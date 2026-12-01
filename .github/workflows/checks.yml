@@ -115,6 +115,22 @@ jobs:
       - name: check-jobs mutation arms
         run: npm run test:jobs
 
+  demos:
+    name: every demo page is short, real and complete
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      # Dependency-free (node:fs/path only), like the jobs job, so no install.
+      # DIVE-9724: the app reads a listing's demo LIVE from this repo, so a demo
+      # with a missing screen or a 5-minute video reaches buyers with no release.
+      - name: check-demos (schema, files, sizes, faststart, index agrees)
+        run: npm run check:demos
+      - name: check-demos mutation arms
+        run: npm run test:demos
+
   teams:
     name: team templates match their index, and their skills exist
     runs-on: ubuntu-latest

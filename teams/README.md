@@ -29,6 +29,7 @@ box on its next `5dive team ls`, with no release. That is the whole point.
 | `<slug>.5dive.yaml` | one template |
 | `SCHEMA-v2.md` | the schema those templates are written against |
 | `photos/<slug>.webp` | the team's group photo, the card the Mini App and the dashboard show |
+| `demos/<slug>/` | the team's optional demo page («Learn more: how this team works»), named by the entry's `demo`; see [../DEMO.md](../DEMO.md) |
 
 Each `index.json` entry carries `path` and `schemaVersion`. An entry may also
 carry `aliases`: old slugs of a renamed team (`marketing` keeps `content-studio`,

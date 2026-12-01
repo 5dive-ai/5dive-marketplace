@@ -168,6 +168,7 @@
       "path": "teams/ecommerce.5dive.yaml",
       "schemaVersion": 2,
       "photo": "teams/photos/dropshipping.webp",
+      "demo": "teams/demos/ecommerce/demo.json",
       "loop": {
         "owner": "clip",
         "id": "weekly-shop-plan",
