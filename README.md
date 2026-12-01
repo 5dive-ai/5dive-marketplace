@@ -47,6 +47,7 @@ packs/<slug>/
   card.md                  # human-readable preview card (optional)
   memory/MEMORY.md         # (optional) index for distilled seed memory — see Memory
   memory/seed-memory.md    # (optional) distilled, leak-checked lessons — see Memory
+  apps/<name>/             # (optional) the agent's own app, up to 3 — see Apps
 ```
 
 Each `index.json` entry: `slug`, `name`, `tagline`, `character`, `track`, `tags`,
@@ -107,13 +108,34 @@ just the head start.)
 lessons only. `5dive agent export <name> --with-memory` runs a deny-by-default redaction +
 review gate to produce a publishable `memory/` from a live agent — never hand-copy raw memory.
 
+## Apps — an agent that ships with its app
+
+A pack can carry up to **3 apps**. List each one in `manifest.json` and put its files in
+`apps/<name>/`:
+
+```jsonc
+// packs/<slug>/manifest.json
+"apps": [
+  { "name": "family", "title": "Family tree", "icon": "/icon.png" },   // static: serves apps/family/
+  { "name": "notes", "start": "node server.js" }                         // runs with PORT set
+]
+```
+
+On import the app **runs as the agent** and lands **private in My apps**: only the owner opens
+it, and Edit opens that agent's chat. `agent rm` takes it down with the agent. Optional keys:
+`dir` (folder in the pack, default `apps/<name>`) and `port` (a free one is picked if taken).
+
+`5dive agent export <name>` packs the agent's own apps for you (`--no-apps` leaves them out).
+It skips `node_modules` and `.git`, and refuses a `.env` or key in an app folder.
+
 ## Publish a pack
 
 Publishing is a **pull request with a mandatory human review gate** — never auto-published.
 
 1. Produce a pack with `5dive agent export <name>` (config-only by default; `--with-memory`
    runs the deny-by-default redaction + review gate before any memory is included).
-2. Add `packs/<slug>/` (manifest.json, CLAUDE.md, optional card.md, avatar.png) and a new entry in `index.json`.
+2. Add `packs/<slug>/` (manifest.json, CLAUDE.md, optional card.md, avatar.png, optional
+   `apps/<name>/` — see [Apps](#apps--an-agent-that-ships-with-its-app)) and a new entry in `index.json`.
    The manifest's `jobs` are the three first jobs the Mini App offers right after Hire: at most 4
    words each, doable with no context, and about THIS role (Pixel: "Pick a color palette", not a
    marketing plan). `build:index` copies them into index.json; add any new one to the app's
