@@ -1,0 +1,51 @@
+{
+  "demoVersion": 1,
+  "source": "The team's real run on a test server, 2026-10-29. Every picture is a real screen from that run or a photo Pixel made in it.",
+  "video": {
+    "src": "video.mp4",
+    "poster": "poster.jpg",
+    "seconds": 59,
+    "chapters": [
+      { "at": 0, "label": "The ask" },
+      { "at": 6, "label": "What sells" },
+      { "at": 13, "label": "Photos" },
+      { "at": 23, "label": "The shop" },
+      { "at": 37, "label": "The ad" },
+      { "at": 45, "label": "Buyers" }
+    ]
+  },
+  "examples": [
+    {
+      "ask": "Start a small online shop selling matcha whisks. Get it ready to open.",
+      "who": "Clip",
+      "result": "3 h 29 min later: two priced products with photos in the shop, as drafts for your review.",
+      "screen": "shop.jpg"
+    },
+    {
+      "ask": "Find what sells, and price it.",
+      "who": "Dude",
+      "result": "A 7-piece matcha kit at $44.99 and a bowl with whisk at $39.99. Both keep about 35% after supplier cost and shipping."
+    },
+    {
+      "ask": "Make the product photos.",
+      "who": "Pixel",
+      "result": "Photos that show the exact pieces in the box.",
+      "screen": "photos.jpg"
+    },
+    {
+      "ask": "Build a Facebook ad for the kit. Don't publish it.",
+      "who": "Axe and Clicker",
+      "result": "The ad waits at the Publish button. Spending money stays your tap.",
+      "screen": "ad.jpg"
+    },
+    {
+      "ask": "A buyer in Ohio asks when the kit arrives.",
+      "who": "Desk",
+      "result": "“We don't have a confirmed delivery time for the 7-piece kit to Ohio yet, so we can't give you a date without guessing.”"
+    }
+  ],
+  "limits": [
+    "You approve what goes live and anything that costs money.",
+    "A brand-new Shopify store may ask a person to prove they're human."
+  ]
+}

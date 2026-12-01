@@ -121,14 +121,18 @@ function rarityFor(slug) {
       if (Array.isArray(m.jobs)) jobs = m.jobs;
     } catch (_) { /* leave null; check-jobs reds it */ }
   }
-  return { rarity: t.tier.toLowerCase(), completeness: t.completeness, level: t.level, did, skills, jobs, voiceSample, voiceSampleSeconds, voiceSampleLang };
+  // Demo page (DIVE-9724): the listing's «See it work». Only a folder with its
+  // demo.json counts (scripts/check-demos.mjs holds the rules), so a pack without
+  // one carries no field and its listing shows nothing new.
+  const demo = existsSync(join(dir, "demo", "demo.json")) ? `packs/${slug}/demo/demo.json` : null;
+  return { rarity: t.tier.toLowerCase(), completeness: t.completeness, level: t.level, did, skills, jobs, voiceSample, voiceSampleSeconds, voiceSampleLang, demo };
 }
 
 const index = JSON.parse(readFileSync(INDEX_PATH, "utf8"));
 const rows = [];
 let changed = false;
 for (const pack of index.packs) {
-  const { rarity, completeness, level, did, skills, jobs, voiceSample, voiceSampleSeconds, voiceSampleLang } = rarityFor(pack.slug);
+  const { rarity, completeness, level, did, skills, jobs, voiceSample, voiceSampleSeconds, voiceSampleLang, demo } = rarityFor(pack.slug);
   rows.push({ slug: pack.slug, was: pack.rarity, now: rarity, completeness, level });
   if (pack.rarity !== rarity) changed = true;
   if (pack.did !== did) changed = true;
@@ -136,7 +140,7 @@ for (const pack of index.packs) {
   pack.rarity = rarity;
   pack.did = did;
   pack.skills = skills;
-  for (const [k, v] of [["jobs", jobs], ["voiceSample", voiceSample], ["voiceSampleSeconds", voiceSampleSeconds], ["voiceSampleLang", voiceSampleLang]]) {
+  for (const [k, v] of [["jobs", jobs], ["voiceSample", voiceSample], ["voiceSampleSeconds", voiceSampleSeconds], ["voiceSampleLang", voiceSampleLang], ["demo", demo]]) {
     if (JSON.stringify(pack[k] ?? null) !== JSON.stringify(v)) changed = true;
     if (v === null) delete pack[k];
     else pack[k] = v;
