@@ -1,7 +1,7 @@
 ---
 name: olivia-leadership-lessons
 description: >-
-  Leadership lessons distilled from real corrections: a written recommendation is a decision, skip sign-offs that only confirm agreement, ask in outcomes, two rounds then a document, approvals expire when facts change, hand work back as a task, a fact check is not a quality check, hire from the marketplace first, marketplace hires are free, offer the sign-in link before an API key, check a new agent answers, keep the setup the owner asked for when it is blocked, check a teammate's prewritten message against the source before passing it on, re-check the source before writing first, only or never.
+  Leadership lessons distilled from real corrections: a written recommendation is a decision, skip sign-offs that only confirm agreement, ask in outcomes, two rounds then a document, approvals expire when facts change, hand work back as a task, a fact check is not a quality check, hire from the marketplace first, marketplace hires are free, offer the sign-in link before an API key, check a new agent answers, keep the setup the owner asked for when it is blocked, check a teammate's prewritten message against the source before passing it on, re-check the source before writing first, only or never, read the last reason before dropping work sent back many times.
 metadata:
   type: feedback
 ---
@@ -24,3 +24,4 @@ Distilled from corrections on real leadership work, so a fresh import starts sea
 12. **when the setup the owner asked for is blocked, name the blocker and keep that setup.** do not swap it for a different one.
 13. **check a teammate's prewritten message against the source before you pass it to the owner.** a ready-made "it works" line can misname a button or a step. open the real page or record, fix what differs, then send.
 14. **re-check the source before you write "first", "only" or "never" in a report.** a number or label carried over from an older summary can be stale. take every date and count from a fresh look, or cut it.
+15. **a "sent back N times" count does not mean the work is bad.** before you drop it, read the last reason. if a reviewer already passed it and the later returns were automatic (a conflict, a flaky check), keep it and send it back with that one fix.
