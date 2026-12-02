@@ -17,6 +17,7 @@ import { readFileSync, writeFileSync, existsSync, readdirSync } from "node:fs";
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
+import { appEntries, problems as appProblems } from "./check-apps.mjs";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(__dirname, "..");
@@ -146,6 +147,21 @@ for (const pack of index.packs) {
     else pack[k] = v;
   }
 }
+// DIVE-9816: the apps marketplace. apps[] is wholly derived from apps/<slug>/
+// (listing.json + the unpacked app), so it is never hand-edited here; check-apps.mjs
+// holds the rules and reds a broken listing (which is left out of the index).
+const apps = appEntries(ROOT);
+if (appProblems.length) {
+  console.error(`apps/ has listings that are not safe to install (npm run check:apps):\n  ${appProblems.join("\n  ")}`);
+  process.exit(1);
+}
+if (JSON.stringify(index.apps ?? []) !== JSON.stringify(apps)) {
+  changed = true;
+  rows.push({ slug: "apps[]", was: `${(index.apps ?? []).length} app(s)`, now: `${apps.length} app(s)`, completeness: "-", level: "-" });
+}
+if (apps.length) index.apps = apps;
+else delete index.apps;
+
 // Reflect the last build date so the catalog timestamp tracks regeneration.
 const everyDir = readdirSync(PACKS_DIR, { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name);
 const missing = everyDir.filter((d) => !index.packs.some((p) => p.slug === d));

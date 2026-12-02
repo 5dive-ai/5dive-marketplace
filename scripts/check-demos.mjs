@@ -10,8 +10,9 @@
 //
 // Dependency-free (node:fs/path only), like check-jobs, so CI needs no install.
 //   node scripts/check-demos.mjs [--root <dir>]
-import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, realpathSync, statSync } from "node:fs";
 import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 
 const args = process.argv.slice(2);
 const ROOT = args[0] === "--root" && args[1] ? args[1] : process.cwd();
@@ -35,7 +36,8 @@ const FILE_RE = /^[a-z0-9][a-z0-9._-]{0,63}$/;
 const IMAGE_EXT = /\.(jpg|jpeg|png|webp)$/;
 const KEYS = new Set(["demoVersion", "title", "source", "video", "examples", "limits"]);
 
-const problems = [];
+// Exported so check-apps.mjs runs the same rules on an app listing's demo/ (DIVE-9816).
+export const problems = [];
 const bad = (where, what) => problems.push(`${where}: ${what}`);
 const str = (v, max) => typeof v === "string" && v.trim().length > 0 && v.length <= max;
 
@@ -125,35 +127,41 @@ function dirs(p) {
   return existsSync(p) ? readdirSync(p).filter((n) => statSync(join(p, n)).isDirectory()) : [];
 }
 
-// Agent packs: packs/<id>/demo/.
-let n = 0;
-for (const id of dirs(join(ROOT, "packs"))) {
-  const dir = join(ROOT, "packs", id, "demo");
-  if (!existsSync(dir)) continue;
-  n++;
-  checkDemoDir(`packs/${id}/demo`, dir);
+// Imported by check-apps.mjs for checkDemoDir only; the repo sweep runs when called directly.
+function main() {
+  // Agent packs: packs/<id>/demo/.
+  let n = 0;
+  for (const id of dirs(join(ROOT, "packs"))) {
+    const dir = join(ROOT, "packs", id, "demo");
+    if (!existsSync(dir)) continue;
+    n++;
+    checkDemoDir(`packs/${id}/demo`, dir);
+  }
+
+  // Teams: teams/demos/<slug>/, and teams/index.json names each one and only those.
+  const teamsIndexPath = join(ROOT, "teams", "index.json");
+  const companies = existsSync(teamsIndexPath) ? JSON.parse(readFileSync(teamsIndexPath, "utf8")).companies ?? [] : [];
+  const named = new Map();
+  for (const c of companies) {
+    if (c.demo === undefined) continue;
+    const want = `teams/demos/${c.slug}/demo.json`;
+    if (c.demo !== want) bad(`teams/index.json ${c.slug}`, `demo must be ${want}, got ${JSON.stringify(c.demo)}`);
+    named.set(c.slug, c.demo);
+  }
+  for (const slug of dirs(join(ROOT, "teams", "demos"))) {
+    n++;
+    if (!named.has(slug)) bad(`teams/demos/${slug}`, "no team in teams/index.json names this demo (its slug or its demo field is wrong)");
+    checkDemoDir(`teams/demos/${slug}`, join(ROOT, "teams", "demos", slug));
+  }
+  for (const [slug, p] of named) if (!existsSync(join(ROOT, p))) bad(`teams/index.json ${slug}`, `demo ${p} does not exist`);
+
+  if (problems.length) {
+    console.error(`check-demos: ${problems.length} problem(s)`);
+    for (const p of problems) console.error(`  - ${p}`);
+    process.exit(1);
+  }
+  console.log(`check-demos: ${n} demo(s) ok`);
 }
 
-// Teams: teams/demos/<slug>/, and teams/index.json names each one and only those.
-const teamsIndexPath = join(ROOT, "teams", "index.json");
-const companies = existsSync(teamsIndexPath) ? JSON.parse(readFileSync(teamsIndexPath, "utf8")).companies ?? [] : [];
-const named = new Map();
-for (const c of companies) {
-  if (c.demo === undefined) continue;
-  const want = `teams/demos/${c.slug}/demo.json`;
-  if (c.demo !== want) bad(`teams/index.json ${c.slug}`, `demo must be ${want}, got ${JSON.stringify(c.demo)}`);
-  named.set(c.slug, c.demo);
-}
-for (const slug of dirs(join(ROOT, "teams", "demos"))) {
-  n++;
-  if (!named.has(slug)) bad(`teams/demos/${slug}`, "no team in teams/index.json names this demo (its slug or its demo field is wrong)");
-  checkDemoDir(`teams/demos/${slug}`, join(ROOT, "teams", "demos", slug));
-}
-for (const [slug, p] of named) if (!existsSync(join(ROOT, p))) bad(`teams/index.json ${slug}`, `demo ${p} does not exist`);
-
-if (problems.length) {
-  console.error(`check-demos: ${problems.length} problem(s)`);
-  for (const p of problems) console.error(`  - ${p}`);
-  process.exit(1);
-}
-console.log(`check-demos: ${n} demo(s) ok`);
+// realpath both: a symlinked checkout makes import.meta.url the real path.
+if (process.argv[1] && realpathSync(fileURLToPath(import.meta.url)) === realpathSync(process.argv[1])) main();
