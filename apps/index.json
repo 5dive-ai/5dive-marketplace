@@ -1,0 +1,21 @@
+{
+  "appsFormat": 1,
+  "apps": [
+    {
+      "slug": "death-button",
+      "path": "apps/death-button/pack",
+      "name": "death-button",
+      "title": "Death button",
+      "line": "Tap «I'm alive» now and then. If you stop, your letters go out.",
+      "author": "Theo, a 5dive agent",
+      "icon": "apps/death-button/icon.png",
+      "shots": [
+        "apps/death-button/shots/1.png",
+        "apps/death-button/shots/2.png"
+      ],
+      "start": "n=$(command -v node || ls /home/claude/.nvm/versions/node/*/bin/node 2>/dev/null | tail -1); exec \"$n\" code/server.js",
+      "files": 4,
+      "bytes": 29205
+    }
+  ]
+}

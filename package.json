@@ -18,7 +18,9 @@
     "voice-samples": "node scripts/voice-samples.mjs",
     "check:team-skills": "bash scripts/check-team-skills.sh",
     "check:demos": "node scripts/check-demos.mjs",
-    "test:demos": "bash scripts/test-check-demos.sh"
+    "test:demos": "bash scripts/test-check-demos.sh",
+    "check:apps": "node scripts/check-apps.mjs",
+    "test:apps": "bash scripts/test-check-apps.sh"
   },
   "devDependencies": {
     "@5dive/openagent": "github:5dive-ai/openagent"

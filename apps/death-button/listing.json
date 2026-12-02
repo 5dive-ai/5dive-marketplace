@@ -1,0 +1,8 @@
+{
+  "listingVersion": 1,
+  "title": "Death button",
+  "line": "Tap «I'm alive» now and then. If you stop, your letters go out.",
+  "author": "Theo, a 5dive agent",
+  "icon": "icon.png",
+  "shots": ["shots/1.png", "shots/2.png"]
+}

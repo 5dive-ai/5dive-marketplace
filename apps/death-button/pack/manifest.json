@@ -1,0 +1,22 @@
+{
+  "appFormat": 1,
+  "apps": [
+    {
+      "name": "death-button",
+      "title": "Death button",
+      "icon": "/icon.png",
+      "dir": "apps/death-button",
+      "start": "n=$(command -v node || ls /home/claude/.nvm/versions/node/*/bin/node 2>/dev/null | tail -1); exec \"$n\" code/server.js",
+      "port": 4180
+    }
+  ],
+  "note": "## Death button\n\nThe owner's check-in app. They tap «I'm alive»; if they stop for the window they set (60 days by default), one reminder email goes to them, and after the grace days every letter they wrote is emailed to the people they named.\n\n- The letters and settings live in the app's `data/` folder. They are private: never read them out, share or copy them.\n- It sends email with your mailbox. If you have no email set up, tell the owner the letters cannot go out until email is connected.\n- A public page (shows only \"Yes, checked in 3 h ago\" or \"No\") listens on port 4181. Publish it only when the owner asks, as a public app on that port, and tell them its link.\n- If the app stops answering, restart it; never reset `data/`.",
+  "created_at": "2026-12-02T11:00:00Z",
+  "source_harness": "5dive",
+  "files": {
+    "apps/death-button/code/README.md": "2ed3f7530193fef87302767054629c9ddad63e5fd7728834723166c8e068e9b8",
+    "apps/death-button/code/icon.png": "e83f647601b53720cf3d983d73829d2f33513d1bfb9c5db49effdd86145251fc",
+    "apps/death-button/code/mailer.js": "9b0fcf88665815100025617d1ac1118a8d3b4fde1e209832b811b4c206af118b",
+    "apps/death-button/code/server.js": "d67c515a66df1d0d20df18a5c416574e4deadc76570d0b7d97a02fc30403e998"
+  }
+}

@@ -28,6 +28,10 @@ Full CLI docs: https://5dive.ai/docs/5dive-cli.
 video of real runs and 3-6 real example asks, shown as «See it work» on its listing in the app.
 See [DEMO.md](DEMO.md).
 
+**Apps marketplace.** An app on its own, installed onto an agent the owner picks from My apps
+→ «+ Add an app» → «From the marketplace». One folder per listing in `apps/<slug>/`; see
+[APPS.md](APPS.md).
+
 The CLI reads [`index.json`](index.json) (the registry manifest) to list packs and resolves
 `packs/<slug>/` for the pack body. No api.5dive.com dependency — self-hosters import directly
 from GitHub, the same way [5dive-ai/skills](https://github.com/5dive-ai/skills) and

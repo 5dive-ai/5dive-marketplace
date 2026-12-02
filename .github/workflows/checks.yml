@@ -131,6 +131,24 @@ jobs:
       - name: check-demos mutation arms
         run: npm run test:demos
 
+  apps:
+    name: every listed app is safe to install and the index lists it
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      # Dependency-free (node:fs/path/crypto only), so no install. DIVE-9816: the app
+      # installs a listing straight from this repo (`5dive route import <slug>`), so a
+      # listing with a secret, an owner's data/ or a drifted file reaches a customer's
+      # server with no release in front of it. The job summary shows what each app
+      # runs: read it before you merge.
+      - name: check-apps (secrets, data/ refused, size cap, files match the manifest)
+        run: npm run check:apps
+      - name: check-apps mutation arms
+        run: npm run test:apps
+
   teams:
     name: team templates match their index, and their skills exist
     runs-on: ubuntu-latest

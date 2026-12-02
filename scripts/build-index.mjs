@@ -17,6 +17,7 @@ import { readFileSync, writeFileSync, existsSync, readdirSync } from "node:fs";
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
+import { appEntries, problems as appProblems } from "./check-apps.mjs";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(__dirname, "..");
@@ -146,6 +147,30 @@ for (const pack of index.packs) {
     else pack[k] = v;
   }
 }
+// DIVE-9816: the apps marketplace. apps[] is wholly derived from apps/<slug>/
+// (listing.json + the unpacked app), so it is never hand-edited here; check-apps.mjs
+// holds the rules and reds a broken listing (which is left out of the index).
+const apps = appEntries(ROOT);
+if (appProblems.length) {
+  console.error(`apps/ has listings that are not safe to install (npm run check:apps):\n  ${appProblems.join("\n  ")}`);
+  process.exit(1);
+}
+if (JSON.stringify(index.apps ?? []) !== JSON.stringify(apps)) {
+  changed = true;
+  rows.push({ slug: "apps[]", was: `${(index.apps ?? []).length} app(s)`, now: `${apps.length} app(s)`, completeness: "-", level: "-" });
+}
+if (apps.length) index.apps = apps;
+else delete index.apps;
+// The same list on its own, for the app's catalogue sheet: a phone reads a few KB, not every
+// pack's storefront copy (and a preview can stand in for it, as for teams/index.json).
+const APPS_INDEX_PATH = join(ROOT, "apps", "index.json");
+const appsIndex = apps.length ? JSON.stringify({ appsFormat: 1, apps }, null, 2) + "\n" : null;
+const appsIndexNow = existsSync(APPS_INDEX_PATH) ? readFileSync(APPS_INDEX_PATH, "utf8") : null;
+if (appsIndex !== appsIndexNow) {
+  changed = true;
+  rows.push({ slug: "apps/index.json", was: appsIndexNow ? "stale" : "missing", now: "rebuilt", completeness: "-", level: "-" });
+}
+
 // Reflect the last build date so the catalog timestamp tracks regeneration.
 const everyDir = readdirSync(PACKS_DIR, { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name);
 const missing = everyDir.filter((d) => !index.packs.some((p) => p.slug === d));
@@ -228,4 +253,5 @@ if (process.argv.includes("--check")) {
 
 const serialized = JSON.stringify(index, null, 2) + "\n";
 writeFileSync(INDEX_PATH, serialized);
+if (appsIndex) writeFileSync(APPS_INDEX_PATH, appsIndex);
 console.log("computed rarity from persona.yaml (was -> now):\n" + table);
