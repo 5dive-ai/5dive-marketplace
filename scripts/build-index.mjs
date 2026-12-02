@@ -161,6 +161,15 @@ if (JSON.stringify(index.apps ?? []) !== JSON.stringify(apps)) {
 }
 if (apps.length) index.apps = apps;
 else delete index.apps;
+// The same list on its own, for the app's catalogue sheet: a phone reads a few KB, not every
+// pack's storefront copy (and a preview can stand in for it, as for teams/index.json).
+const APPS_INDEX_PATH = join(ROOT, "apps", "index.json");
+const appsIndex = apps.length ? JSON.stringify({ appsFormat: 1, apps }, null, 2) + "\n" : null;
+const appsIndexNow = existsSync(APPS_INDEX_PATH) ? readFileSync(APPS_INDEX_PATH, "utf8") : null;
+if (appsIndex !== appsIndexNow) {
+  changed = true;
+  rows.push({ slug: "apps/index.json", was: appsIndexNow ? "stale" : "missing", now: "rebuilt", completeness: "-", level: "-" });
+}
 
 // Reflect the last build date so the catalog timestamp tracks regeneration.
 const everyDir = readdirSync(PACKS_DIR, { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name);
@@ -244,4 +253,5 @@ if (process.argv.includes("--check")) {
 
 const serialized = JSON.stringify(index, null, 2) + "\n";
 writeFileSync(INDEX_PATH, serialized);
+if (appsIndex) writeFileSync(APPS_INDEX_PATH, appsIndex);
 console.log("computed rarity from persona.yaml (was -> now):\n" + table);

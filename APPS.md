@@ -49,7 +49,7 @@ apps/<slug>/
    out, and a file that looks like a secret refuses the export.
 2. `mkdir -p apps/<slug>/pack && tar -xzf <app>.app.tar.gz -C apps/<slug>/pack`
 3. Add `listing.json`, the icon and the shots.
-4. `npm run build:index` (writes the listing into `index.json` `apps[]`), then open a PR.
+4. `npm run build:index` (writes the listing into `index.json` `apps[]` and `apps/index.json`, which the app reads), then open a PR.
 
 ## Rules (`npm run check:apps` enforces them; CI runs it on every PR)
 
