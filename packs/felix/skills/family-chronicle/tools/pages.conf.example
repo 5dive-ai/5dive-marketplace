@@ -1,0 +1,14 @@
+# Report → pages check for the chronicler. Paths: from the family folder, or absolute.
+# setup.sh creates it, branch-add.sh adds branches. The pages-check.sh hook reads only this file.
+site_dir=/srv/sites/NAME/family-xxxx      # where the family site lives
+site_url=https://DOMAIN/s/NAME/family-xxxx/ # site address (for screenshots and the 200 check)
+tz=Europe/Warsaw                           # owner's time zone (the "updated" date)
+lang=pl                                    # site language (html lang)
+tree=tree.html                             # full tree
+news=news.json                             # "What's new" feed
+gedcom=drevo.ged                           # GEDCOM download (gedcom-export.py)
+labels=dokument|wspomnienie rodziny|wersja|domysł   # document|family memory|version|guess, in the site's language
+nothing_found=nic nie znaleziono|nie znaleziono     # "nothing found" in the site's language (news-add.sh refuses it)
+# kin=son:<word>|daughter:<word>|…        # only if the language is not built into gedcom-export.py
+# branch | report | branch page | full-tree anchor
+branch=kowalscy|reports/kowalscy-report.md|kowalscy.html|tree.html#kowalscy

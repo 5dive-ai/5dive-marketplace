@@ -1,0 +1,51 @@
+#!/usr/bin/env bash
+# Mark findings as moved onto the pages (for pages-check.sh). Never without actually moving them.
+# pages-ack.sh <branch|memories|all> --seen          moved, and looked at a phone-width screenshot
+# pages-ack.sh <branch|memories|all> --nothing "why" nothing to move from the new section (goes to the log)
+# Before marking it checks: the branch page and the full tree were edited after the report, the header has "updated <today>",
+# no names of the living on the pages (living.txt), no invented example blocks left (data-demo);
+# warns about old units without conversion and stale "doesn't add up".
+set -u
+. "$(dirname "$0")/lib.sh"
+what=${1:-}; flag=${2:-}; why=${3:-}
+case "$flag" in --seen) ;; --nothing) [ -n "$why" ] || { echo "--nothing \"why\""; exit 2; } ;;
+  *) sed -n '2,7p' "$0"; exit 2 ;; esac
+[ -f "$C" ] || { echo "No $C: run $H/setup.sh"; exit 1; }
+mkdir -p "$A"; d=$(today); bad=0
+log() { echo "$(date -u '+%F %T') $*" >> "$A/log"; }
+
+ids=$what; [ "$what" = all ] && ids="$(branches | cut -d'|' -f1) memories"
+pages=$(cd "$S" 2>/dev/null && ls *.html "$NEWS" 2>/dev/null)
+
+# names of the living on the pages: refuse for every branch at once
+if [ "$flag" = --seen ] && [ -n "$pages" ]; then
+  hits=$(cd "$S" && living_hits $pages)
+  [ -n "$hits" ] && { echo "REFUSED: names of the living on the pages (living.txt), remove them:"; echo "$hits" | cut -c1-200; exit 1; }
+fi
+# the template's invented example family (data-demo blocks, "demo" feed lines): refuse until replaced or deleted
+if [ "$flag" = --seen ] && [ -n "$pages" ]; then
+  dh=$(cd "$S" && demo_hits $pages)
+  [ -n "$dh" ] && { echo "REFUSED: invented example blocks still on the pages: rewrite each with the family's own (from the wiki) or delete it:"; echo "$dh" | head -40; exit 1; }
+fi
+
+for id in $ids; do
+  if [ "$id" = memories ]; then
+    date +%s > "$A/memories"; log "memories $flag $why"; echo "memories: accepted"; continue
+  fi
+  line=$(branches | grep "^$id|") || { echo "$id: not in $C"; bad=1; continue; }
+  IFS='|' read -r _ rep page anchor <<<"$line"; r=$(abs "$rep"); p=$S/$page; t=$S/${anchor%%#*}
+  if [ "$flag" = --seen ]; then
+    err=""
+    [ "$(mtime "$p")" -ge "$(mtime "$r")" ] || err+=" page $page not edited after the report;"
+    [ "$(mtime "$t")" -ge "$(mtime "$r")" ] || err+=" full tree ${anchor%%#*} not edited after the report (new people?);"
+    grep -q "datetime=\"$d\"" "$p" || err+=" header of $page lacks \"updated $d\" (<time datetime=\"$d\">);"
+    if [ -n "$err" ]; then echo "$id: REFUSED:$err"; echo "  move it, or: pages-ack.sh $id --nothing \"why\""; bad=1; continue; fi
+    [ "$(mtime "$S/$NEWS")" -ge "$(mtime "$r")" ] || echo "$id: nothing new in the feed: right only if there was no finding (\"nothing found\" is not news)"
+  fi
+  rstate "$r" > "$A/$id"; log "$id $(cat "$A/$id") $flag $why"; echo "$id: accepted ($(cut -d' ' -f1 "$A/$id") sections)"
+done
+
+[ -n "$pages" ] && { s=$(lint_soft $pages); [ -n "$s" ] && { echo "Check:"; echo "$s"; }; }
+[ -n "$URL" ] && [ "$flag" = --seen ] && echo "Site: $(curl -s -o /dev/null -w '%{http_code}' "$URL") $URL"
+"$H/history.sh" commit "moved to pages: $*" >/dev/null 2>&1 || true
+exit $bad

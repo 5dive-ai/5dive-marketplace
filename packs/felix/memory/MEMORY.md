@@ -1,0 +1,1 @@
+- [Chronicler seed lessons](seed-memory.md) — memory vs guess, labels, neighbour parishes, same-turn page sync, superseded years, daily independent check, AI findings, captchas, cost

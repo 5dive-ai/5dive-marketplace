@@ -1,0 +1,36 @@
+# Shared by pages-check / pages-ack / news-add / branch-add. Include: . "$(dirname "$0")/lib.sh"
+export LC_ALL=C.UTF-8
+H=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)                 # tools folder
+F=${FAMILY_DIR:-$(cat "$HOME/.letopisets-family-dir" 2>/dev/null || echo "$HOME/family")}
+C=$F/pages.conf; A=$F/.pages-ack
+cget() { sed -n "s/^$1=//p" "$C" 2>/dev/null | head -1 | sed 's/[[:space:]]\+#.*//; s/[[:space:]]*$//'; }
+abs() { case $1 in /*) echo "$1";; *) echo "$F/$1";; esac; }
+branches() { sed -n 's/^branch=//p' "$C" 2>/dev/null; }          # id|report|page|anchor
+S=$(abs "$(cget site_dir)"); URL=$(cget site_url); TZN=$(cget tz); TZN=${TZN:-UTC}
+TREE=$(cget tree); TREE=${TREE:-tree.html}; NEWS=$(cget news); NEWS=${NEWS:-news.json}
+GED=$(cget gedcom); GED=${GED:-drevo.ged}                       # full-tree GEDCOM download (gedcom-export.py)
+today() { TZ=$TZN date +%F; }
+# report state: number of ALL "## " headings + short hash of the text
+rstate() { [ -f "$1" ] && echo "$(grep -c '^## ' "$1") $(sha256sum < "$1" | cut -c1-16)" || echo "0 -"; }
+mtime() { stat -c %Y "$1" 2>/dev/null || echo 0; }
+# names of the living (living.txt: "Name Surname" per line, owner first) → matches in files
+living_hits() { local L=$F/living.txt; [ -s "$L" ] || return 0
+  grep -hv '^\s*#' "$L" | sed '/^\s*$/d' > "$F/.living.tmp"; [ -s "$F/.living.tmp" ] || return 0
+  grep -HniwFf "$F/.living.tmp" "$@" 2>/dev/null; rm -f "$F/.living.tmp"; }
+# soft page checks: old units without a conversion, stale "doesn't add up" (Russian and English wording)
+lint_soft() { ( cd "$S" || exit 0
+  grep -HnE '[0-9][^<]{0,12}(десятин|дес\.|сажен|верст|аршин|пуд|морг|волок|desyatin|sazhen|versts?|arshin|morgs?|włók|wlok)' "$@" 2>/dev/null \
+    | grep -vE '\([^)]*[0-9][^)]*(га|км|м|кг|ha|km|m|kg)\b' | sed 's/^/  old unit without conversion (add ha\/km in brackets): /' | cut -c1-220
+  grep -HniE 'не сходится|противореч|does(n.t| not) add up|contradict' "$@" 2>/dev/null \
+    | sed 's/^/  "doesn.t add up": resolved by newer data? Then rewrite the line: /' | cut -c1-220 ); }
+# invented example blocks of the template (attribute data-demo) still on the pages; HTML comments and <template> skipped.
+# news.json: lines with "demo": true. Prints file:line: text
+demo_hits() { local f; for f in "$@"; do case $f in
+  *.json) jq -r --arg f "$f" 'to_entries[]? | select(.value.demo == true) | "\($f): example line: \(.value.title)"' "$f" 2>/dev/null ;;
+  *) awk -v f="$f" '{ s=$0
+      if (c) { i=index(s,"-->"); if (!i) next; s=substr(s,i+3); c=0 }
+      while ((i=index(s,"<!--"))) { r=substr(s,i+4); j=index(r,"-->"); if (j) s=substr(s,1,i-1) substr(r,j+3); else { s=substr(s,1,i-1); c=1; break } }
+      if (s ~ /<template[ >]/) t=1
+      if (!t && s ~ /data-demo([ >=]|$)/) { x=$0; gsub(/^[ \t]+/,"",x); print f ":" FNR ": " substr(x,1,110) }
+      if (s ~ /<\/template>/) t=0 }' "$f" ;;
+  esac; done; }

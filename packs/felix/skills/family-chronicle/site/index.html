@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+<script data-app-redirect>/* My apps: once day one links the family site here as site/, open it instead of this example. setup.sh removes this line from the family site. */try{var x=new XMLHttpRequest();x.open("HEAD","site/index.html",false);x.send();if(x.status==200)location.replace("site/"+location.hash)}catch(e){}</script>
+<script>try{if(localStorage.getItem('fontBig')==='1')document.documentElement.classList.add('big')}catch(e){}</script>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="robots" content="noindex,nofollow,noarchive,noimageindex">
+<!-- HOME PAGE. Day one: write EVERY visible word in the family's language (setup.sh --lang sets lang and og:locale).
+     Everything with the data-demo attribute is an INVENTED example family (the Hollins and the Marrows): replace it with
+     the family's own or delete it. pages-ack.sh refuses while any is left; site.js shows an "example" banner meanwhile.
+     Labels everywhere: <a class="badge" href="#glossary">document</a> · family memory · version · ~N% · guess. -->
+<title>Our family</title>
+<meta property="og:type" content="website"><meta property="og:locale" content="en_US">
+<meta property="og:title" content="Our family">
+<meta property="og:description" content="Our family chronicle: our ancestors' stories, documents and tree.">
+<meta property="og:url" content="SITE_URL">
+<meta property="og:image" content="SITE_URLog.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=PT+Serif:ital,wght@0,400;0,700;1,400&family=PT+Sans:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-contents="Contents" data-close="Close" data-demo-note="Example: the people and places on this page are invented. The chronicler is replacing them with your family.">
+<!-- Menu: branch-add.sh adds each branch before the nav end comment, on every page. Keep the whole nav on ONE line. -->
+<nav class="fnav"><div class="in"><a class="cur" href="index.html">Our family</a><!--/nav--><a href="tree.html">Full tree</a></div></nav>
+
+<!-- Cover: title, one or two sentences on who the branches are, "updated" date (set it on every edit), chronicler card. -->
+<header class="cover"><div class="wrap">
+  <button class="fontsw" type="button" aria-pressed="false" data-big="Normal type"><b>Aa</b><span>Larger</span></button>
+  <div class="kicker">Family chronicle</div>
+  <h1>Our family</h1>
+  <p class="lede" data-demo>Two branches: the Hollins of Fernhollow and the Marrows of Saltmere. They meet in 1923, when Walter Hollin marries Clara Marrow. Tap a branch card to open its page.</p>
+  <p class="upd"><span class="live-dot" aria-hidden="true"></span>Research in progress · updated <time datetime="2026-01-15">15 January 2026</time> · every fact carries a label: document, family memory or version</p>
+  <a class="fxcard bot-link" href="#" target="_blank" rel="noopener"><span class="ava"><img src="img/chronicler.png" alt="" onerror="this.remove()"></span><span class="fx-t"><b>The family chronicler</b><span>Remember something? Tell me</span></span><span class="fx-b">Write</span></a>
+</div></header>
+
+<!-- "What's new": filled from news.json by news.js (tools/news-add.sh writes it). -->
+<div class="newsw"><div id="news-box" class="news" data-branch="all" data-title="What's new" data-more="More news"></div></div>
+
+<div class="wrap">
+<!-- One small muted line, no tiles. Keep it in step with the chapters below. -->
+<nav class="toc" aria-label="On this page"><span>On this page:</span><a href="#in-short">In short</a><a href="#branches">Branches</a><a href="#tree">Tree</a><a href="#map-sec">Map</a><a href="#milestones">Milestones</a><a href="#chronicle">Chronicle</a><a href="#help">Help</a><a href="#glossary">Glossary</a></nav>
+
+<!-- IN SHORT. Rewrite it WHOLE (never append) when a main fact, a version's estimate or the open question changes.
+     Known = the chain of generations with YEARS ONLY, 2–3 sentences. Open = what is searched now + the working version, 1–2 sentences. -->
+<section id="in-short" class="chap"><div class="ch"><div class="kicker">The main thing</div><h2>In short</h2></div>
+  <div class="kor" data-demo>
+    <p><b>Known</b> <i>The Hollins of Fernhollow:</i> Joseph (≈1840) → Thomas (1868–1931) → Walter (1897–1966) → Henry (1925–2009). <i>The Marrows of Saltmere:</i> Samuel (≈1865–1929) → Clara (1901–1979), Walter's wife.</p>
+    <p><b>Open</b> Who Samuel Marrow's father was. Working version: the Saltmere ferryman of 1851 (version, ~30%).</p>
+  </div>
+</section>
+
+<!-- BRANCHES. One card per branch: branch-add.sh adds it from the branch-card template before the end comment
+     below and removes the example cards. Fill in the place line and the two sentences of every new card. -->
+<section id="branches" class="chap"><div class="ch"><div class="kicker">Meet them</div><h2>Branches</h2></div>
+  <div class="bcards">
+    <div class="bcard" data-demo><div class="btag">branch 1</div><h3>The Hollins</h3><span class="pl">Fernhollow village</span><p>Carters and smallholders. Four generations, from Joseph (≈1840) to Henry (1925–2009).</p><div class="go"><a href="tree.html#demo">The Hollins →</a><a href="tree.html#demo">on the tree</a></div></div>
+    <div class="bcard" data-demo><div class="btag">branch 2</div><h3>The Marrows</h3><span class="pl">Saltmere, on the coast</span><p>A family of ferrymen. Clara Marrow married into the Hollins in 1923.</p><div class="go"><a href="tree.html#demo">The Marrows →</a><a href="tree.html#demo">on the tree</a></div></div>
+    <template id="branch-card"><div class="bcard" data-branch="BRANCH_ID"><div class="btag">branch</div><h3>BRANCH_NAME</h3><span class="pl" data-demo>Village or town, district</span><p data-demo>Two sentences: the earliest ancestor and how this line joins the family.</p><div class="go"><a href="BRANCH_ID.html">BRANCH_NAME →</a><a href="tree.html#BRANCH_ID">on the tree</a></div></div></template>
+    <!-- /branch-cards -->
+  </div>
+</section>
+
+<!-- TREE (home): the direct line only: up to 3 generations, up to 3 boxes per row. Above each name: who they are
+     to whom · label. Frame: solid = document · class "ds" dashed = family memory, no document · class "version" dotted.
+     Spouses: <div class="pair">node<div class="hl"></div>node</div>. Several children under one line: <div class="row sib">.
+     No living people: say in the note under the tree that the younger generations are not shown. -->
+<section id="tree" class="chap"><div class="ch"><div class="kicker">Who is who</div><h2>Tree</h2></div>
+  <p class="howto">Oldest at the top, their children below. The whole family is on the full tree.</p>
+  <div class="tree-w" data-demo>
+    <div class="tree">
+      <div class="row"><div class="pair"><div class="node"><div class="rel">great-grandfather · document</div><div class="nm">Thomas Hollin</div><div class="yr">1868 – 1931</div></div><div class="hl"></div><div class="node ds"><div class="rel">his wife · family memory</div><div class="nm">Ellen</div><div class="yr">≈1870 – ≈1940</div></div></div></div>
+      <div class="vline"></div>
+      <div class="row sib"><div class="pair"><div class="node"><div class="rel">son of Thomas · document</div><div class="nm">Walter Hollin</div><div class="yr">1897 – 1966</div></div><div class="hl"></div><div class="node"><div class="rel">his wife · document</div><div class="nm">Clara Marrow</div><div class="yr">1901 – 1979</div></div></div><div class="node ds"><div class="rel">daughter of Thomas · family memory</div><div class="nm">Ada</div><div class="yr">1899 – 1918</div></div></div>
+      <div class="vline"></div>
+      <div class="row"><div class="node main"><div class="rel">son of Walter · document</div><div class="nm">Henry Hollin</div><div class="yr">1925 – 2009</div></div></div>
+    </div>
+    <p class="tnote">Henry's children and grandchildren are alive: we do not show them here.</p>
+  </div>
+  <p class="legend">Solid frame: a document, or firmly remembered · dashed: family memory, no document · dotted: version (percentages are our rough estimate, not a calculation)</p>
+  <a class="tree-more" href="tree.html">Full tree →</a>
+</section>
+
+<!-- MAP: where the family lived. Leaflet + OpenStreetMap, no key. One <li> per place: data-ll="latitude,longitude",
+     data-dir = which side the name sits (top|bottom|left|right), optional id + data-to="<id>" draws a dashed "moved" line.
+     No internet for the map → the list stays and the map hides itself. -->
+<section id="map-sec" class="chap"><div class="ch"><div class="kicker">Map</div><h2>Where the family lived</h2></div>
+  <p class="lede" data-demo>Fernhollow and Saltmere are a day's ride apart; both branches ended up in Port Ellery.</p>
+  <div id="map" role="img" aria-label="Map of the family's places" data-hint="Use two fingers to move and zoom the map"></div>
+  <ul class="places" data-demo>
+    <li id="pl-fern" data-ll="52.48,-3.05" data-dir="top" data-to="pl-port"><b>Fernhollow</b> <span>— the Hollins</span></li>
+    <li id="pl-salt" data-ll="52.60,-4.05" data-dir="bottom" data-to="pl-port"><b>Saltmere</b> <span>— the Marrows</span></li>
+    <li id="pl-port" data-ll="53.05,-3.00" data-dir="right"><b>Port Ellery</b> <span>— Walter and Clara</span></li>
+  </ul>
+</section>
+
+<!-- MILESTONES: the 6–12 most important events of all branches, oldest first. class="m" = family event (filled dot);
+     no class = an event of the place (hollow dot). The label at the end says how we know. -->
+<section id="milestones" class="chap"><div class="ch"><div class="kicker">Timeline</div><h2>Milestones</h2></div>
+  <p class="howto">The most important events. The grey word at the end says how we know.</p>
+  <ul class="tl" data-demo>
+    <li class="m"><span class="y">≈1840</span>Joseph Hollin, carter, the earliest known ancestor, is born (year from his age in a later record) <a class="badge" href="#glossary">version · ~60%</a></li>
+    <li class="m"><span class="y">1868</span>Thomas, son of Joseph, is baptised in Fernhollow <a class="badge has-scan" href="#glossary" data-scans="img/demo-record.svg::Example: an invented register page">document</a></li>
+    <li><span class="y">1880s</span>The railway reaches Port Ellery; families from the villages move to the town for work</li>
+    <li class="m"><span class="y">1923</span>Walter Hollin marries Clara Marrow in Port Ellery: the two branches meet <a class="badge" href="#glossary">document</a></li>
+    <li class="m"><span class="y">1925</span>Their son Henry is born <a class="badge" href="#glossary">document</a></li>
+  </ul>
+</section>
+
+<!-- CHRONICLE: every event, grouped by branch (one heading per branch with its count), by year inside. Nothing folded. -->
+<section id="chronicle" class="chap"><div class="ch"><div class="kicker">All events</div><h2>The whole chronicle</h2></div>
+  <p class="howto">Every event we know, branch by branch, by year.</p>
+  <div data-demo>
+    <h3 class="tl-h">The Hollins of Fernhollow <small>· 5</small></h3>
+    <ul class="tl">
+      <li class="m"><span class="y">≈1840</span>Joseph Hollin is born <a class="badge" href="#glossary">version · ~60%</a></li>
+      <li class="m"><span class="y">1868</span>Thomas, son of Joseph, is baptised <a class="badge" href="#glossary">document</a></li>
+      <li><span class="y">1897</span>Walter, son of Thomas, is born <a class="badge" href="#glossary">document</a></li>
+      <li><span class="y">1918</span>Ada, Walter's sister, dies in the influenza winter <a class="badge" href="#glossary">family memory</a></li>
+      <li><span class="y">1931</span>Thomas dies in Fernhollow <a class="badge" href="#glossary">document</a></li>
+    </ul>
+    <h3 class="tl-h">The Marrows of Saltmere <small>· 3</small></h3>
+    <ul class="tl">
+      <li><span class="y">1851</span>A ferryman named Marrow lives in Saltmere: perhaps Samuel's father <a class="badge" href="#glossary">version · ~30%</a></li>
+      <li class="m"><span class="y">1901</span>Clara, daughter of Samuel, is born <a class="badge" href="#glossary">document</a></li>
+      <li class="m"><span class="y">1923</span>Clara marries Walter Hollin <a class="badge" href="#glossary">document</a></li>
+    </ul>
+  </div>
+</section>
+
+<!-- HELP: the invite block. data-bot = the chronicler's Telegram bot: https://t.me/<bot_name>?start=family
+     (invite.js puts it on every "bot-link" on the page). After tools/wiki-export.py, the family archive button goes here. -->
+<section id="help" class="chap invite" data-bot="https://t.me/BOT_USERNAME?start=family" data-text="We are writing down our family's history. Tell the chronicler what you remember, by voice or text:" data-copy="Copy this link:">
+  <div class="ch"><div class="kicker">Help the chronicle</div><h2>Know the answer? Write to the chronicler</h2></div>
+  <div class="writecard">
+    <span class="ava"><img src="img/chronicler.png" alt="" onerror="this.remove()"></span>
+    <div>
+      <p>Tell me by voice or text, even if you remember very little. I write it down word for word and note what you remember and what you guess.</p>
+      <div class="btns"><a class="btn" href="#" target="_blank" rel="noopener">Write in Telegram</a><button class="btn2" type="button">Invite a relative</button></div>
+      <div class="ok">Link copied. Send it to your relative.</div>
+      <p class="note" data-demo>The whole chronicle in one archive: one file per ancestor with dates, documents and scans. <a href="#">Download the archive</a></p>
+    </div>
+  </div>
+</section>
+
+<!-- GLOSSARY: every label and every old word the pages use (labels link here). Old units always with today's value. -->
+<section id="glossary" class="chap"><div class="ch"><div class="kicker">Words</div><h2>Glossary</h2></div>
+  <dl class="gl">
+    <dt>document · family memory · version · guess</dt><dd>The label after every fact. Document: written in a record we have seen. Family memory: told by a relative who knows it first-hand or heard it directly. Version: our reasoning, with no record yet; the percentage is our rough estimate, not a calculation. Guess: a weaker idea we are checking.</dd>
+    <dt data-demo>Parish register</dt><dd data-demo>The church book where the priest wrote down baptisms, marriages and burials. Before civil registration it is the main record of a life.</dd>
+  </dl>
+</section>
+
+<div class="center"><a class="fxcard bot-link" href="#" target="_blank" rel="noopener"><span class="ava"><img src="img/chronicler.png" alt="" onerror="this.remove()"></span><span class="fx-t"><b>Questions?</b><span>Ask the chronicler what is known and how</span></span><span class="fx-b">Ask</span></a></div>
+<footer>We never name living people on these pages. A document says what the clerk wrote; "family memory" is what relatives told us.</footer>
+</div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="news.js"></script>
+<script src="invite.js"></script>
+<script src="site.js"></script>
+</body>
+</html>

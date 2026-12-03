@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+<head>
+<script>try{if(localStorage.getItem('fontBig')==='1')document.documentElement.classList.add('big')}catch(e){}</script>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="robots" content="noindex,nofollow,noarchive,noimageindex">
+<!-- BRANCH PAGE template for branch-add.sh: BRANCH_ID / BRANCH_NAME are filled in, the menu is copied from the home page.
+     Translate it on day one (the site keeps its copy as .branch-template.html). Everything with the data-demo attribute
+     is an INVENTED example (the Hollins): rewrite it from the wiki for this branch, or delete it. pages-ack.sh refuses
+     while any is left. Chapter order is owner-tested; nothing is ever folded. -->
+<title>BRANCH_NAME</title>
+<meta property="og:type" content="website"><meta property="og:locale" content="en_US">
+<meta property="og:title" content="BRANCH_NAME">
+<meta property="og:description" content="BRANCH_NAME: stories, documents and the tree of this line.">
+<meta property="og:url" content="SITE_URLBRANCH_ID.html">
+<meta property="og:image" content="SITE_URLog.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=PT+Serif:ital,wght@0,400;0,700;1,400&family=PT+Sans:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-contents="Contents" data-close="Close" data-demo-note="Example: the people and places on this page are invented. The chronicler is replacing them with your family.">
+<nav class="fnav"><div class="in"><a href="index.html">Our family</a><!--/nav--><a href="tree.html">Full tree</a></div></nav>
+
+<!-- Cover: branch name, where they lived, "updated" date (every edit), the strongest scan of the branch, chronicler card. -->
+<header class="cover"><div class="wrap">
+  <button class="fontsw" type="button" aria-pressed="false" data-big="Normal type"><b>Aa</b><span>Larger</span></button>
+  <div class="kicker">Family chronicle · branch</div>
+  <h1>BRANCH_NAME</h1>
+  <p class="lede" data-demo>Fernhollow village and the town of Port Ellery. Here are the Hollins and what we found about them.</p>
+  <p class="upd"><span class="live-dot" aria-hidden="true"></span>Research in progress · updated <time datetime="2026-01-15">15 January 2026</time> · every fact carries a label: document, family memory or version</p>
+  <a class="cover-pic" href="img/demo-record.svg" data-scans="img/demo-record.svg::Example: an invented baptism register, 1868" data-demo><img src="img/demo-record.svg" alt="Example register page"></a>
+  <p class="cover-cap" data-demo>Baptism of Thomas Hollin, 1868 (an invented example page)</p>
+  <a class="fxcard bot-link" href="#" target="_blank" rel="noopener"><span class="ava"><img src="img/chronicler.png" alt="" onerror="this.remove()"></span><span class="fx-t"><b>The family chronicler</b><span>Remember something? Tell me</span></span><span class="fx-b">Write</span></a>
+</div></header>
+
+<!-- "What's new" of this branch only (news.json lines with "branch": "BRANCH_ID"). -->
+<div class="newsw"><div id="news-box" class="news" data-branch="BRANCH_ID" data-title="What's new" data-more="More news"></div></div>
+
+<div class="wrap">
+<nav class="toc" aria-label="On this page"><span>On this page:</span><a href="#in-short">In short</a><a href="#who">Who they were</a><a href="#tree">Tree</a><a href="#story">Story</a><a href="#timeline">Timeline</a><a href="#help">Help</a><a href="#facts">Facts</a><a href="#details">Details</a><a href="#glossary">Glossary</a></nav>
+
+<!-- IN SHORT: REWRITE whole, never append. Known = generations with YEARS ONLY, 2–3 sentences.
+     Open = what is searched now + the working version with its estimate, 1–2 sentences. Same on the home page. -->
+<section id="in-short" class="chap"><div class="ch"><div class="kicker">The main thing</div><h2>In short</h2></div>
+  <div class="kor" data-demo>
+    <p><b>Known</b> Joseph (≈1840) → Thomas (1868–1931) → Walter (1897–1966) → Henry (1925–2009). Thomas's baptism names Joseph as a carter in Fernhollow (document).</p>
+    <p><b>Open</b> Where Joseph was born. Working version: in Fernhollow itself, the family has no other village in its stories (version, ~60%).</p>
+  </div>
+</section>
+
+<!-- WHO THEY WERE: a short introduction; then "Don't mix them up" when two people share a name; then how to read labels. -->
+<section id="who" class="chap"><div class="ch"><div class="kicker">Meet them</div><h2>Who they were</h2></div>
+  <div class="prose" data-demo>
+    <p>The Hollins were carters in Fernhollow: they took the village's grain and wool to market by cart.</p>
+    <p>Walter left for Port Ellery after the First World War and married Clara Marrow there in 1923.</p>
+  </div>
+  <div class="who" data-demo>
+    <p><b>Don't mix them up.</b> There are two Thomases on this page:</p>
+    <ul><li><b>Thomas Hollin</b> (1868–1931), Walter's father;</li><li><b>Thomas Pell</b> (≈1866), a neighbour who witnessed the baptism.</li></ul>
+  </div>
+  <div class="key">
+    <p><b>How to read the labels.</b></p>
+    <p><a class="badge" href="#glossary">document</a> written in a record we have seen.</p>
+    <p><a class="badge" href="#glossary">family memory</a> told by relatives.</p>
+    <p><a class="badge" href="#glossary">version</a> our reasoning, no record yet. <a class="badge" href="#glossary">document · version</a> there is a record, but that it is our person is our conclusion.</p>
+    <p>Percentages on versions (for example ~30%) are our rough estimate, not a calculation.</p>
+  </div>
+</section>
+
+<!-- TREE: the direct line of this branch (up to 3 generations, up to 3 boxes per row). Every person here goes on the
+     full tree too (tree.html#BRANCH_ID), with the same who-to-whom caption and label; then run gedcom-export.py. -->
+<section id="tree" class="chap"><div class="ch"><div class="kicker">Who is who</div><h2>Tree</h2></div>
+  <p class="howto">Oldest at the top, their children below.</p>
+  <div class="tree-w" data-demo>
+    <div class="tree">
+      <div class="row"><div class="node version"><div class="rel">father of Thomas · version</div><div class="nm">Joseph Hollin</div><div class="yr">b. ≈1840, death unknown</div></div></div>
+      <div class="vline"></div>
+      <div class="row"><div class="pair"><div class="node"><div class="rel">son of Joseph · document</div><div class="nm">Thomas Hollin</div><div class="yr">1868 – 1931</div></div><div class="hl"></div><div class="node ds"><div class="rel">his wife · family memory</div><div class="nm">Ellen</div><div class="yr">≈1870 – ≈1940</div></div></div></div>
+      <div class="vline"></div>
+      <div class="row sib"><div class="node main"><div class="rel">son of Thomas · document</div><div class="nm">Walter Hollin</div><div class="yr">1897 – 1966</div></div><div class="node ds"><div class="rel">daughter of Thomas · family memory</div><div class="nm">Ada</div><div class="yr">1899 – 1918</div></div></div>
+    </div>
+  </div>
+  <p class="legend">Solid frame: a document · dashed: family memory · dotted: version, no record yet</p>
+  <a class="tree-more" href="tree.html#BRANCH_ID">Full tree →</a>
+</section>
+
+<!-- STORY BY GENERATION: oldest first, one short story per person (one phone screen), label at the end of each claim.
+     With a scan: <article class="st"> + .st-pic (a.pic data-scans="img/x.jpg::caption"). Without: <article class="st nopic">.
+     Archive codes go in a small <p class="src">, never in the running text. -->
+<section id="story" class="chap"><div class="ch"><div class="kicker">In order</div><h2>Story by generation</h2></div>
+  <div class="prose"><p>From the oldest to the youngest. Each story ends with a label: how we know.</p></div>
+  <h3 class="line-h" data-demo>The Hollins of Fernhollow</h3>
+  <article class="st nopic" data-demo><div class="st-t"><h3>Joseph Hollin</h3><span class="yrs">b. ≈1840 · carter</span></div><div class="st-b"><p>The earliest Hollin we know. His son's baptism calls him a carter of Fernhollow. <a class="badge" href="#glossary">document</a></p><p>His year of birth comes from his age in a later record. <a class="badge" href="#glossary">version · ~60%</a></p></div></article>
+  <article class="st" data-demo><div class="st-pic"><figure><a class="pic" href="img/demo-record.svg" data-scans="img/demo-record.svg::Example: an invented baptism register, 1868"><img src="img/demo-record.svg" alt="Example register page"></a><figcaption>Baptisms, Fernhollow, 1868, No. 41 (an invented example)</figcaption></figure></div><div class="st-t"><h3>Thomas Hollin</h3><span class="yrs">1868 – 1931 · son of Joseph</span></div><div class="st-b"><p>Baptised in Fernhollow in spring 1868; his parents are Joseph and Ann. <a class="badge has-scan" href="#glossary" data-scans="img/demo-record.svg::Example: an invented baptism register, 1868">document</a></p><p>The family remembers him driving the cart to the Port Ellery fair every Thursday. <a class="badge" href="#glossary">family memory</a></p><p class="src">Source: an invented parish register, page 12, No. 41.</p></div></article>
+  <article class="st nopic" data-demo><div class="st-t"><h3>Walter Hollin</h3><span class="yrs">1897 – 1966 · son of Thomas</span></div><div class="st-b"><p>He left the village for Port Ellery after the war and married Clara Marrow there in 1923. <a class="badge" href="#glossary">document</a></p></div></article>
+</section>
+
+<!-- TIMELINE: family and places together. class="m" = family event (filled dot), no class = the place (hollow dot).
+     Never hide the place history. Every family line ends with a label. -->
+<section id="timeline" class="chap"><div class="ch"><div class="kicker">The place</div><h2>Timeline: family and places</h2></div>
+  <p class="tl-leg">● family · ○ place</p>
+  <ul class="tl" data-demo>
+    <li><span class="y">1790s</span>Fernhollow is a hamlet of a dozen farms around a mill</li>
+    <li class="m"><span class="y">≈1840</span>Joseph Hollin is born <a class="badge" href="#glossary">version · ~60%</a></li>
+    <li class="m"><span class="y">1868</span>Thomas, son of Joseph, is baptised <a class="badge" href="#glossary">document</a></li>
+    <li><span class="y">1880s</span>The railway reaches Port Ellery, the carters lose their trade</li>
+    <li class="m"><span class="y">1923</span>Walter marries Clara Marrow in Port Ellery <a class="badge" href="#glossary">document</a></li>
+  </ul>
+  <p class="src" data-demo>Sources: an invented village history (example).</p>
+</section>
+
+<!-- WHAT WE'RE LOOKING FOR AND HOW TO HELP: the open questions, what relatives could tell, the write/invite buttons.
+     data-bot = the chronicler's Telegram bot link (same as on the home page). -->
+<section id="help" class="chap invite" data-bot="https://t.me/BOT_USERNAME?start=family" data-text="We are writing down our family's history. Tell the chronicler what you remember, by voice or text:" data-copy="Copy this link:">
+  <div class="ch"><div class="kicker">Help</div><h2>What we're looking for and how to help</h2></div>
+  <div class="prose">
+    <h3 class="sub">Main questions</h3>
+    <ul class="ask" data-demo><li><b>Where was Joseph born?</b> His baptism is not in the Fernhollow books we have read so far.</li></ul>
+    <h3 class="sub">What relatives might know</h3>
+    <ul class="ask" data-demo><li>Ellen's maiden name and village.</li><li>Photos of Thomas's cart or the old house.</li></ul>
+  </div>
+  <div class="btns"><a class="btn" href="#" target="_blank" rel="noopener">Write to the chronicler</a><button class="btn2" type="button">Invite a relative</button></div>
+  <div class="ok">Link copied. Send it to your relative.</div>
+</section>
+
+<!-- INTERESTING FACTS: as many cards as there are good ones, each from the wiki with the context that makes it make sense. -->
+<section id="facts" class="chap"><div class="ch"><div class="kicker">Curious</div><h2>Interesting facts</h2></div>
+  <div class="grid" data-demo>
+    <div class="card"><a class="badge" href="#glossary">document</a><h3>Every Thursday to the fair</h3><p>A carter's licence of 1890 lets Thomas take goods along the Port Ellery road.</p></div>
+    <div class="card"><a class="badge" href="#glossary">family memory</a><h3>The cart horse called Duke</h3><p>Walter's son remembered the horse's name all his life.</p></div>
+  </div>
+</section>
+
+<!-- DETAILS: everything the story above rests on. Plain headings with one muted line under each, no frames in frames.
+     1) What we know, person by person (full text + source); 2) versions, strongest first, with ~N%;
+     3) where we searched: every source, "read N of M", found / not found; 4) where the records are (archives, shelf marks). -->
+<section id="details" class="chap"><div class="ch"><div class="kicker">For the curious</div><h2>Details</h2></div>
+  <p class="lede">Everything the story above rests on.</p>
+  <h3 class="blk-h">What we know, person by person</h3><p class="blk-sub">cards with sources</p>
+  <div class="grid" data-demo>
+    <div class="card"><a class="badge" href="#glossary">document</a><h3>Thomas Hollin, 1868</h3><p>Baptised in Fernhollow, son of Joseph Hollin, carter, and Ann.</p><p class="src">Source: an invented parish register, No. 41.</p></div>
+  </div>
+  <h3 class="blk-h">Versions we are checking</h3><p class="blk-sub">strongest first; percentages are our rough estimate, not a calculation</p>
+  <div class="grid" data-demo>
+    <div class="card"><a class="badge" href="#glossary">version · ~60%</a><h3>Joseph was born in Fernhollow</h3><p>No other village appears in the family's stories; his baptism is still not found.</p></div>
+  </div>
+  <h3 class="blk-h">Where we searched</h3><p class="blk-sub">which sources were read in full and what they gave</p>
+  <div class="scroll" data-demo><table class="table">
+    <tr><th>Source</th><th>What was read and found</th></tr>
+    <tr><td>Fernhollow baptisms</td><td>1860–1870, read 214 of 214 entries: Thomas found</td></tr>
+    <tr><td>Not opened yet</td><td>The 1841 census of the district</td></tr>
+  </table></div>
+  <h3 class="blk-h">Where the records are</h3><p class="blk-sub">archives, archive references, what is online</p>
+  <div class="prose" data-demo><p>Parish registers of Fernhollow: the county archive, an invented collection.</p></div>
+</section>
+
+<!-- BRANCH ARCHIVE: only after tools/wiki-export.py --branch BRANCH_ID; put the real file name and size on the button. -->
+<section id="archive" class="chap" data-demo><div class="ch"><div class="kicker">Download</div><h2>Branch archive</h2></div>
+  <p>This branch in one archive: a file per ancestor with dates, documents and scans.</p>
+  <a class="btn" href="#" download>Download this branch archive</a>
+</section>
+
+<!-- GLOSSARY: every label and old word this page uses. Old units always with today's value in brackets. -->
+<section id="glossary" class="chap"><div class="ch"><div class="kicker">Words</div><h2>Glossary</h2></div>
+  <dl class="gl">
+    <dt>document · family memory · version · guess</dt><dd>The label after every fact. Document: written in a record we have seen. Family memory: told by a relative. Version: our reasoning, no record yet; the percentage is our rough estimate, not a calculation. Guess: a weaker idea we are checking.</dd>
+    <dt data-demo>Carter</dt><dd data-demo>A man who carried goods by horse and cart for others.</dd>
+  </dl>
+</section>
+
+<div class="center"><a class="fxcard bot-link" href="#" target="_blank" rel="noopener"><span class="ava"><img src="img/chronicler.png" alt="" onerror="this.remove()"></span><span class="fx-t"><b>Questions?</b><span>Ask the chronicler what is known and how</span></span><span class="fx-b">Ask</span></a></div>
+<footer>We never name living people on these pages. A document says what the clerk wrote; "family memory" is what relatives told us. <a href="index.html">Home</a></footer>
+</div>
+<script src="news.js"></script>
+<script src="invite.js"></script>
+<script src="site.js"></script>
+</body>
+</html>

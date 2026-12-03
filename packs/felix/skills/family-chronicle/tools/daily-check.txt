@@ -1,0 +1,9 @@
+Daily check: reports → pages → full tree → news feed. Keep it cheap: no verifier; nothing new → close without reading the reports.
+0. {{H}}/pages-check.sh --print. "All moved." and nothing in steps 3–5 → done --result="nothing new".
+1. Per branch in the list: new report sections → the branch page ("Story by generation", "Details" cards, "In short", timeline, tree) AND the full tree (every new person with a who-to-whom caption and a label). "updated <date>" in the header.
+2. Feed: every finding without a line → {{H}}/news-add.sh (what was found, where, what it means for the family). Re-read today's lines: labels, who-to-whom, living people; rewrite dry lines.
+3. Logins/captchas: whatever waits in captcha-queue.md → one Connect button to the owner for all of it (no more than once every few days).
+4. Findings from ChatGPT/other AIs in itogi/ without ✔ → check against the source or keep them off the pages.
+5. Independent check: ONLY if the site's news.json has lines dated today (jq --arg d <today> '[.[]|select(.date==$d)]' <site_dir>/news.json). None → skip (tokens). Some → a fresh subagent (Agent, model sonnet) from the "Independent check" template in SKILL.md: the prompt holds only today's lines and the page paths, none of your conclusions. It returns a list and edits nothing. Then: rewrite outdated years and labels on every page, rewrite (never delete) old feed lines the new facts contradict; check the pages answer 200.
+6. Phone-width screenshot of the changed pages → {{H}}/pages-ack.sh <branch|memories> --seen.
+Do not message the owner unless something broke.

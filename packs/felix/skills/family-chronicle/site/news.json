@@ -1,0 +1,20 @@
+[
+  {
+    "date": "2026-01-15",
+    "branch": "demo-hollins",
+    "href": "tree.html#demo",
+    "title": "Example: Thomas Hollin in the 1868 parish register",
+    "text": "His baptism names his father, Joseph, a carter in Fernhollow. That takes the Hollins one generation further back and confirms the family story that they came from the village. (Invented example: the first real line replaces it.)",
+    "tag": "document",
+    "demo": true
+  },
+  {
+    "date": "2026-01-10",
+    "branch": "demo-marrows",
+    "href": "tree.html#demo",
+    "title": "Example: where the Marrows came from",
+    "text": "A ferryman named Marrow appears in Saltmere in 1851. He may be Clara's grandfather; the years fit, the first name is still missing. (Invented example.)",
+    "tag": "version · ~30%",
+    "demo": true
+  }
+]
