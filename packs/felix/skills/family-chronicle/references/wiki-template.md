@@ -43,6 +43,37 @@ status: dead | unknown
 ![Birth record 1890, no. 12: what it shows, where from](../../reports/evidence/birth-1890.jpg)
 ```
 
+## Place file (standard for every ancestral village)
+```markdown
+---
+name: exampleton
+description: Exampleton (Examplów), Riverside district; parish of St Nicholas; home of the Examples
+branch: exampleton
+---
+# Exampleton (every spelling: Examplów, Eksamplton)
+**Where:** river, coordinates, km to the district town and to the family's other villages.
+**Who lived here:** [[john-peter-example-1890]], …
+
+## Timeline
+| Year | Event | Label | Source |
+|---|---|---|---|
+| 1536 | First mention, estate of … | document (published charter) | … |
+| 1796 | Owner …, 196 serfs | document (gazetteer) | … |
+| 1879 | Parish: 13 villages, registers from 1799 | document (diocese description) | … |
+| 1897 / 1917 / 1926 | Households and people | document (census, map) | … |
+| 1921 / 1939 / 1944 | Border moved: state, province, district | document | … |
+| 1941–44 | Occupation; burned / deported / killed (numbers) | document | … |
+| 1930s / 2009 | Collective farm / today | … | … |
+
+## Story of the place
+Five short parts, each sentence with its label and source: **who owned the land** · **church and parish** (where the family's registers are) · **borders and rulers, year by year** · **the war years** · **what is left today**. Only what the sources say; a gap is written as a gap.
+## Archives
+(funds that hold this place's registers, censuses, land and farm records — each one also in the letters list)
+## Contradictions and corrections
+## Images
+(old maps, church photo, gazetteer page — linked, with source)
+```
+
 Rules
 - Labels as on the pages: document · family memory · version (~N%) · descendant's guess · unchecked. A fact seen only on a page and nowhere in a source = "unchecked (page only)".
 - Living people get NO file: role only, marked LIVING, and their name in `living.txt` (wiki-export.py drops every line marked LIVING or, on a Russian site, ЖИВОЙ/ЖИВАЯ).

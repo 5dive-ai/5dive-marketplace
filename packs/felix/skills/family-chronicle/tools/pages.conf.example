@@ -10,5 +10,5 @@ gedcom=drevo.ged                           # GEDCOM download (gedcom-export.py)
 labels=dokument|wspomnienie rodziny|wersja|domysł   # document|family memory|version|guess, in the site's language
 nothing_found=nic nie znaleziono|nie znaleziono     # "nothing found" in the site's language (news-add.sh refuses it)
 # kin=son:<word>|daughter:<word>|…        # only if the language is not built into gedcom-export.py
-# branch | report | branch page | full-tree anchor
+# branch | report | branch page | full-tree anchor (one branch only: page = index.html; branch-add.sh rewrites it on the split)
 branch=kowalscy|reports/kowalscy-report.md|kowalscy.html|tree.html#kowalscy

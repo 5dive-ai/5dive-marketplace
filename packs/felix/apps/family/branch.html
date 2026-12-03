@@ -33,7 +33,7 @@
 <div class="newsw"><div id="news-box" class="news" data-branch="demo-hollins" data-title="What's new" data-more="More news"></div></div>
 
 <div class="wrap">
-<nav class="toc" aria-label="On this page"><span>On this page:</span><a href="#in-short">In short</a><a href="#who">Who they were</a><a href="#tree">Tree</a><a href="#story">Story</a><a href="#timeline">Timeline</a><a href="#help">Help</a><a href="#facts">Facts</a><a href="#details">Details</a><a href="#glossary">Glossary</a></nav>
+<nav class="toc" aria-label="On this page"><span>On this page:</span><a href="#in-short">In short</a><a href="#who">Who they were</a><a href="#tree">Tree</a><a href="#story">Story</a><a href="#timeline">Timeline</a><a href="#ask">Questions</a><a href="#facts">Facts</a><a href="#details">Details</a><a href="#glossary">Glossary</a></nav>
 
 <!-- IN SHORT: REWRITE whole, never append. Known = generations with YEARS ONLY, 2–3 sentences.
      Open = what is searched now + the working version with its estimate, 1–2 sentences. Same on the home page. -->
@@ -44,6 +44,8 @@
   </div>
 </section>
 
+<!-- branch-chapters: from here to the end marker = this branch's chapters. With ONE branch they sit on the home page
+     (branch-add.sh copies them there); the second branch-add.sh moves them back into <id>.html. Keep both markers. -->
 <!-- WHO THEY WERE: a short introduction; then "Don't mix them up" when two people share a name; then how to read labels. -->
 <section id="who" class="chap"><div class="ch"><div class="kicker">Meet them</div><h2>Who they were</h2></div>
   <div class="prose" data-demo>
@@ -107,7 +109,7 @@
 
 <!-- WHAT WE'RE LOOKING FOR AND HOW TO HELP: the open questions, what relatives could tell, the write/invite buttons.
      data-bot = the chronicler's Telegram bot link (same as on the home page). -->
-<section id="help" class="chap invite" data-bot="https://t.me/BOT_USERNAME?start=family" data-text="We are writing down our family's history. Tell the chronicler what you remember, by voice or text:" data-copy="Copy this link:">
+<section id="ask" class="chap invite" data-bot="https://t.me/BOT_USERNAME?start=family" data-text="We are writing down our family's history. Tell the chronicler what you remember, by voice or text:" data-copy="Copy this link:">
   <div class="ch"><div class="kicker">Help</div><h2>What we're looking for and how to help</h2></div>
   <div class="prose">
     <h3 class="sub">Main questions</h3>
@@ -155,6 +157,8 @@
   <p>This branch in one archive: a file per ancestor with dates, documents and scans.</p>
   <a class="btn" href="#" download>Download this branch archive</a>
 </section>
+
+<!-- /branch-chapters -->
 
 <!-- GLOSSARY: every label and old word this page uses. Old units always with today's value in brackets. -->
 <section id="glossary" class="chap"><div class="ch"><div class="kicker">Words</div><h2>Glossary</h2></div>

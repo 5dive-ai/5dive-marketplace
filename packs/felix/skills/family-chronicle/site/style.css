@@ -105,6 +105,13 @@ header.cover .lede{color:var(--ink);font-size:calc(var(--fs) + 2px);max-width:34
 .toc-sheet a.cur{border-left-color:var(--accent);background:rgba(127,127,127,.10);font-weight:700}
 @media (prefers-reduced-motion:reduce){.toc-chip,.toc-sheet,.toc-scrim{transition:none}}
 
+/* Newest story (home, right under the cover): a relative's own words, who told it, a link to the whole story */
+.lstory{margin:24px 0 0;padding:18px 20px 16px;background:var(--card);border:1px solid var(--line);border-radius:var(--r);max-width:720px}
+.lstory blockquote{margin:8px 0 0;position:relative;padding-left:30px}
+.lstory blockquote::before{content:"\201C";position:absolute;left:-2px;top:-10px;font:700 54px/1 "PT Serif",Georgia,serif;color:var(--accent)}
+.lstory blockquote p{margin:0;font-family:"PT Serif",Georgia,serif;font-style:italic;font-size:calc(var(--fs) + 3px);line-height:1.5}
+.lstory figcaption{margin:12px 0 0;font-size:var(--fs-s);line-height:1.5;color:var(--muted)}
+
 /* ---------- 7. Chapters: thin accent rule, big dark heading ---------- */
 .chap{margin:var(--gap) 0 0;padding:0 0 36px}
 .chap>.ch{padding:18px 0 0;border-top:var(--rule) solid var(--accent)}
@@ -148,7 +155,7 @@ header.cover .lede{color:var(--ink);font-size:calc(var(--fs) + 2px);max-width:34
 .tree-w{background:var(--tint);margin:18px calc(-1 * var(--m)) 0;padding:18px 8px 16px;border-block:1px solid var(--line)}
 .tree{display:flex;flex-direction:column;align-items:center;margin:4px 0 0}
 .row{display:flex;justify-content:center;align-items:stretch;gap:8px}
-.node{--nw:168px;position:relative;width:var(--nw);display:flex;flex-direction:column;justify-content:center;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:6px 8px;text-align:center;color:inherit;text-decoration:none}
+.node{--nw:168px;position:relative;width:var(--nw);display:flex;flex-direction:column;justify-content:center;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:6px 8px;text-align:center;color:inherit;text-decoration:none;overflow-wrap:anywhere;hyphens:auto}
 a.node:hover{border-color:var(--accent)}
 .node.ds,.node.dashed{border:1.5px dashed #b3a796}
 .node.version{border:1.5px dotted #998d7e;background:transparent}

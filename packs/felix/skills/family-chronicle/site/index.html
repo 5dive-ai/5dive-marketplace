@@ -36,6 +36,16 @@
   <a class="fxcard bot-link" href="#" target="_blank" rel="noopener"><span class="ava"><img src="img/chronicler.png" alt="" onerror="this.remove()"></span><span class="fx-t"><b>The family chronicler</b><span>Remember something? Tell me</span></span><span class="fx-b">Write</span></a>
 </div></header>
 
+<!-- NEWEST STORY: opens the home page. The latest memory a relative told, quoted in their own words (2–4 sentences, word
+     for word from memories/). Refresh it with EVERY new story, same turn. Who told it BY ROLE ("his granddaughter"), never
+     a living person's name; the date it was told as plain text (not <time>: that one is the "updated" date); the link goes
+     to that person's story on the site (#story while the family has one branch, <branch>.html#story after). -->
+<div class="wrap"><figure id="newest-story" class="lstory" data-demo>
+  <div class="kicker">The newest story</div>
+  <blockquote><p>Grandfather Walter never let a loaf be thrown away. In the influenza winter of 1918 they ate the seed potatoes, he said, and he buried his sister Ada that February.</p></blockquote>
+  <figcaption>His granddaughter, about Walter Hollin · told on 12 January 2026 · <a href="tree.html#demo">The whole story →</a></figcaption>
+</figure></div>
+
 <!-- "What's new": filled from news.json by news.js (tools/news-add.sh writes it). -->
 <div class="newsw"><div id="news-box" class="news" data-branch="all" data-title="What's new" data-more="More news"></div></div>
 
@@ -53,7 +63,8 @@
 </section>
 
 <!-- BRANCHES. One card per branch: branch-add.sh adds it from the branch-card template before the end comment
-     below and removes the example cards. Fill in the place line and the two sentences of every new card. -->
+     below and removes the example cards. Fill in the place line and the two sentences of every new card.
+     With one branch this section is hidden (attribute hidden) and empty; the second branch brings it back. -->
 <section id="branches" class="chap"><div class="ch"><div class="kicker">Meet them</div><h2>Branches</h2></div>
   <div class="bcards">
     <div class="bcard" data-demo><div class="btag">branch 1</div><h3>The Hollins</h3><span class="pl">Fernhollow village</span><p>Carters and smallholders. Four generations, from Joseph (≈1840) to Henry (1925–2009).</p><div class="go"><a href="tree.html#demo">The Hollins →</a><a href="tree.html#demo">on the tree</a></div></div>
@@ -63,6 +74,9 @@
   </div>
 </section>
 
+<!-- branch-chapters: ONE branch (pages.conf has one line): branch-add.sh puts that branch's chapters here in place of the
+     home tree and hides "Branches" (no <id>.html). The second branch-add.sh moves them to <id>.html and brings back the
+     home tree and the cards. Keep both markers. -->
 <!-- TREE (home): the direct line only: up to 3 generations, up to 3 boxes per row. Above each name: who they are
      to whom · label. Frame: solid = document · class "ds" dashed = family memory, no document · class "version" dotted.
      Spouses: <div class="pair">node<div class="hl"></div>node</div>. Several children under one line: <div class="row sib">.
@@ -82,6 +96,7 @@
   <p class="legend">Solid frame: a document, or firmly remembered · dashed: family memory, no document · dotted: version (percentages are our rough estimate, not a calculation)</p>
   <a class="tree-more" href="tree.html">Full tree →</a>
 </section>
+<!-- /branch-chapters -->
 
 <!-- MAP: where the family lived. Leaflet + OpenStreetMap, no key. One <li> per place: data-ll="latitude,longitude",
      data-dir = which side the name sits (top|bottom|left|right), optional id + data-to="<id>" draws a dashed "moved" line.

@@ -6,7 +6,9 @@
    3. "Aa Larger" switch (.fontsw, data-big = the label while large type is on), remembered in localStorage;
    4. scans: a[data-scans="img/a.jpg::caption|img/b.jpg::caption"] previews on hover, opens full screen on tap;
    5. map: #map + .places li[data-ll="lat,lng"] (Leaflet + OpenStreetMap, no key); without Leaflet the list stays;
-   6. example banner: while any invented example block (attribute data-demo) is on the page. */
+   6. example banner: while any invented example block (attribute data-demo) is on the page;
+   7. tree boxes: a long name (one long word, such as a patronymic) shrinks to fit its box, down to 75%;
+      past that it breaks inside the word (style.css .node), so it never spills out of the box. */
 (function () {
   var B = document.body, D = function (k, d) { return (B && B.getAttribute('data-' + k)) || d; };
 
@@ -142,5 +144,20 @@
       if (to && ll[to]) L.polyline([p, ll[to]], { color: c, weight: 2, opacity: .7, dashArray: '6 6' }).addTo(map);
     });
     if (all.length === 1) map.setView(all[0], 9); else map.fitBounds(all, { paddingTopLeft: [40, 60], paddingBottomRight: [60, 50] });
+  }
+  /* 7. tree boxes */
+  function fit() {
+    Array.prototype.forEach.call(document.querySelectorAll('.node .nm, .node .rel'), function (el) {
+      el.style.fontSize = ''; el.style.overflowWrap = 'normal';
+      var fs = parseFloat(getComputedStyle(el).fontSize), min = fs * 0.75;
+      while (el.scrollWidth > el.clientWidth + 1 && fs > min) { fs -= 0.5; el.style.fontSize = fs + 'px'; }
+      el.style.overflowWrap = '';
+    });
+  }
+  if (document.querySelector('.node')) {
+    var fitT; fit();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+    window.addEventListener('resize', function () { clearTimeout(fitT); fitT = setTimeout(fit, 150); });
+    document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('.fontsw')) setTimeout(fit, 0); });
   }
 })();
