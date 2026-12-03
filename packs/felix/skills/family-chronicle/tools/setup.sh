@@ -110,5 +110,5 @@ The template shows an INVENTED example family (blocks with data-demo): replace e
 branch-add.sh removes the example branch cards and the example full-tree section, pages-ack.sh refuses while any are left.
 Then: names of the living into $F/living.txt; per branch $H/branch-add.sh <id> \"<Name>\".
 No site password. If the owner asks: $H/password.sh (4 digits); off: $H/password.sh off.
-My apps title in the family's language: 5dive route set family --title=\"<Family tree, translated>\".
+My apps title in the family's language: 5dive route set family --title=\"<Family history, translated>\"; once the surname is known: --title=\"<The Surname family, translated>\".
 First contact: SKILL.md, Day one, steps 5-7."
