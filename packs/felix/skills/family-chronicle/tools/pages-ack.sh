@@ -39,6 +39,9 @@ for id in $ids; do
     [ "$(mtime "$p")" -ge "$(mtime "$r")" ] || err+=" page $page not edited after the report;"
     [ "$(mtime "$t")" -ge "$(mtime "$r")" ] || err+=" full tree ${anchor%%#*} not edited after the report (new people?);"
     grep -q "datetime=\"$d\"" "$p" || err+=" header of $page lacks \"updated $d\" (<time datetime=\"$d\">);"
+    # "Interesting facts" (owner-required chapter): the section must be there with at least one real card
+    if ! grep -q 'id="facts"' "$p"; then err+=" $page has no \"Interesting facts\" section (id=\"facts\"): put it back from the template;"
+    elif ! awk '/id="facts"/{f=1} f&&/<\/section>/{exit} f' "$p" | grep -q 'class="card'; then err+=" \"Interesting facts\" on $page has no real card yet: write at least one from the wiki;"; fi
     if [ -n "$err" ]; then echo "$id: REFUSED:$err"; echo "  move it, or: pages-ack.sh $id --nothing \"why\""; bad=1; continue; fi
     [ "$(mtime "$S/$NEWS")" -ge "$(mtime "$r")" ] || echo "$id: nothing new in the feed: right only if there was no finding (\"nothing found\" is not news)"
   fi
