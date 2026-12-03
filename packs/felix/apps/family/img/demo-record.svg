@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 720" font-family="Georgia,serif">
+<rect width="1200" height="720" fill="#efe6d2"/>
+<rect x="30" y="30" width="1140" height="660" fill="#f6efdf" stroke="#c9b892" stroke-width="2"/>
+<text x="600" y="92" text-anchor="middle" font-size="34" fill="#4a3b2a" font-style="italic">Baptisms in the Parish of Fernhollow · 1868</text>
+<text x="600" y="128" text-anchor="middle" font-size="20" fill="#7a6a55">EXAMPLE · an invented page for the template</text>
+<line x1="60" y1="150" x2="60" y2="670" stroke="#b9a57e" stroke-width="1.5"/>
+<line x1="140" y1="150" x2="140" y2="670" stroke="#b9a57e" stroke-width="1.5"/>
+<line x1="330" y1="150" x2="330" y2="670" stroke="#b9a57e" stroke-width="1.5"/>
+<line x1="730" y1="150" x2="730" y2="670" stroke="#b9a57e" stroke-width="1.5"/>
+<line x1="940" y1="150" x2="940" y2="670" stroke="#b9a57e" stroke-width="1.5"/>
+<line x1="1140" y1="150" x2="1140" y2="670" stroke="#b9a57e" stroke-width="1.5"/>
+<text x="100.0" y="180" text-anchor="middle" font-size="20" fill="#5b4a36">No.</text>
+<text x="235.0" y="180" text-anchor="middle" font-size="20" fill="#5b4a36">Child</text>
+<text x="530.0" y="180" text-anchor="middle" font-size="20" fill="#5b4a36">Parents</text>
+<text x="835.0" y="180" text-anchor="middle" font-size="20" fill="#5b4a36">Abode</text>
+<text x="1040.0" y="180" text-anchor="middle" font-size="20" fill="#5b4a36">Quality</text>
+<line x1="60" y1="196" x2="1140" y2="196" stroke="#b9a57e" stroke-width="2"/>
+<text x="74" y="268" font-size="26" fill="#2f2418" font-style="italic">41</text>
+<text x="154" y="268" font-size="26" fill="#2f2418" font-style="italic">Thomas</text>
+<text x="344" y="268" font-size="26" fill="#2f2418" font-style="italic">Joseph &amp; Ann Hollin</text>
+<text x="744" y="268" font-size="26" fill="#2f2418" font-style="italic">Fernhollow</text>
+<text x="954" y="268" font-size="26" fill="#2f2418" font-style="italic">Carter</text>
+<line x1="60" y1="346" x2="1140" y2="346" stroke="#d3c39f" stroke-width="1"/>
+<text x="74" y="418" font-size="26" fill="#2f2418" font-style="italic">42</text>
+<text x="154" y="418" font-size="26" fill="#2f2418" font-style="italic">Mary</text>
+<text x="344" y="418" font-size="26" fill="#2f2418" font-style="italic">William &amp; Jane Pell</text>
+<text x="744" y="418" font-size="26" fill="#2f2418" font-style="italic">Brookside</text>
+<text x="954" y="418" font-size="26" fill="#2f2418" font-style="italic">Labourer</text>
+<line x1="60" y1="496" x2="1140" y2="496" stroke="#d3c39f" stroke-width="1"/>
+<text x="74" y="568" font-size="26" fill="#2f2418" font-style="italic">43</text>
+<text x="154" y="568" font-size="26" fill="#2f2418" font-style="italic">Edwin</text>
+<text x="344" y="568" font-size="26" fill="#2f2418" font-style="italic">George &amp; Sarah Lowe</text>
+<text x="744" y="568" font-size="26" fill="#2f2418" font-style="italic">Fernhollow</text>
+<text x="954" y="568" font-size="26" fill="#2f2418" font-style="italic">Miller</text>
+<line x1="60" y1="646" x2="1140" y2="646" stroke="#d3c39f" stroke-width="1"/>
+<ellipse cx="420" cy="259" rx="300" ry="40" fill="none" stroke="#8a2c1f" stroke-width="3" opacity=".75"/>
+</svg>

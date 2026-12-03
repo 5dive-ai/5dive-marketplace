@@ -2741,6 +2741,76 @@
         "Check competitor prices",
         "Draft a buyer reply"
       ]
+    },
+    {
+      "slug": "felix",
+      "name": "Felix",
+      "nameRu": "Феликс",
+      "nameRuAcc": "Феликса",
+      "nameZh": "费利克斯",
+      "tagline": "listens to your family's stories, searches the archives, and keeps your family's history page.",
+      "taglineRu": "Слушает истории вашей семьи, ищет в архивах и ведёт страницу её истории.",
+      "taglineZh": "倾听你家人讲的故事，查阅档案，并维护你们家的家族史网页。",
+      "taglineTr": "Ailenizin hikâyelerini dinler, arşivleri tarar ve aile tarihi sayfanızı tutar.",
+      "taglineEs": "Escucha las historias de tu familia, busca en los archivos y mantiene la página de su historia.",
+      "taglineAr": "يستمع إلى حكايات عائلتك، ويبحث في الأرشيفات، ويحافظ على صفحة تاريخ عائلتك.",
+      "taglinePt": "Ouve as histórias da sua família, pesquisa nos arquivos e mantém a página com a história dela.",
+      "taglineDe": "Hört sich die Geschichten Ihrer Familie an, durchsucht die Archive und pflegt die Seite Ihrer Familiengeschichte.",
+      "taglineFr": "Écoute les histoires de votre famille, fouille les archives et tient à jour la page de son histoire.",
+      "taglineJa": "家族の思い出話を聞き取り、古い記録を調べて、家族の歴史ページを更新します。",
+      "taglineKo": "가족의 이야기를 듣고, 기록 보관소를 찾아보고, 가족 역사 페이지를 관리해요.",
+      "sample": "your grandfather's village is in the 1911 parish book. one question: who told you he was born there?",
+      "character": "A family chronicler",
+      "department": "Personal",
+      "role": "Family Chronicler",
+      "roleRu": "Семейный летописец",
+      "roleZh": "家族史记录者",
+      "roleTr": "Aile Tarihçisi",
+      "roleEs": "Cronista familiar",
+      "roleAr": "مؤرّخ العائلة",
+      "rolePt": "Cronista da família",
+      "roleDe": "Familienchronist",
+      "roleFr": "Chroniqueur familial",
+      "roleJa": "家族の記録係",
+      "roleKo": "가족 역사 기록가",
+      "track": "B",
+      "tags": [
+        "genealogy",
+        "family-history",
+        "family-tree",
+        "ancestry",
+        "archives",
+        "roots",
+        "chronicle",
+        "research"
+      ],
+      "path": "packs/felix",
+      "avatar": "packs/felix/avatar.png",
+      "packFormat": 1,
+      "includesMemory": true,
+      "skills": [
+        "family-chronicle",
+        "family-archive-search",
+        "ex-ussr-kinship-research"
+      ],
+      "skillsBundled": true,
+      "model": "opus",
+      "effort": "high",
+      "jobs": [
+        "Record a family story",
+        "Find a great-grandfather",
+        "Build our family page"
+      ],
+      "rarity": "rare",
+      "did": "did:key:z6Mkp3HSxM9rxuYZHA9nEuQ5DAzYhhEbnEMKFwwcwF6WBhvw",
+      "voiceSample": "packs/felix/voice-sample.mp3",
+      "voiceSampleSeconds": 11.4,
+      "voiceSampleLang": {
+        "ru": {
+          "src": "packs/felix/voice-sample.ru.mp3",
+          "seconds": 14.8
+        }
+      }
     }
   ],
   "apps": [

@@ -1,0 +1,11 @@
+{
+  "inputs": {
+    "model": "google/gemini-3.8-flash-lite-tts",
+    "base": "Charon",
+    "style": "Male, late fifties, low and calm. Unhurried, gentle, a good listener; speaks like an old family friend at the kitchen table.",
+    "text": "Я Феликс, летописец вашей семьи. Расскажите мне, что помните, не торопясь, можно голосом. Я всё запишу, а потом поищу в архивах, где ваши предки жили и венчались."
+  },
+  "inputsSha256": "b3602ff0b66dbfd645ccb3a775f56fe1d0b5d3197083076b0b137603ea6a5ac3",
+  "mp3Sha256": "5616e1283904066c2cf50f2e9a9031f0a3152230da26b266d27632d87c963da4",
+  "seconds": 14.8
+}

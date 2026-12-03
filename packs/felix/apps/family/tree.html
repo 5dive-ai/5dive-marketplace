@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<script>try{if(localStorage.getItem('fontBig')==='1')document.documentElement.classList.add('big')}catch(e){}</script>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="robots" content="noindex,nofollow,noarchive,noimageindex">
+<title>Full tree</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=PT+Serif:ital,wght@0,400;0,700;1,400&family=PT+Sans:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-contents="Branches" data-close="Close" data-open-doc="Open the document" data-demo-note="Example: the people on this page are invented. The chronicler is replacing them with your family.">
+<nav class="fnav"><div class="in"><a href="index.html">Our family</a><!--/nav--><a class="cur" href="tree.html">Full tree</a></div></nav>
+
+<header class="cover"><div class="wrap">
+  <button class="fontsw" type="button" aria-pressed="false" data-big="Normal type"><b>Aa</b><span>Larger</span></button>
+  <div class="kicker">Family chronicle</div>
+  <h1>Full tree</h1>
+  <p class="lede">Everyone we know, branch by branch. Oldest at the top, their children below. Living people are not shown.</p>
+  <p class="upd">updated <time datetime="2026-01-15">15 January 2026</time></p>
+</div></header>
+
+<div class="wrap">
+  <!-- The WHOLE family, one <section class="tbranch" id="<branch>"> per branch. branch-add.sh adds each section from
+       the branch-section template before the end comment below, and removes the invented example section.
+       Do not put a branch section inside another <section>: gedcom-export.py reads every section that holds boxes.
+       Inside .tree: <div class="gen">Great-grandparents</div><div class="row">…</div><div class="vline"></div>, eldest on top.
+       Spouses: <div class="pair">node<div class="hl"></div>node</div>. Several children of one couple: <div class="row sib">.
+       Box: <div class="node [ds|version]"><div class="rel">son of Thomas · document</div><div class="nm">Name</div><div class="yr">1868 – 1931</div></div>
+       The caption must name the relative ("son of Thomas", "his wife"): that is how the GEDCOM file links people.
+       "ds" = dashed (family memory, no document) · "version" = dotted (a version) · no class = document. -->
+
+  <section class="tbranch" id="demo" data-demo><h2>The Hollins and the Marrows</h2><p class="pl">Fernhollow and Saltmere (an invented example)</p>
+    <div class="tree-full"><div class="tree">
+      <div class="gen">Great-great-grandparents</div>
+      <div class="row"><div class="node version"><div class="rel">father of Thomas · version</div><div class="nm">Joseph Hollin</div><div class="yr">b. ≈1840, death unknown</div></div><div class="node version"><div class="rel">father of Samuel · version · ~30%</div><div class="nm">Marrow?</div><div class="yr">ferryman, 1851</div></div></div>
+      <div class="vline"></div>
+      <div class="gen">Great-grandparents</div>
+      <div class="row"><div class="pair"><div class="node"><div class="rel">son of Joseph · document</div><div class="nm">Thomas Hollin</div><div class="yr">1868 – 1931</div></div><div class="hl"></div><div class="node ds"><div class="rel">wife of Thomas · family memory</div><div class="nm">Ellen</div><div class="yr">≈1870 – ≈1940</div></div></div><div class="node"><div class="rel">father of Clara · document</div><div class="nm">Samuel Marrow</div><div class="yr">≈1865 – 1929</div></div></div>
+      <div class="vline"></div>
+      <div class="gen">Grandparents</div>
+      <div class="row sib"><div class="pair"><div class="node main"><div class="rel">son of Thomas · document</div><div class="nm">Walter Hollin</div><div class="yr">1897 – 1966</div></div><div class="hl"></div><div class="node"><div class="rel">daughter of Samuel · document</div><div class="nm">Clara Marrow</div><div class="yr">1901 – 1979</div></div></div><div class="node ds"><div class="rel">daughter of Thomas · family memory</div><div class="nm">Ada Hollin</div><div class="yr">1899 – 1918</div></div></div>
+      <div class="vline"></div>
+      <div class="gen">Parents</div>
+      <div class="row"><div class="node"><div class="rel">son of Walter · document</div><div class="nm">Henry Hollin</div><div class="yr">1925 – 2009</div></div></div>
+    </div></div>
+    <p class="hint">The tree is wider than the screen: swipe it sideways →</p>
+    <p class="tnote">Henry's children and grandchildren are alive: they are not shown.</p>
+  </section>
+
+  <template id="branch-section"><section class="tbranch" id="BRANCH_ID"><h2>BRANCH_NAME</h2>
+    <div class="tree-full"><div class="tree">
+      <!-- generations, top to bottom: <div class="gen">…</div> <div class="row">boxes</div> <div class="vline"></div> -->
+    </div></div>
+    <p class="hint">The tree is wider than the screen: swipe it sideways →</p>
+    <a class="tree-more" href="BRANCH_ID.html">Stories and documents of this line →</a>
+  </section></template>
+  <!-- /branches -->
+
+  <p class="legend">Solid frame: a document, or firmly remembered · dashed: family memory, no document · dotted: version (percentages are our rough estimate, not a calculation)</p>
+  <!-- tools/gedcom-export.py rebuilds the download after every tree edit (file = gedcom= in pages.conf) -->
+  <p><a class="tree-more" href="drevo.ged" download="drevo.ged">Download the tree (GEDCOM) for Geni, MyHeritage, FamilySearch</a></p>
+  <p class="legend">The .ged file holds only the people shown here, each with its label: document, family memory or version.</p>
+
+  <section id="help" class="invite" data-bot="https://t.me/BOT_USERNAME?start=family" data-text="We are writing down our family's history. Tell the chronicler what you remember, by voice or text:" data-copy="Copy this link:">
+    <div class="center"><a class="fxcard bot-link" href="#" target="_blank" rel="noopener"><span class="ava"><img src="img/chronicler.png" alt="" onerror="this.remove()"></span><span class="fx-t"><b>Someone missing?</b><span>Tell the chronicler who and how they are related</span></span><span class="fx-b">Write</span></a></div>
+    <div class="btns center"><button class="btn2" type="button">Invite a relative</button></div>
+    <div class="ok">Link copied. Send it to your relative.</div>
+  </section>
+  <footer>We never name living people on these pages. <a href="index.html">Home</a></footer>
+</div>
+<script src="invite.js"></script>
+<script src="site.js"></script>
+</body>
+</html>

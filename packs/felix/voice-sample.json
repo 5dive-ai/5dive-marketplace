@@ -1,0 +1,11 @@
+{
+  "inputs": {
+    "model": "google/gemini-3.8-flash-lite-tts",
+    "base": "Charon",
+    "style": "Male, late fifties, low and calm. Unhurried, gentle, a good listener; speaks like an old family friend at the kitchen table.",
+    "text": "I'm Felix, your family's chronicler. Your relatives tell me their stories; I write them down word for word, then search the archives for the records behind them."
+  },
+  "inputsSha256": "4bc4a749b5c2f5e740fb320d5685d9e92690d21763ea77f0d4e6fc8728889eae",
+  "mp3Sha256": "31d871a2fa1d550ca518a79643b88133a6403cb648e189ac89640e6c0e281010",
+  "seconds": 11.4
+}

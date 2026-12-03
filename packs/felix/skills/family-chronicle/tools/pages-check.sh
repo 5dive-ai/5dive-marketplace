@@ -1,0 +1,55 @@
+#!/usr/bin/env bash
+# The chronicler's Stop hook: the family pages never fall behind the reports and memories.
+# Per branch in pages.conf: the number of ALL "## " headings (any name) and the report hash against .pages-ack/<branch>.
+# Plus: new memories in memories/, reports in reports/ not yet in pages.conf.
+# Anything unaccepted → blocks the end of the turn once and prints the checklist.
+# By hand (daily check): pages-check.sh --print
+set -u
+. "$(dirname "$0")/lib.sh"
+mode=${1:-hook}
+if [ "$mode" != --print ]; then
+  input=$(cat); echo "$input" | grep -q '"stop_hook_active": *true' && exit 0   # no loops
+fi
+[ "$mode" = --print ] || "$H/history.sh" commit "autosave $(TZ=$TZN date '+%d.%m %H:%M')" >/dev/null 2>&1 || true
+[ -f "$C" ] || { [ "$mode" = --print ] && echo "No $C: run $H/setup.sh"; exit 0; }
+
+msgs=()
+while IFS='|' read -r id rep page anchor; do
+  [ -n "$id" ] || continue
+  r=$(abs "$rep"); [ -f "$r" ] || continue
+  read -r n h <<<"$(rstate "$r")"
+  read -r an ah <<<"$(cat "$A/$id" 2>/dev/null || echo '0 -')"
+  [ "$n $h" = "$an $ah" ] && continue
+  if [ "$n" -gt "$an" ]; then
+    msgs+=("• $id: $((n-an)) new section(s) → $page and $anchor"$'\n'"$(grep '^## ' "$r" | tail -n $((n-an)) | sed 's/^## /    – /' | cut -c1-120)")
+  else
+    msgs+=("• $id: report changed (sections were $an, now $n) → check $page and $anchor")
+  fi
+done < <(branches)
+
+mt=$(cat "$A/memories" 2>/dev/null || echo 0)
+nm=$(find "$F/memories" -name '*.md' -newermt "@$mt" -printf '%f ' 2>/dev/null)
+[ -n "$nm" ] && msgs+=("• memories: new/changed memories: $nm")
+
+for r in "$F"/reports/*.md; do
+  [ -f "$r" ] || continue
+  grep -qF "|${r#$F/}|" "$C" || grep -qF "|$r|" "$C" || msgs+=("• report $(basename "$r") not connected: $H/branch-add.sh <id> \"<Name>\"")
+done
+
+if [ ${#msgs[@]} -eq 0 ]; then [ "$mode" = --print ] && echo "All moved."; exit 0; fi
+
+reason="The family pages are behind the findings. Do not end the turn until you have moved:
+$(printf '%s\n' "${msgs[@]}")
+In this same turn, for every finding:
+1. Branch page: the person in “Story by generation” and a card under “Details” (full text + source; “Where we searched”: read N of M), “Timeline”, branch tree. REWRITE “In short” whole, never append: Known = the chain of generations, years only (no full dates), 2–3 sentences; Open = what is being searched now and the working version, 1–2 sentences.
+2. Old years and labels the finding changed: grep ALL site pages, not only the branch page: grep -n '<old year|name>' $S/*.html (home timeline and “In short”, the tree, other pages). Rewrite every hit.
+3. Full tree ($TREE#<branch>): EVERY new person with a who-to-whom caption and a label (document / family memory / version).
+4. Honest labels: the owner's reasoning is “version”/“guess”, never “family memory”. Originals agree on place, names and years and only the surname spelling differs → “document” (note the spelling neutrally). No living people, no owner's name. Old units with ha/km in brackets. A contradiction resolved → rewrite the line.
+5. $H/news-add.sh: what was found, where, what it means for the family. “Nothing found” is not news. Old lines in $S/$NEWS the finding contradicts → rewrite (never delete).
+6. “updated $(today)” in the header of every changed page.
+7. Phone-width screenshot of the branch page and the full tree: look at it.
+8. Tree changed → rebuild GEDCOM: $H/gedcom-export.py ($TREE → $S/$GED; sort out NOT EXPORTED and not found, overrides in $F/itogi/gedcom-popravki.json).
+Then: $H/pages-ack.sh <branch|memories> --seen   (nothing to move: --nothing \"why\")"
+
+if [ "$mode" = --print ]; then echo "$reason"; exit 0; fi
+jq -n --arg r "$reason" '{decision:"block", reason:$r}'

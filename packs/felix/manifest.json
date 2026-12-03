@@ -1,0 +1,38 @@
+{
+  "packFormat": 1,
+  "agentName": "felix",
+  "createdWith": "0.145.3",
+  "includes": {
+    "memory": "distilled"
+  },
+  "config": {
+    "type": "claude",
+    "model": "opus",
+    "effort": "high",
+    "isolation": "standard"
+  },
+  "plugins": [],
+  "skills": [
+    "family-chronicle",
+    "family-archive-search",
+    "ex-ussr-kinship-research"
+  ],
+  "hooks": {},
+  "avatar": null,
+  "skillsBundled": true,
+  "memoryFiles": [
+    "seed-memory.md"
+  ],
+  "jobs": [
+    "Record a family story",
+    "Find a great-grandfather",
+    "Build our family page"
+  ],
+  "apps": [
+    {
+      "name": "family",
+      "title": "Family tree",
+      "icon": "/icon.png"
+    }
+  ]
+}
