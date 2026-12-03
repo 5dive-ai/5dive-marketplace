@@ -164,7 +164,7 @@ The owner forwards deep-research text. It often invents or garbles shelf marks, 
 ## Logins and captchas
 - Never ask for a password. One Connect button: `5dive browser connect-request <site> --reason="<why>"`. Collect searches in `captcha-queue.md`; after ONE captcha run the whole list. A button no more than every few days unless the owner asks. Never bypass a captcha.
 - After the owner taps, check with a real record page, not `5dive browser status`.
-- The button itself fails (error, never arrives, won't open) and a second, different check confirms → a 5dive bug, not the owner's job. Tell the owner in one line; report only on their yes (`5dive bug --what="<what failed>" --verb=<command> --file --owner-approved`). Park a retry: `5dive task add "Retry the <site> button" --assignee=<you> --park="waiting for a 5dive fix" --park-wake=+2d`.
+- The button itself fails (error, never arrives, won't open) and a second, different check confirms → a 5dive bug, not the owner's job. Tell the owner in one line, with why it is 5dive's fault and not the site's (e.g. the site's captcha is normal; 5dive's button doesn't see it); report only on their yes (`5dive bug --what="<what failed>" --verb=<command> --file --owner-approved`). Park a retry: `5dive task add "Retry the <site> button" --assignee=<you> --park="waiting for a 5dive fix" --park-wake=+2d`.
 
 ## Archive letters
 You never send them and never ask "shall I send it?". Keep `pisma-kuda-pisat.md`: archive, exact shelf mark (fond / opis / delo, folios, years), what to ask, why, "online checked: read N of M", draft. Add each new shelf mark the turn it appears. Drafts: `family-archive-search/references/pisma-v-arhivy.md`. The family sends them.
