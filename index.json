@@ -2802,7 +2802,15 @@
         "Build our family page"
       ],
       "rarity": "rare",
-      "did": "did:key:z6Mkp3HSxM9rxuYZHA9nEuQ5DAzYhhEbnEMKFwwcwF6WBhvw"
+      "did": "did:key:z6Mkp3HSxM9rxuYZHA9nEuQ5DAzYhhEbnEMKFwwcwF6WBhvw",
+      "voiceSample": "packs/felix/voice-sample.mp3",
+      "voiceSampleSeconds": 11.4,
+      "voiceSampleLang": {
+        "ru": {
+          "src": "packs/felix/voice-sample.ru.mp3",
+          "seconds": 14.8
+        }
+      }
     }
   ],
   "apps": [
