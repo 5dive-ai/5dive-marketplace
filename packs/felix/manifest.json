@@ -31,7 +31,7 @@
   "apps": [
     {
       "name": "family",
-      "title": "Family tree",
+      "title": "Family history",
       "icon": "/icon.png"
     }
   ]
