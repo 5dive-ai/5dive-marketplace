@@ -155,6 +155,26 @@ Publishing is a **pull request with a mandatory human review gate** — never au
 **Hard rules:** no `.env`, tokens, SSH keys, `.credentials.json`, or operational/customer memory.
 The export tripwire + allowlist already enforce this; review is the second line.
 
+## A pack whose agent improves it: sync from the original
+
+When the agent behind a pack keeps improving it on its own server (Felix), **that server is the
+original** and `packs/<slug>/` is a copy. Fixes go to the agent first, never only here.
+
+`scripts/pack-sync.sh <slug>` (hourly from agent-main's crontab, which holds the server key) reads
+the source tarball named in its sources config, kept off this public repo
+(`~/.config/pack-sync/sources.json` on the machine that runs it; format in the script header). When its sha256 changed, it
+replaces `packs/<slug>/` with the tarball's files, keeps our listing layer (the signed
+`persona.yaml`, voice samples, the `index.json` entry; the card's Skills line is rebuilt), runs the
+checks, and opens or updates one PR on branch `pack-sync/<slug>`. It never merges.
+`pack-sync/<slug>.json` records the sha each sync landed.
+
+**It refuses to overwrite.** If a file in `packs/<slug>/` was changed here since the last sync and
+the new tarball does not carry that change, it opens no PR and lists the files (exit 3), to be sent
+back to the agent. A text file the agent merged by hand, with its own edits on top, counts as
+carried. `--no-push` builds the branch locally only; `--tarball=<file>` tests with a local file.
+A new config entry needs `host`, `path` and, until its first sync lands, `baseline`: the commit
+whose `packs/<slug>/` last matched the source. Tests: `npm run test:pack-sync`.
+
 ## A hero skill must be bundled, never substituted
 
 Every pack leads with one **hero skill** — the thing that makes it not a re-skin of

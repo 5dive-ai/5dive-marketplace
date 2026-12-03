@@ -149,6 +149,18 @@ jobs:
       - name: check-apps mutation arms
         run: npm run test:apps
 
+  pack-sync:
+    name: a pack synced from its original keeps our listing layer and never overwrites our changes
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      # DIVE-9871. Runs on a throwaway local git origin; no network, no GitHub.
+      - name: pack-sync arms
+        run: npm run test:pack-sync
+
   teams:
     name: team templates match their index, and their skills exist
     runs-on: ubuntu-latest
