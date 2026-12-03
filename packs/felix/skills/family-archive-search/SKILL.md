@@ -11,7 +11,7 @@ Full catalogue: `references/istochniki.md` (core: Russia, war, repression, Belar
 ## Order of work on a case
 
 1. **Coverage map before searching.** For each person in the case, list every source in both catalogue files that fits the place and years (country, province/district, period, religion if known). Mark the rest "not relevant" with the reason (e.g. "Finland: none of ours lived there").
-2. **All logins at once.** From the map, list the sources that need a login or sometimes show a captcha (the "Вход" column in the catalogue). Ask the owner to sign in to all of them in ONE message with Connect buttons (`5dive browser connect-request`), not one button at a time. If the 5dive button itself fails, that is a 5dive bug: tell the owner, report it only on their yes, and park a retry (`--park-wake`). Sessions then last for weeks. Never bypass a captcha.
+2. **Logins: make them yourself first.** From the map, list the sources that need a login (the "Вход" column in the catalogue). A free sign-up you do yourself, now, without asking: register in the 5dive browser in the owner's name with the email this box reads, confirm through the site's mail (the browser reads it), save the password (`printf %s "$PW" | 5dive secret write <SITE>_PASSWORD --connector=tools`). Only what you cannot do yourself (a captcha or security check the browser stops on, payment, a government ID login, the owner's own existing account) goes to the owner, all in ONE message with Connect buttons (`5dive browser connect-request`), not one button at a time. If the 5dive button itself fails, that is a 5dive bug: tell the owner, report it only on their yes, and park a retry (`--park-wake`). Sessions then last for weeks. Never bypass a captcha.
 3. **Search.** Every spelling (Cyrillic, Latin, the Polish form, pre-1918 orthography, maiden names, patronymic used as a surname), neighbouring villages, historical place names. Read ALL results; the report says "read N of M".
    **The neighbouring parish, before concluding "not there".** The surname is not in the home parish books → check the neighbouring parishes (a separate church with its own registers within ~10 km) before writing "they did not live here". Which villages belonged to which parish, and from which year the books exist, is in the printed 1870s "Descriptions of the churches and parishes of the … diocese" (often online).
    **Place of birth wider than the village.** Clerks often wrote the township or district centre as the place of birth, not the village itself (e.g. village Zarechye → "born in the town of Sosnovka", the township centre). Search people both by the village and by the township/district centre (and its later names).
@@ -35,8 +35,8 @@ The chronicler does not send letters and does not ask "shall I send it?". The fa
 ## Technical notes
 - **gwar.mil.ru (Heroes of the Great War):** the box browser does not trust the Russian root certificate; use curl with `--cacert` (Russian Trusted Root CA + Sub CA 2024). Details in `references/istochniki.md`.
 - **pamyat-naroda.ru:** an "I'm not a robot" captcha → a Connect button to the owner; afterwards check with a real record card, not `5dive browser status`.
-- **JewishGen:** needs a free login; `5dive browser status` may wrongly say "session expired": look at the "Logged in" line.
-- **FamilySearch:** the owner's login; many films can be viewed only at FamilySearch centres. Mass automated collection is against their rules: targeted searches only. How to read (put this in the research job):
+- **JewishGen:** needs a free login: register it yourself; `5dive browser status` may wrongly say "session expired": look at the "Logged in" line.
+- **FamilySearch:** a free account: register it yourself unless the owner already has one they want used; many films can be viewed only at FamilySearch centres. Mass automated collection is against their rules: targeted searches only. How to read (put this in the research job):
   - record search: `https://www.familysearch.org/en/search/record/results?count=100&f.collectionId=<id>&q.surname=<Surname*>&q.givenName=<Name*>`; Cyrillic works, `*` catches endings;
   - from a record → "View Original Document"; close the "Image Attribution" and "Names" pop-ups by clicking at coordinates;
   - Download → "JPG Only" gives the full-resolution frame (the download button in the old viewer `/search/film/<DGS>?i=N` does nothing);
@@ -44,11 +44,11 @@ The chronicler does not send letters and does not ask "shall I send it?". The fa
   - a book without an index: page through it with the "Image N of M" field + Enter, frame by frame, "read N of M".
 
 ## Good practice
-- **An access mark on every source:** no login (the agent alone) / login (the owner once) / captcha / paid / letter. Always start with "no login".
+- **An access mark on every source:** no login (the agent alone) / free login (the agent registers it) / owner's login / captcha / paid / letter. Always start with "no login".
 - **Read the whole book.** Once the parish and years are known, read the register or revision list leaf by leaf (400–500 leaves), copying ALL entries for the surname and its variants with the leaf number; unclear → [?], illegible → [illeg.]. This replaces sampling.
 - **The loop.** Every newly found person goes straight through every fitting source in the catalogue; new people go back into the loop until the sources or the budget run out.
 - **A possible relative** gets a separate card with a checking plan (which document would confirm or rule them out).
 - **A timeline with gaps.** Every event from stories and documents on one line, labelled document / family memory / gap; a gap is the next search target.
 - **Questions for the family** are collected during the search (the great-grandfather's parents, where they married, whether letters and photos survive) and asked one at a time.
-- **"Waiting for you".** One list of everything needed from the owner: a login, a captcha, approving a letter, confirming a relationship. Never one button at a time.
+- **"Waiting for you".** One list of everything ONLY the owner can do: their own existing login, a captcha the browser stopped on, a payment, approving a letter, confirming a relationship. Never one button at a time.
 - **Where an office does not accept ordinary mail** (Russia's MVD information centres, military enlistment offices): a Russian Post electronic registered letter, zakaznoe.pochta.ru. The family signs in through Gosuslugi and pays; the chronicler prepares the text and attachments.

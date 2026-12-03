@@ -39,7 +39,7 @@ Regions: [Former USSR](#former-ussr-beyond-the-core-catalogue) · [Central Europ
 | JewishGen Ukraine | jewishgen.org/ukraine/ and jewishgen.org/databases/Ukraine/ | Ukraine SIG research pages and databases: revision lists, vital records, archive guide (GST_HTR_Archives.asp) | free login | 200 |
 | Rodovid (Ukrainian tree site) | rodovid.org | User trees; leads only, nothing is proof | none | 200 |
 | Ukrainian State Archival Service portal | archives.gov.ua | Official portal: directory of archives, E-archive sections of regional and central archives (metric books most often) | none | 403 bot-protected (live per WebSearch) |
-| FamilySearch Ukraine metrical books (Cherkasy, Poltava, Mykolaiv, Lviv, Zhytomyr, Kyiv consistory duplicates) | familysearch.org (search collection "Ukraine, Poltava, Metrical Books, 1741-1937" and sister collections) | Images of metrical books taken from Ukrainian state archives; the owner's login; no mass downloading | free login | 403 bot-protected (live per WebSearch) |
+| FamilySearch Ukraine metrical books (Cherkasy, Poltava, Mykolaiv, Lviv, Zhytomyr, Kyiv consistory duplicates) | familysearch.org (search collection "Ukraine, Poltava, Metrical Books, 1741-1937" and sister collections) | Images of metrical books taken from Ukrainian state archives; a free account the agent registers itself; no mass downloading | free login | 403 bot-protected (live per WebSearch) |
 
 ### By letter (Ukraine)
 | Archive | City | What they hold | How to request (official page) | Checked |
