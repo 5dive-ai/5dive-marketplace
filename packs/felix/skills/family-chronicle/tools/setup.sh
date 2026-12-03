@@ -47,6 +47,7 @@ mkdir -p "$S"
 [ -f "$S/index.html" ] || { for f in index.html tree.html style.css news.js invite.js site.js news.json; do cp "$T/$f" "$S/"; done
   mkdir -p "$S/img"; cp "$T"/img/* "$S/img/"; cp "$T/branch.html" "$S/.branch-template.html"; new_site=1; }
 # sites made before site.js / img/ existed: add the shared script and the quill picture (never overwrite)
+"$H/site-refresh.sh" "$S"   # shared look: template fixes reach this site
 [ -f "$S/site.js" ] || cp "$T/site.js" "$S/"; mkdir -p "$S/img"; [ -f "$S/img/chronicler.svg" ] || cp "$T/img/chronicler.svg" "$S/img/"
 # the chronicler's portrait on the chronicler cards (else a drawn quill shows)
 if [ ! -f "$S/img/chronicler.png" ] && [ -f "$HOME/.claude/avatar.png" ]; then

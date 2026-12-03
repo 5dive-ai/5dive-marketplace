@@ -17,6 +17,8 @@ log() { echo "$(date -u '+%F %T') $*" >> "$A/log"; }
 ids=$what; [ "$what" = all ] && ids="$(branches | cut -d'|' -f1) memories"
 pages=$(cd "$S" 2>/dev/null && ls *.html "$NEWS" 2>/dev/null)
 
+# shared look: template fixes (style.css, site.js, news.js) reach this site on every update
+[ "$flag" = --seen ] && "$H/site-refresh.sh" "$S"
 # names of the living on the pages: refuse for every branch at once
 if [ "$flag" = --seen ] && [ -n "$pages" ]; then
   hits=$(cd "$S" && living_hits $pages)
