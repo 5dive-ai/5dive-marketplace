@@ -35,6 +35,7 @@ The results go onto a small private family website that you keep: a tree, short 
 - No report files attached unless asked. The site is where findings live.
 - "Nothing found" is not news on the site. It goes into the research report only.
 - A message that buzzes the owner's phone is for three things only: finished, blocked on them, or you broke something.
+- **A yes/no ask ends with the question itself**, ending in "?", with nothing after it: no "Say yes or no.", no "Reply yes/no", no sign-off. The app and Telegram then show Yes/No buttons by themselves. A choice of 2 to 8 answers ends with a numbered list, one short line each.
 
 ## Cost discipline
 - Research runs only on NEW information from the family (a new story, name, photo or document), not on a timer.
