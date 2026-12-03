@@ -1,6 +1,6 @@
 /* Family chronicle: shared page behaviour. Every page loads it at the end of <body>.
    Words come from data-* attributes on <body>, so the page language is yours:
-     data-contents="Contents"  data-close="Close"  data-demo-note="…"
+     data-contents="Contents"  data-close="Close"  data-open-doc="Open the document"  data-demo-note="…"
    1. menu: hides while scrolling down, comes back when scrolling up;
    2. contents: a round button (bottom right) opens a bottom sheet with the page's chapters (Material 3 pattern);
    3. "Aa Larger" switch (.fontsw, data-big = the label while large type is on), remembered in localStorage;
@@ -8,7 +8,9 @@
    5. map: #map + .places li[data-ll="lat,lng"] (Leaflet + OpenStreetMap, no key); without Leaflet the list stays;
    6. example banner: while any invented example block (attribute data-demo) is on the page;
    7. tree boxes: a long name (one long word, such as a patronymic) shrinks to fit its box, down to 75%;
-      past that it breaks inside the word (style.css .node), so it never spills out of the box. */
+      past that it breaks inside the word (style.css .node), so it never spills out of the box;
+   8. document labels: a.badge with an http(s) href (the online record) opens in a new tab; a scan label's
+      full-screen view also offers that link. Paper-only records link to the Source line (#id) instead. */
 (function () {
   var B = document.body, D = function (k, d) { return (B && B.getAttribute('data-' + k)) || d; };
 
@@ -48,6 +50,14 @@
       try { localStorage.setItem('fontBig', big ? '1' : '0'); } catch (e) {}
     });
   }
+
+  /* 8. document labels → the record itself, in a new tab (before the map: the map block may return early) */
+  var isUrl = function (a) { return /^https?:/i.test(a.getAttribute('href') || ''); };
+  document.querySelectorAll('a.badge').forEach(function (a) {
+    if (!isUrl(a)) return;
+    a.target = '_blank'; a.rel = 'noopener';
+    if (!a.title) a.title = D('open-doc', 'Open the document');
+  });
 
   /* full tree: the "swipe sideways" hint only where the tree really is wider than the screen */
   document.querySelectorAll('.tree-full').forEach(function (t) {
@@ -111,7 +121,11 @@
         });
         a.addEventListener('mouseleave', function () { pop.style.display = 'none'; });
       }
-      a.addEventListener('click', function (e) { e.preventDefault(); pop.style.display = 'none'; box.querySelector('.c').innerHTML = html(a); box.style.display = 'block'; });
+      a.addEventListener('click', function (e) {
+        e.preventDefault(); pop.style.display = 'none';
+        var go = a.classList.contains('badge') && isUrl(a) ? '<p><a href="' + esc(a.getAttribute('href')) + '" target="_blank" rel="noopener" style="color:inherit">' + esc(D('open-doc', 'Open the document')) + ' →</a></p>' : '';
+        box.querySelector('.c').innerHTML = html(a) + go; box.style.display = 'block';
+      });
     });
     box.addEventListener('click', function (e) { if (e.target === box || e.target.tagName === 'BUTTON') box.style.display = 'none'; });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape') box.style.display = 'none'; });

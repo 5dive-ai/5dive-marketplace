@@ -9,14 +9,16 @@
 <!-- HOME PAGE. Day one: write EVERY visible word in the family's language (setup.sh --lang sets lang and og:locale).
      Everything with the data-demo attribute is an INVENTED example family (the Hollins and the Marrows): replace it with
      the family's own or delete it. pages-ack.sh refuses while any is left; site.js shows an "example" banner meanwhile.
-     Labels everywhere: <a class="badge" href="#glossary">document</a> · family memory · version · ~N% · guess. -->
+     Labels everywhere: document · family memory · version · ~N% · guess. A document label opens the record itself:
+     <a class="badge" href="<record URL>" data-doc title="Open the document">document</a> (add has-scan + data-scans when we hold a scan);
+     paper only → href="#<id of the Source line with the shelf mark>". Never href="#glossary" on a document label; the other labels link to the glossary. -->
 <title>Our family</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=PT+Serif:ital,wght@0,400;0,700;1,400&family=PT+Sans:wght@400;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <link rel="stylesheet" href="style.css">
 </head>
-<body data-contents="Contents" data-close="Close" data-demo-note="Example: the people and places on this page are invented. The chronicler is replacing them with your family.">
+<body data-contents="Contents" data-close="Close" data-open-doc="Open the document" data-demo-note="Example: the people and places on this page are invented. The chronicler is replacing them with your family.">
 <!-- Menu: branch-add.sh adds each branch before the nav end comment, on every page. Keep the whole nav on ONE line. -->
 <nav class="fnav"><div class="in"><a class="cur" href="index.html">Our family</a><!--/nav--><a href="tree.html">Full tree</a></div></nav>
 
@@ -111,10 +113,10 @@
   <p class="howto">The most important events. The grey word at the end says how we know.</p>
   <ul class="tl" data-demo>
     <li class="m"><span class="y">≈1840</span>Joseph Hollin, carter, the earliest known ancestor, is born (year from his age in a later record) <a class="badge" href="#glossary">version · ~60%</a></li>
-    <li class="m"><span class="y">1868</span>Thomas, son of Joseph, is baptised in Fernhollow <a class="badge has-scan" href="#glossary" data-scans="img/demo-record.svg::Example: an invented register page">document</a></li>
+    <li class="m"><span class="y">1868</span>Thomas, son of Joseph, is baptised in Fernhollow <a class="badge has-scan" href="https://example.org/fernhollow/baptisms-1868/41" data-doc title="Open the document" data-scans="img/demo-record.svg::Example: an invented register page">document</a></li>
     <li><span class="y">1880s</span>The railway reaches Port Ellery; families from the villages move to the town for work</li>
-    <li class="m"><span class="y">1923</span>Walter Hollin marries Clara Marrow in Port Ellery: the two branches meet <a class="badge" href="#glossary">document</a></li>
-    <li class="m"><span class="y">1925</span>Their son Henry is born <a class="badge" href="#glossary">document</a></li>
+    <li class="m"><span class="y">1923</span>Walter Hollin marries Clara Marrow in Port Ellery: the two branches meet <a class="badge" href="https://example.org/port-ellery/marriages-1923/12" data-doc title="Open the document">document</a></li>
+    <li class="m"><span class="y">1925</span>Their son Henry is born <a class="badge" href="https://example.org/port-ellery/births-1925/208" data-doc title="Open the document">document</a></li>
   </ul>
 </section>
 
@@ -125,16 +127,16 @@
     <h3 class="tl-h">The Hollins of Fernhollow <small>· 5</small></h3>
     <ul class="tl">
       <li class="m"><span class="y">≈1840</span>Joseph Hollin is born <a class="badge" href="#glossary">version · ~60%</a></li>
-      <li class="m"><span class="y">1868</span>Thomas, son of Joseph, is baptised <a class="badge" href="#glossary">document</a></li>
-      <li><span class="y">1897</span>Walter, son of Thomas, is born <a class="badge" href="#glossary">document</a></li>
+      <li class="m"><span class="y">1868</span>Thomas, son of Joseph, is baptised <a class="badge" href="https://example.org/fernhollow/baptisms-1868/41" data-doc title="Open the document">document</a></li>
+      <li><span class="y">1897</span>Walter, son of Thomas, is born <a class="badge" href="https://example.org/fernhollow/baptisms-1897/17" data-doc title="Open the document">document</a></li>
       <li><span class="y">1918</span>Ada, Walter's sister, dies in the influenza winter <a class="badge" href="#glossary">family memory</a></li>
-      <li><span class="y">1931</span>Thomas dies in Fernhollow <a class="badge" href="#glossary">document</a></li>
+      <li><span class="y">1931</span>Thomas dies in Fernhollow <a class="badge" href="https://example.org/fernhollow/burials-1931/9" data-doc title="Open the document">document</a></li>
     </ul>
     <h3 class="tl-h">The Marrows of Saltmere <small>· 3</small></h3>
     <ul class="tl">
       <li><span class="y">1851</span>A ferryman named Marrow lives in Saltmere: perhaps Samuel's father <a class="badge" href="#glossary">version · ~30%</a></li>
-      <li class="m"><span class="y">1901</span>Clara, daughter of Samuel, is born <a class="badge" href="#glossary">document</a></li>
-      <li class="m"><span class="y">1923</span>Clara marries Walter Hollin <a class="badge" href="#glossary">document</a></li>
+      <li class="m"><span class="y">1901</span>Clara, daughter of Samuel, is born <a class="badge" href="https://example.org/saltmere/births-1901/33" data-doc title="Open the document">document</a></li>
+      <li class="m"><span class="y">1923</span>Clara marries Walter Hollin <a class="badge" href="https://example.org/port-ellery/marriages-1923/12" data-doc title="Open the document">document</a></li>
     </ul>
   </div>
 </section>

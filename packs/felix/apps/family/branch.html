@@ -14,7 +14,7 @@
 <link href="https://fonts.googleapis.com/css2?family=PT+Serif:ital,wght@0,400;0,700;1,400&family=PT+Sans:wght@400;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
-<body data-contents="Contents" data-close="Close" data-demo-note="Example: the people and places on this page are invented. The chronicler is replacing them with your family.">
+<body data-contents="Contents" data-close="Close" data-open-doc="Open the document" data-demo-note="Example: the people and places on this page are invented. The chronicler is replacing them with your family.">
 <nav class="fnav"><div class="in"><a href="index.html">Our family</a><!--/nav--><a href="tree.html">Full tree</a></div></nav>
 
 <!-- Cover: branch name, where they lived, "updated" date (every edit), the strongest scan of the branch, chronicler card. -->
@@ -58,9 +58,9 @@
   </div>
   <div class="key">
     <p><b>How to read the labels.</b></p>
-    <p><a class="badge" href="#glossary">document</a> written in a record we have seen.</p>
+    <p><span class="badge">document</span> written in a record we have seen; tap the label to open the record.</p>
     <p><a class="badge" href="#glossary">family memory</a> told by relatives.</p>
-    <p><a class="badge" href="#glossary">version</a> our reasoning, no record yet. <a class="badge" href="#glossary">document · version</a> there is a record, but that it is our person is our conclusion.</p>
+    <p><a class="badge" href="#glossary">version</a> our reasoning, no record yet. <span class="badge">document · version</span> there is a record, but that it is our person is our conclusion.</p>
     <p>Percentages on versions (for example ~30%) are our rough estimate, not a calculation.</p>
   </div>
 </section>
@@ -88,9 +88,9 @@
 <section id="story" class="chap"><div class="ch"><div class="kicker">In order</div><h2>Story by generation</h2></div>
   <div class="prose"><p>From the oldest to the youngest. Each story ends with a label: how we know.</p></div>
   <h3 class="line-h" data-demo>The Hollins of Fernhollow</h3>
-  <article class="st nopic" data-demo><div class="st-t"><h3>Joseph Hollin</h3><span class="yrs">b. ≈1840 · carter</span></div><div class="st-b"><p>The earliest Hollin we know. His son's baptism calls him a carter of Fernhollow. <a class="badge" href="#glossary">document</a></p><p>His year of birth comes from his age in a later record. <a class="badge" href="#glossary">version · ~60%</a></p></div></article>
-  <article class="st" data-demo><div class="st-pic"><figure><a class="pic" href="img/demo-record.svg" data-scans="img/demo-record.svg::Example: an invented baptism register, 1868"><img src="img/demo-record.svg" alt="Example register page"></a><figcaption>Baptisms, Fernhollow, 1868, No. 41 (an invented example)</figcaption></figure></div><div class="st-t"><h3>Thomas Hollin</h3><span class="yrs">1868 – 1931 · son of Joseph</span></div><div class="st-b"><p>Baptised in Fernhollow in spring 1868; his parents are Joseph and Ann. <a class="badge has-scan" href="#glossary" data-scans="img/demo-record.svg::Example: an invented baptism register, 1868">document</a></p><p>The family remembers him driving the cart to the Port Ellery fair every Thursday. <a class="badge" href="#glossary">family memory</a></p><p class="src">Source: an invented parish register, page 12, No. 41.</p></div></article>
-  <article class="st nopic" data-demo><div class="st-t"><h3>Walter Hollin</h3><span class="yrs">1897 – 1966 · son of Thomas</span></div><div class="st-b"><p>He left the village for Port Ellery after the war and married Clara Marrow there in 1923. <a class="badge" href="#glossary">document</a></p></div></article>
+  <article class="st nopic" data-demo><div class="st-t"><h3>Joseph Hollin</h3><span class="yrs">b. ≈1840 · carter</span></div><div class="st-b"><p>The earliest Hollin we know. His son's baptism calls him a carter of Fernhollow. <a class="badge" href="https://example.org/fernhollow/baptisms-1868/41" data-doc title="Open the document">document</a></p><p>His year of birth comes from his age in a later record. <a class="badge" href="#glossary">version · ~60%</a></p></div></article>
+  <article class="st" data-demo><div class="st-pic"><figure><a class="pic" href="img/demo-record.svg" data-scans="img/demo-record.svg::Example: an invented baptism register, 1868"><img src="img/demo-record.svg" alt="Example register page"></a><figcaption>Baptisms, Fernhollow, 1868, No. 41 (an invented example)</figcaption></figure></div><div class="st-t"><h3>Thomas Hollin</h3><span class="yrs">1868 – 1931 · son of Joseph</span></div><div class="st-b"><p>Baptised in Fernhollow in spring 1868; his parents are Joseph and Ann. <a class="badge has-scan" href="https://example.org/fernhollow/baptisms-1868/41" data-doc title="Open the document" data-scans="img/demo-record.svg::Example: an invented baptism register, 1868">document</a></p><p>The family remembers him driving the cart to the Port Ellery fair every Thursday. <a class="badge" href="#glossary">family memory</a></p><p class="src">Source: an invented parish register, page 12, No. 41.</p></div></article>
+  <article class="st nopic" data-demo><div class="st-t"><h3>Walter Hollin</h3><span class="yrs">1897 – 1966 · son of Thomas</span></div><div class="st-b"><p>He left the village for Port Ellery after the war and married Clara Marrow there in 1923. <a class="badge" href="https://example.org/port-ellery/marriages-1923/12" data-doc title="Open the document">document</a></p></div></article>
 </section>
 
 <!-- TIMELINE: family and places together. class="m" = family event (filled dot), no class = the place (hollow dot).
@@ -100,9 +100,9 @@
   <ul class="tl" data-demo>
     <li><span class="y">1790s</span>Fernhollow is a hamlet of a dozen farms around a mill</li>
     <li class="m"><span class="y">≈1840</span>Joseph Hollin is born <a class="badge" href="#glossary">version · ~60%</a></li>
-    <li class="m"><span class="y">1868</span>Thomas, son of Joseph, is baptised <a class="badge" href="#glossary">document</a></li>
+    <li class="m"><span class="y">1868</span>Thomas, son of Joseph, is baptised <a class="badge" href="https://example.org/fernhollow/baptisms-1868/41" data-doc title="Open the document">document</a></li>
     <li><span class="y">1880s</span>The railway reaches Port Ellery, the carters lose their trade</li>
-    <li class="m"><span class="y">1923</span>Walter marries Clara Marrow in Port Ellery <a class="badge" href="#glossary">document</a></li>
+    <li class="m"><span class="y">1923</span>Walter marries Clara Marrow in Port Ellery <a class="badge" href="https://example.org/port-ellery/marriages-1923/12" data-doc title="Open the document">document</a></li>
   </ul>
   <p class="src" data-demo>Sources: an invented village history (example).</p>
 </section>
@@ -124,7 +124,7 @@
 <!-- INTERESTING FACTS: as many cards as there are good ones, each from the wiki with the context that makes it make sense. -->
 <section id="facts" class="chap"><div class="ch"><div class="kicker">Curious</div><h2>Interesting facts</h2></div>
   <div class="grid" data-demo>
-    <div class="card"><a class="badge" href="#glossary">document</a><h3>Every Thursday to the fair</h3><p>A carter's licence of 1890 lets Thomas take goods along the Port Ellery road.</p></div>
+    <div class="card"><a class="badge" href="#src-licence-1890" data-doc title="Where the record is kept">document</a><h3>Every Thursday to the fair</h3><p>A carter's licence of 1890 lets Thomas take goods along the Port Ellery road.</p><p class="src" id="src-licence-1890">Source: an invented county archive, fond 12, list 3, file 45, sheet 7 (paper only, not online).</p></div>
     <div class="card"><a class="badge" href="#glossary">family memory</a><h3>The cart horse called Duke</h3><p>Walter's son remembered the horse's name all his life.</p></div>
   </div>
 </section>
@@ -136,7 +136,7 @@
   <p class="lede">Everything the story above rests on.</p>
   <h3 class="blk-h">What we know, person by person</h3><p class="blk-sub">cards with sources</p>
   <div class="grid" data-demo>
-    <div class="card"><a class="badge" href="#glossary">document</a><h3>Thomas Hollin, 1868</h3><p>Baptised in Fernhollow, son of Joseph Hollin, carter, and Ann.</p><p class="src">Source: an invented parish register, No. 41.</p></div>
+    <div class="card"><a class="badge" href="https://example.org/fernhollow/baptisms-1868/41" data-doc title="Open the document">document</a><h3>Thomas Hollin, 1868</h3><p>Baptised in Fernhollow, son of Joseph Hollin, carter, and Ann.</p><p class="src">Source: an invented parish register, No. 41.</p></div>
   </div>
   <h3 class="blk-h">Versions we are checking</h3><p class="blk-sub">strongest first; percentages are our rough estimate, not a calculation</p>
   <div class="grid" data-demo>
