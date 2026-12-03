@@ -171,7 +171,15 @@ checks, and opens or updates one PR on branch `pack-sync/<slug>`. It never merge
 **It refuses to overwrite.** If a file in `packs/<slug>/` was changed here since the last sync and
 the new tarball does not carry that change, it opens no PR and lists the files (exit 3), to be sent
 back to the agent. A text file the agent merged by hand, with its own edits on top, counts as
-carried. `--no-push` builds the branch locally only; `--tarball=<file>` tests with a local file.
+carried.
+
+**It publishes nothing unclean.** This repo is public, so a pushed branch is published even if
+its PR is never merged. Before any push it runs the CLI's secret tripwire
+(`scripts/scan-secrets.mjs`, the rules `check:apps` uses) over every file of the new pack and the
+PR body. On any secret, or any red check, it pushes nothing, opens nothing and reports
+file:line + rule only, never the matched text (exit 4); fix it at the agent and the next rebuilt
+tarball runs again. The checks need `npm install` in the checkout that runs it, or every run
+blocks. `--no-push` builds the branch locally only; `--tarball=<file>` tests with a local file.
 A new config entry needs `host`, `path` and, until its first sync lands, `baseline`: the commit
 whose `packs/<slug>/` last matched the source. Tests: `npm run test:pack-sync`.
 

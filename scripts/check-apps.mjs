@@ -26,6 +26,7 @@ import { appendFileSync, existsSync, readdirSync, readFileSync, realpathSync, st
 import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { checkDemoDir, problems as demoProblems } from "./check-demos.mjs";
+import { SECRET_FILE_RE, SECRET_RULES, isBinary } from "./scan-secrets.mjs";
 
 export const LIMITS = {
   titleChars: 30,
@@ -45,17 +46,7 @@ const FILE_RE = /^[a-z0-9][a-z0-9._-]{0,63}$/;
 const IMAGE_EXT = /\.(jpg|jpeg|png|webp)$/;
 const KEYS = new Set(["listingVersion", "title", "line", "author", "icon", "shots", "demo"]);
 
-// cmd_pack.sh's _PACK_SECRET_FILE_RE / _PACK_SECRET_*_RULES, mirrored. Keep in step.
-const SECRET_FILE_RE = /(^|\/)(\.env(\.[A-Za-z0-9_-]+)?|credentials(\.(json|ya?ml))?|id_(rsa|ed25519|ecdsa)|.*\.(pem|p12|pfx|keystore)|vault\.key|saved\.(env|hosts|usage))$/;
-const SECRET_RULES = [
-  ["private-key-block", /-----BEGIN[A-Z ]*PRIVATE KEY[A-Z ]*-----/],
-  ["openai-style-key", /(^|[^A-Za-z0-9])sk-[A-Za-z0-9_-]{20,}/],
-  ["github-token", /(^|[^A-Za-z0-9])gh[pousr]_[A-Za-z0-9]{30,}/],
-  ["slack-token", /(^|[^A-Za-z0-9])xox[abposr]-[A-Za-z0-9-]{10,}/],
-  ["aws-access-key-id", /(^|[^A-Za-z0-9])AKIA[0-9A-Z]{16}([^0-9A-Z]|$)/],
-  ["telegram-bot-token", /(^|[^A-Za-z0-9])[0-9]{8,}:[A-Za-z0-9_-]{30,}/],
-  ["assigned-credential", /(BOT_TOKEN|API_?KEY|ACCESS_TOKEN|AUTH_TOKEN|SECRET_KEY|CLIENT_SECRET|PASSWORD|CREDENTIALS?)\s*[:=]\s*['"]?[A-Za-z0-9_./+-]{16,}/],
-];
+// The CLI tripwire's rules live in scan-secrets.mjs, shared with pack-sync.
 // A listed app is public: a real person's address in its code is their data. The
 // reserved example domains (RFC 2606) are fine.
 const EMAIL_RE = /[A-Za-z0-9._%+-]+@([A-Za-z0-9-]+\.)+[A-Za-z]{2,}/g;
@@ -75,10 +66,6 @@ function walk(dir, out = []) {
     else if (e.isFile()) out.push({ path: p, link: false });
   }
   return out;
-}
-
-function isBinary(buf) {
-  return buf.subarray(0, 8000).includes(0);
 }
 
 function checkImage(where, dir, name, kind, maxBytes) {

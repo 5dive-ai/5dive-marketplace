@@ -42,7 +42,7 @@ git -C "$T/origin.git" config receive.denyNonFastForwards false   # GitHub lets 
 R="$T/repo"
 git init -q -b main "$R"
 mkdir -p "$R/scripts" "$R/packs/demo/apps/family" "$R/packs/demo/skills/s1"
-cp "$HERE/pack-sync.sh" "$R/scripts/"
+cp "$HERE/pack-sync.sh" "$HERE/scan-secrets.mjs" "$R/scripts/"
 # Stand-ins for the real builders: build-cards rewrites the card's Skills line
 # from the manifest, the way the real one does; build-index is a no-op.
 cat > "$R/scripts/build-cards.mjs" <<'EOF'
@@ -191,6 +191,67 @@ rm "$S/demo/apps/family/style.css"
 tarit "$S" "$T/t9.tgz"
 rc=$(run --tarball="$T/t9.tgz")
 check "A9 source dropped a file we changed: refused" '[[ $rc == 3 ]] && grep -q "style.css" "$T/out"'
+
+# The publish guard (the repo is public, a push is publication). Start from no
+# sync branch on origin and an empty gh log, so "no branch, no gh call" is exact.
+git -C "$T/origin.git" update-ref -d refs/heads/pack-sync/demo
+: > "$GH_LOG"; rm -f "$GH_LOG.pr" "$GH_LOG.body"
+KEY="sk-$(printf "a%.0s" {1..20})"   # sk- + 20 a: built here, so no key-shaped literal sits in the repo
+# guarded <src dir> : the source carries main's fixes, so only the guard can stop it.
+guarded() {
+  make_src "$1"
+  printf 'line one\nline two GUARD ARM %s\nline three\n' "$(basename "$1")" > "$1/demo/CLAUDE.md"
+}
+no_publish() { [[ $(branch_sha) == none && ! -s "$GH_LOG" ]]; }
+
+# A13: a credential FILE anywhere in the pack (not just apps/).
+S="$T/s13"; guarded "$S"
+printf 'API_KEY=%s\n' "$KEY" > "$S/demo/skills/s1/.env"
+tarit "$S" "$T/t13.tgz"
+rc=$(run --tarball="$T/t13.tgz")
+check "A13 skills/s1/.env: blocked, exit 4" '[[ $rc == 4 ]] && grep -q BLOCKED "$T/out"'
+check "A13 no branch on origin, no gh call" 'no_publish'
+check "A13 names the file and the rule" 'grep -q "packs/demo/skills/s1/.env: credential-file" "$T/out"'
+check "A13 output never carries the key" '! grep -q "sk-aaaa" "$T/out"'
+
+# A14: a token line in the pack's instructions.
+S="$T/s14"; guarded "$S"
+printf 'line one\nAPI_KEY=%s\nline three\n' "$KEY" > "$S/demo/CLAUDE.md"
+tarit "$S" "$T/t14.tgz"
+rc=$(run --tarball="$T/t14.tgz")
+check "A14 CLAUDE.md API_KEY line: blocked, exit 4" '[[ $rc == 4 ]]'
+check "A14 no branch on origin, no gh call" 'no_publish'
+check "A14 names file:line and the rule" 'grep -q "packs/demo/CLAUDE.md:2: openai-style-key" "$T/out" && grep -q "packs/demo/CLAUDE.md:2: assigned-credential" "$T/out"'
+check "A14 output never carries the key" '! grep -q "sk-aaaa" "$T/out"'
+# --no-push is held to the same guard: no local branch either.
+git -C "$R" branch -q -D pack-sync/demo 2>/dev/null
+rc=$(run --tarball="$T/t14.tgz" --force --no-push)
+check "A14b --no-push: blocked too, no local branch, no key in output" '[[ $rc == 4 ]] && ! git -C "$R" rev-parse -q --verify refs/heads/pack-sync/demo >/dev/null && ! grep -q "sk-aaaa" "$T/out"'
+
+# A15: a clean pack with a red check publishes nothing.
+S="$T/s15"; guarded "$S"
+tarit "$S" "$T/t15.tgz"
+rc=$(PACK_SYNC_CHECKS=$'test -f packs/demo/manifest.json\ntest -f packs/demo/NOT-THERE' run --tarball="$T/t15.tgz")
+check "A15 red check: blocked, exit 4" '[[ $rc == 4 ]]'
+check "A15 no branch on origin, no gh call" 'no_publish'
+check "A15 names the red check" 'grep -q "1 red check" "$T/out" && grep -q "test -f packs/demo/NOT-THERE" "$T/out"'
+
+# A16: a scanner that cannot run is a block, never a pass (fail closed).
+mv "$R/scripts/scan-secrets.mjs" "$T/scan.bak"
+rc=$(run --tarball="$T/t15.tgz" --force)
+mv "$T/scan.bak" "$R/scripts/scan-secrets.mjs"
+check "A16 scanner missing: blocked, exit 4, nothing published" '[[ $rc == 4 ]] && no_publish && grep -q "could not run" "$T/out"'
+
+# A17: the same clean pack with green checks goes through (the guard is not a wall).
+rc=$(run --tarball="$T/t15.tgz" --force)
+check "A17 clean pack, green checks: PR opened" '[[ $rc == 0 && $(branch_sha) != none && $(grep -c "pr create" "$GH_LOG") == 1 ]]'
+
+# A18: the scanner itself never prints what it matched.
+mkdir -p "$T/sc"; printf 'x\ntoken: %s\n' "$KEY" > "$T/sc/notes.md"
+out=$(cd "$T" && node "$R/scripts/scan-secrets.mjs" sc 2>&1); src=$?
+check "A18 scanner: exit 1, sc/notes.md:2, no key in its output" '[[ $src == 1 ]] && grep -q "sc/notes.md:2: openai-style-key" <<<"$out" && ! grep -q "sk-aaaa" <<<"$out"'
+out=$(cd "$T" && node "$R/scripts/scan-secrets.mjs" no-such-dir 2>&1); src=$?
+check "A18 scanner: a path it cannot read exits 2" '[[ $src == 2 ]]'
 
 # A10: an unsafe tarball is refused before it is unpacked.
 mkdir -p "$T/evil/demo" && echo x > "$T/evil/demo/manifest.json" && ln -s /etc/passwd "$T/evil/demo/link"

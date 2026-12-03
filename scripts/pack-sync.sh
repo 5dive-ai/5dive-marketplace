@@ -14,8 +14,12 @@
 #   2. REFUSES when packs/<slug> on main holds a change made on our side since
 #      the last sync that the new tarball does not carry: it opens no PR and
 #      lists those files, to be sent back to the source agent first;
-#   3. runs the marketplace checks and opens or updates ONE PR, branch
-#      pack-sync/<slug>, with the old -> new sha and the agent's change notes.
+#   3. runs the marketplace checks and the CLI's secret tripwire over every
+#      file of the candidate pack and the PR body. This repo is PUBLIC, so a
+#      push is publication: on any secret hit or any red check it pushes
+#      nothing, opens nothing, and reports file:line + rule only;
+#   4. otherwise opens or updates ONE PR, branch pack-sync/<slug>, with the
+#      old -> new sha and the agent's change notes.
 #
 # It never merges. The PR goes through the normal grade and merge.
 #
@@ -31,8 +35,10 @@
 #   --notify=<agent>   send the outcome to this agent (5dive agent send)
 #
 # Exit: 0 nothing to do, or a PR was opened/updated (or built with --no-push);
-#       3 refused (marketplace-only changes the tarball lacks); 2 usage/config;
-#       1 any other failure.
+#       3 refused (marketplace-only changes the tarball lacks);
+#       4 blocked (a secret in the pack or PR body, or a red check: nothing
+#         pushed; fix it at the source, a rebuilt tarball runs again);
+#       2 usage/config; 1 any other failure.
 #
 # The sources config is a JSON file OUTSIDE this public repo (it names servers
 # and home paths): $PACK_SYNC_CONFIG, default ~/.config/pack-sync/sources.json:
@@ -66,7 +72,7 @@ for a in "$@"; do
     --no-push) NOPUSH=1 ;;
     --main-ref=*) MAIN_REF="${a#*=}" ;;
     --notify=*) NOTIFY="${a#*=}" ;;
-    -h|--help) sed -n '2,45p' "$0"; exit 0 ;;
+    -h|--help) sed -n '2,60p' "$0"; exit 0 ;;
     -*) die "unknown flag: $a" 2 ;;
     *) [[ -z "$SLUG" ]] || die "one slug only" 2; SLUG="$a" ;;
   esac
@@ -297,11 +303,11 @@ else
     "npx --no-install openagent verify $PACK_REL/persona.yaml"
   )
 fi
-CHECK_LINES="" RED=0
+CHECK_LINES="" RED=0 RED_NAMES=()
 for c in "${CHECKS[@]}"; do
   [[ -n "$c" ]] || continue
-  if out=$(cd "$WT" && bash -c "$c" 2>&1); then CHECK_LINES+="- ✅ \`$c\`"$'\n'
-  else RED=$((RED+1)); CHECK_LINES+="- ❌ \`$c\`: $(tail -3 <<<"$out" | tr '\n' ' ' | cut -c1-300)"$'\n'; fi
+  if (cd "$WT" && bash -c "$c") >/dev/null 2>&1; then CHECK_LINES+="- ✅ \`$c\`"$'\n'
+  else RED=$((RED+1)); RED_NAMES+=("$c"); fi
 done
 
 # The source agent's change notes: its own notes file if the config names one,
@@ -332,7 +338,7 @@ BODY_FILE="$WORK/body.md"
   echo "### What the agent changed"
   if [[ -n "$NOTES" ]]; then printf '%s\n' "$NOTES" | head -80; else echo "(no notes in the pack; see the files below)"; fi
   echo
-  echo "### Checks ($RED red)"
+  echo "### Checks (all green, and no secret in the pack: the script pushes nothing otherwise)"
   printf '%s' "$CHECK_LINES"
   echo
   echo "### Files"
@@ -341,13 +347,45 @@ BODY_FILE="$WORK/body.md"
   echo "Never merged by the script: grade and merge as usual."
 } > "$BODY_FILE"
 
+# ---- 7. the publish guard: nothing leaves this box unless all of it is clean --
+# The CLI export tripwire's rules (scan-secrets.mjs, shared with check-apps)
+# over EVERY file of the candidate pack, not just apps/: the source builds its
+# tarball itself, maybe not through the CLI export. And over the PR body, which
+# carries the source's own notes. The running copy of the scanner, not the
+# candidate tree's: the pack cannot touch it, and a missing scanner is a block.
+# Reports are path:line + rule and red check NAMES only, never the matched text
+# or a check's output (a refusal must not become its own leak).
+SCANNER="$REPO/scripts/scan-secrets.mjs"
+HITS=$(cd "$WT" && node "$SCANNER" "$PACK_REL" 2>/dev/null); scan_rc=$?
+BHITS=$(cd "$WORK" && node "$SCANNER" body.md 2>/dev/null); bscan_rc=$?
+if (( RED || scan_rc || bscan_rc )); then
+  mark_run blocked
+  msg="pack-sync $SLUG BLOCKED: the new source pack (${NEW_SHA:0:12}) did not pass the publish guard. Nothing pushed, no PR. Fix it at the source agent, then rebuild its pack."
+  # Exit 1 WITH hits is a hit; any other non-zero (node could not load the
+  # scanner also exits 1, with nothing on stdout) is a scan that did not run.
+  if (( scan_rc == 1 )) && [[ -n "$HITS" ]]; then
+    msg+=$'\n'"Secrets in the pack (file:line: rule; remove them at the source):"
+    while IFS= read -r h; do [[ -n "$h" ]] && msg+=$'\n'"  $h"; done < <(head -50 <<<"$HITS")
+  elif (( scan_rc )); then msg+=$'\n'"The secret scan of $PACK_REL could not run (exit $scan_rc): treated as a hit."; fi
+  if (( bscan_rc == 1 )) && [[ -n "$BHITS" ]]; then
+    msg+=$'\n'"Secrets in the PR body, from the agent's notes or changelog (line: rule):"
+    while IFS= read -r h; do [[ -n "$h" ]] && msg+=$'\n'"  PR $h"; done < <(head -20 <<<"$BHITS")
+  elif (( bscan_rc )); then msg+=$'\n'"The secret scan of the PR body could not run (exit $bscan_rc): treated as a hit."; fi
+  if (( RED )); then
+    msg+=$'\n'"$RED red check(s); run them in a checkout with the new pack to see why:"
+    for c in "${RED_NAMES[@]}"; do msg+=$'\n'"  $c"; done
+  fi
+  notify "$msg"
+  exit 4
+fi
+
 git -C "$WT" -c core.hooksPath=/dev/null commit -q -m "$TITLE" \
   -m "Source sha256 ${OLD_SHA:-none recorded} -> $NEW_SHA." || die "commit failed"
 
 if (( NOPUSH )); then
   git -C "$REPO" branch -f "$BRANCH" "$(git -C "$WT" rev-parse HEAD)" >/dev/null || die "local branch failed"
   mark_run built-local
-  say "$SLUG: built local branch $BRANCH ($(git -C "$REPO" rev-parse --short "$BRANCH")), $RED check(s) red; --no-push, nothing pushed"
+  say "$SLUG: built local branch $BRANCH ($(git -C "$REPO" rev-parse --short "$BRANCH")), checks green, no secrets; --no-push, nothing pushed"
   cat "$BODY_FILE"
   exit 0
 fi
@@ -365,5 +403,5 @@ else
   verb=opened
 fi
 mark_run "pr-$verb"
-notify "pack-sync $SLUG: $verb $pr ($OLD_LABEL -> ${NEW_SHA:0:12}, $RED check(s) red). Never merged by the script: file it for a grade."
+notify "pack-sync $SLUG: $verb $pr ($OLD_LABEL -> ${NEW_SHA:0:12}, checks green, no secrets). Never merged by the script: file it for a grade."
 exit 0
