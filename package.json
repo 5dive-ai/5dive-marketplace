@@ -1,7 +1,7 @@
 {
   "name": "character-packs",
   "private": true,
-  "description": "5dive marketplace registry \u2014 importable AI-agent persona packs and pre-wired company templates.",
+  "description": "5dive marketplace registry — importable AI-agent persona packs and pre-wired company templates.",
   "type": "module",
   "scripts": {
     "build:index": "node scripts/build-index.mjs",
@@ -20,7 +20,9 @@
     "check:demos": "node scripts/check-demos.mjs",
     "test:demos": "bash scripts/test-check-demos.sh",
     "check:apps": "node scripts/check-apps.mjs",
-    "test:apps": "bash scripts/test-check-apps.sh"
+    "test:apps": "bash scripts/test-check-apps.sh",
+    "pack-sync": "bash scripts/pack-sync.sh",
+    "test:pack-sync": "bash scripts/test-pack-sync.sh"
   },
   "devDependencies": {
     "@5dive/openagent": "github:5dive-ai/openagent"
