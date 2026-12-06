@@ -34,5 +34,11 @@
       "title": "Family history",
       "icon": "/icon.png"
     }
+  ],
+  "helpers": [
+    {
+      "pack": "ada",
+      "model": "sonnet"
+    }
   ]
 }
