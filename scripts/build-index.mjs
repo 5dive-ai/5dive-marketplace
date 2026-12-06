@@ -191,7 +191,7 @@ if (noDepartment.length) {
 // The storefront copy in other languages is hand-maintained too. Every pack must carry
 // every field below as a non-empty string, and none may be the English tagline
 // pasted verbatim (an untranslated copy-paste). Both FAIL --check and the build.
-// nameRuAcc is the Russian name in the accusative, for "Нанять Маркуса" (DIVE-5667):
+// nameRuAcc is the Cyrillic name in the accusative, for "Нанять Маркуса" (DIVE-5667):
 // a masculine name takes -а/-я, a feminine -а/-я ending becomes -у/-ю, and a name
 // ending in another vowel or a woman's name ending in a consonant stays as it is.
 // DIVE-8131: every other language the app offers (5dive-frontend src/lib/tg-languages.ts) carries the role and the
