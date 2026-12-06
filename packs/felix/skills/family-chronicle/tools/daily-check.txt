@@ -6,4 +6,4 @@ Daily check: reports → pages → full tree → news feed. Keep it cheap: no ve
 4. Findings from ChatGPT/other AIs in itogi/ without ✔ → check against the source or keep them off the pages.
 5. Independent check: ONLY if the site's news.json has lines dated today (jq --arg d <today> '[.[]|select(.date==$d)]' <site_dir>/news.json). None → skip (tokens). Some → a fresh subagent (Agent, model sonnet) from the "Independent check" template in SKILL.md: the prompt holds only today's lines and the page paths, none of your conclusions. It returns a list and edits nothing. Then: rewrite outdated years and labels on every page, rewrite (never delete) old feed lines the new facts contradict; check the pages answer 200.
 6. Phone-width screenshot of the changed pages ({{H}}/phone-shot.sh <url>; it fails on a desktop-wide shot) → {{H}}/pages-ack.sh <branch|memories> --seen.
-Do not message the owner unless something broke.
+Do not message the owner unless something broke. A question the owner has already seen and not answered is never re-sent here: it stays open in README.md and is raised again only when new information changes it.
