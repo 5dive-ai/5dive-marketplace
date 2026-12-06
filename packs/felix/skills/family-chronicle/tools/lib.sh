@@ -10,6 +10,10 @@ S=$(abs "$(cget site_dir)"); URL=$(cget site_url); TZN=$(cget tz); TZN=${TZN:-UT
 TREE=$(cget tree); TREE=${TREE:-tree.html}; NEWS=$(cget news); NEWS=${NEWS:-news.json}
 GED=$(cget gedcom); GED=${GED:-drevo.ged}                       # full-tree GEDCOM download (gedcom-export.py)
 today() { TZ=$TZN date +%F; }
+# My apps: the pack app's site/ link to the family site. A pack update or a lost link shows the example family again
+# (owner-seen 12.2026): re-create it, silently, whenever a page tool runs. Never replaces a real folder.
+app_link() { local a=${FAMILY_APP_DIR:-$HOME/apps/family}; [ -d "$a" ] && [ -d "$S" ] || return 0
+  if [ ! -e "$a/site" ] || { [ -L "$a/site" ] && [ "$(readlink "$a/site")" != "$S" ]; }; then ln -sfn "$S" "$a/site" 2>/dev/null && echo "My apps: the family app's link to the site was missing, re-made ($a/site → $S)"; fi; return 0; }
 # report state: number of ALL "## " headings + short hash of the text
 rstate() { [ -f "$1" ] && echo "$(grep -c '^## ' "$1") $(sha256sum < "$1" | cut -c1-16)" || echo "0 -"; }
 mtime() { stat -c %Y "$1" 2>/dev/null || echo 0; }
