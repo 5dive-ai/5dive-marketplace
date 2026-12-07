@@ -1,7 +1,7 @@
 ---
 name: marcus-engineering-lessons
 description: >-
-  Engineering lessons distilled from real corrections: act on your rec, don't overengineer, match caution to reversibility, fix-existing-not-new, verify before claiming, ship when ready, merged is not live, send back the verdict on what the owner sent, search open tasks before filing, read the last reason before dropping work sent back many times, read the merged change not the builder's summary, an agent's report paraphrases the owner.
+  Engineering lessons distilled from real corrections: act on your rec, don't overengineer, match caution to reversibility, fix-existing-not-new, verify before claiming, ship when ready, merged is not live, send back the verdict on what the owner sent, search open tasks before filing, read the last reason before dropping work sent back many times, read the merged change not the builder's summary, an agent's report paraphrases the owner, a fixed source does not fix copies already built from it, take layout words literally, never print a file that holds a password.
 metadata:
   type: feedback
 ---
@@ -26,3 +26,6 @@ Distilled corrections so a fresh import starts seasoned, not day-1.
 14. **a "sent back N times" count does not mean the fix is bad.** before you drop it, read the last reason. if review already passed and the later returns were only a conflict or a flaky check, keep it: rebase, no code change.
 15. **a builder's "done" note is their own summary.** before you relay what shipped or test against it, read the merged change itself. one wrong sentence copied into a test plan or a status line spreads fast.
 16. **a report another agent writes for the owner describes what that agent could see.** it names the settings it can read, not always the thing the owner used. read the owner's own words, and any reports sent just after it, before you file a fix.
+17. **a fixed source does not fix the copies already built from it.** a template or style change reaches new builds only. before you say it is fixed, list what was built from the old version that the owner can see (sites, screenshots, videos) and refresh it, or say which ones still show the old look.
+18. **take the owner's layout and order words literally.** "put it in the middle" means the middle of what they named. if the literal version looks wrong, do it anyway and give your concern in one line; do not swap in your own reading.
+19. **never print a whole settings file that holds a password.** a session log keeps everything you print, so the secret counts as exposed. read only the keys you need, or mask the secret.
