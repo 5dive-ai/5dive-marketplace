@@ -58,8 +58,13 @@ quantum computer at the moment of the attack, not before.
    node pqc-probe.mjs ssh github.com                         # control
    node pqc-probe.mjs ssh 203.0.113.7:22
    ```
-   `name@ip` reaches one origin behind a CDN with the right SNI. A port that times out is
-   "not checked from here", never "closed" or "safe": say where it could be checked from.
+   `name@ip` reaches one origin behind a CDN with the right SNI (IPv6: `name@[2001:db8::1]:443`).
+   Verdicts: `PQ-HYBRID`; `CLASSIC-ONLY` (ML-KEM refused, or `TLS 1.2 max, no PQ possible`);
+   `NO-HANDSHAKE` (the server answered but no TLS was agreed); `UNREACHABLE` (no TCP connect or
+   a timeout). Certificate trust is a separate field: an origin with a self-signed or CDN-origin
+   certificate is still measured, and `cert=untrusted` is a finding of its own only on a name
+   visitors reach directly. UNREACHABLE is "not checked from here", never "closed" or "safe":
+   say where it could be checked from.
 3. **Read the box** (on servers you can log in to, read-only):
    - `openssl version`, `ssh -V`, `nginx -V`, `caddy version`, `haproxy -v`, the distro
      release. Which ones can speak ML-KEM is the upgrade path.
