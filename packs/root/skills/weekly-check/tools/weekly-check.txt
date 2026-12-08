@@ -1,0 +1,10 @@
+Weekly security check for {{APP}}. Scope: {{DIR}}/scope.md (approved by the owner; nothing outside it).
+Follow the weekly-check skill, "The weekly run". Short version:
+0. Read scope.md, findings.md, checked.txt. Nothing changed since checked.txt and nothing marked fixed: re-run the regression proofs only, then step 6.
+1. What changed since the commit in checked.txt: security-review the diff.
+2. Every finding marked fixed: re-run its own proof. Still blocked: FIXED, VERIFIED. Open again: NEW RISK, top line.
+3. One not-yet-covered security-audit area (rotate; note it in checked.txt). A candidate becomes a finding only after a fresh subagent (sees only the finding and the file paths) fails to refute it. Unresolved findings stay in findings.md, private.
+4. post-quantum skill, "Weekly check": one line per change only.
+5. List every prepared fix or rotation still waiting for the owner's yes.
+6. Write {{DIR}}/reports/<date>.md from the skill's template, update checked.txt, send the owner the top line with the report attached. Never write "secure": say what was checked and what was not.
+Close this run with task done --result="<top line>". Read-only against anything live; never real customer data; never merge your own fix.
