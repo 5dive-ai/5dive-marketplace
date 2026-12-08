@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+# Root's weekly check, once per approved app (safe to re-run): folder + one recurring board task.
+# setup.sh --app=<name> [--tz=Europe/Berlin] [--when="0 9 * * 1"] [--dir=$HOME/security]
+set -eu
+H=$(cd "$(dirname "$0")" && pwd)
+app=; tz=$(cat /etc/timezone 2>/dev/null || echo UTC); when="0 9 * * 1"; base=$HOME/security
+for a in "$@"; do case $a in --app=*) app=${a#*=};; --tz=*) tz=${a#*=};; --when=*) when=${a#*=};; --dir=*) base=${a#*=};; esac; done
+case $app in ""|*/*|.*) echo "usage: setup.sh --app=<name> (a plain name, no slashes)" >&2; exit 2;; esac
+D=$base/$app; mkdir -p "$D/reports"
+if [ ! -s "$D/scope.md" ]; then
+  echo "no scope yet: write $D/scope.md from the weekly-check SKILL.md template, with the owner's approval, first" >&2; exit 3
+fi
+[ -f "$D/findings.md" ] || printf '%s\n' "# Findings: $app (private: never shared while open)" \
+  "| id | found | who could reach what | severity | status (open/fix prepared/fixed/verified) | proof step | fix ref |" > "$D/findings.md"
+[ -f "$D/checked.txt" ] || printf '%s\n' "last_commit=" "last_date=" "areas_covered=" > "$D/checked.txt"
+title="Root: weekly security check ($app)"
+task="no 5dive: set a weekly reminder yourself"
+if command -v 5dive >/dev/null; then
+  me=$(whoami); me=${me#agent-}
+  if 5dive task ls --all --json 2>/dev/null | grep -qF "$title"; then task="already there"
+  else body=$(sed -e "s#{{APP}}#$app#g" -e "s#{{DIR}}#$D#g" "$H/weekly-check.txt")
+    5dive task add "$title" --assignee="$me" --recurring="$when" --tz="$tz" \
+      --priority=low --no-verify --body="$body" >/dev/null && task="filed ($when, $tz)" || task="NOT filed: file it by hand from weekly-check.txt"
+  fi
+fi
+echo "Folder: $D
+Weekly check: $task
+Next: tell the owner in one line when the first check runs, in their time zone."
