@@ -17,7 +17,8 @@ title="Root: weekly security check ($app)"
 task="no 5dive: set a weekly reminder yourself"
 if command -v 5dive >/dev/null; then
   me=$(whoami); me=${me#agent-}
-  if 5dive task ls --all --json 2>/dev/null | grep -qF "$title"; then task="already there"
+  # A recurring row is listed only by --recurring (task ls --all omits it), so check both.
+  if { 5dive task ls --recurring --json; 5dive task ls --all --json; } 2>/dev/null | grep -qF "$title"; then task="already there"
   else body=$(sed -e "s#{{APP}}#$app#g" -e "s#{{DIR}}#$D#g" "$H/weekly-check.txt")
     5dive task add "$title" --assignee="$me" --recurring="$when" --tz="$tz" \
       --priority=low --no-verify --body="$body" >/dev/null && task="filed ($when, $tz)" || task="NOT filed: file it by hand from weekly-check.txt"
