@@ -23,7 +23,7 @@ mk captcha-queue.md "# Waiting for one owner login/captcha (run them all at once
 | Site | What to search | For which branch |"
 mk pisma-kuda-pisat.md "# Where to write (do NOT send: a list for the family)
 | # | Archive | Reference (fond/opis/delo, folios) | What we ask | Why | Checked online (N of M) | Draft |"
-mk living.txt "# Living people: \"Name Surname\" per line, owner first. Their names will not pass onto the pages or the feed."
+mk living.txt "# Living people: \"Name Surname\" per line, owner first; also the first name or nickname you call the owner and each storyteller, on its own line. Their names will not pass onto the pages or the feed."
 [ -f "$F/.pages-ack/memories" ] || date +%s > "$F/.pages-ack/memories"
 
 C=$F/pages.conf
