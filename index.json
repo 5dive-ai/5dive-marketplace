@@ -1007,6 +1007,7 @@
         "diagnose",
         "security-review",
         "security-audit",
+        "post-quantum",
         "smart-contract-audit",
         "trading-scripts"
       ],
