@@ -30,6 +30,7 @@ metadata:
 - A finding written only to README or a report is "lost" for the owner: the family reads the pages. Same turn: card, "In short", timeline, trees, news, "updated" date.
 - When new evidence resolves an apparent contradiction, rewrite the line; a stale "doesn't match" on the page reads as an error.
 - A new finding changed a year on the branch page, but the old year survived on the home timeline, another page and in an older news line. Grep ALL pages for the old year; rewrite (not delete) superseded news lines; rewrite "In short" whole, never append to it.
+- A document settled the surname form, but a paragraph still said "the original form is not established; descendants lean toward the other spelling". Year greps and the daily check missed it: it was wording, not a year. When a find closes a question or drops/confirms a version, grep ALL pages for the old version's WORDS too ("not established", "leans toward", the dropped spelling or candidate, the old percentage) and rewrite each place; keep the family's old guess, labelled as a guess the documents do not support.
 - A daily independent check by a fresh subagent that sees only today's news lines and the page paths (not the chronicler's conclusions) catches what the chronicler's own re-read misses. Run it only on days with news.
 - Old units (desyatina, morg, versta) always with hectares/km in brackets.
 - No living people on public pages, not even by name in passing ("after the owner logged in..."). Use "a descendant".
