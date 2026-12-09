@@ -187,6 +187,7 @@ For every feed line, for every fact in it (names, years, places, label):
 2. Is there any old year or wording left anywhere that contradicts it? File and line.
 3. Are there older feed lines that are now outdated or contradict it?
 4. Do the labels (document / family memory / version / guess, in the site's language) match in the feed and on every page?
+5. Does a feed line settle an earlier open question or version (a spelling, a candidate confirmed or dropped, a new percentage)? Grep every page for the OLD version's words, not only years ("not established", "leans toward", the dropped spelling or name, the old percentage) and list each place that still presents it as open or current.
 Answer: a list "file:line: what is wrong: what it should be". All consistent → "no discrepancies".
 ```
 
