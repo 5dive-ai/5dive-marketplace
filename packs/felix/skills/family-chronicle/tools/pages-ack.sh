@@ -5,7 +5,7 @@
 # pages-ack.sh <branch> --seen --tree-unchanged "why"   moved to the branch page, but the full tree rightly stays as it is
 #   (a namesake not proven to be kin, a record about someone already on the tree): the reason goes to the log
 # Before marking it checks: the branch page and the full tree were edited after the report, the header has "updated <today>",
-# no names of the living on the pages (living.txt), no invented example blocks left (data-demo);
+# no names of the living (living.txt), no invented example blocks (data-demo), every "document" in tree-data.js linked (docs);
 # warns about old units without conversion and stale "doesn't add up".
 set -u
 . "$(dirname "$0")/lib.sh"
@@ -34,6 +34,12 @@ fi
 if [ "$flag" = --seen ] && [ -n "$pages" ]; then
   dh=$(cd "$S" && demo_hits $pages)
   [ -n "$dh" ] && { echo "REFUSED: invented example blocks still on the pages: rewrite each with the family's own (from the wiki) or delete it:"; echo "$dh" | head -40; exit 1; }
+fi
+
+# full tree data: a "document" label without a link to the record (docs) is refused, the same for every branch
+if [ "$flag" = --seen ]; then
+  nd=$(doc_nolink)
+  [ -n "$nd" ] && { echo "REFUSED: labelled \"document\" in tree-data.js but no link to the record: add docs [[\"what the record is\", \"link\"]] (scan, archive viewer, index search URL, or the branch page Source line <page>#src-…), or relabel src \"mem\" / \"ver\":"; echo "$nd" | sed 's/^/  /' | head -40; exit 1; }
 fi
 
 for id in $ids; do

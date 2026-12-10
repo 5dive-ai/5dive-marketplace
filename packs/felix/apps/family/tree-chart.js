@@ -1,12 +1,17 @@
-/* Full tree: draws every chart in window.FAMILY (tree-data.js) into #dt-host on tree.html.
-   One rule set for every person: the root (a couple side by side, or one person) sits at the bottom; above every
-   person are their parents; one row per generation, named in the sticky left column; the colour of a card's top
-   stripe is the family line the person was born into. Tap a card: details, brothers and sisters (#dt-panel).
+/* Family trees from window.FAMILY (tree-data.js), one rule set for every person.
+   Full tree:  <div id="dt-host"></div> on tree.html: every entry of FAMILY.trees, one section each.
+   Short tree: <div class="dt-mini" data-root="<id>" data-depth="2"></div> on the home and branch pages
+               (data-root: one id or "<husband id>,<wife id>"; data-depth: generations above the root, 2–3).
+   The root (a couple side by side, or one person) sits at the bottom; above every person are their parents; one row
+   per generation, named in the sticky left column (names are absolute: a short tree's rows have the same names as on
+   the full tree); the colour of a card's top stripe is the family line the person was born into. Tap a card: details,
+   documents, brothers and sisters (#dt-panel, made here when the page has none).
+   A "document" label is always a link: one record → opens it; several → the "Documents" list in the panel.
    Every visible word comes from FAMILY.ui, so translating the site = translating ui and the names.
    No libraries, plain ES5. Shared code: site-refresh.sh copies the template's copy over the site's. */
 (function () {
-  var F = window.FAMILY, host = document.getElementById('dt-host');
-  if (!F || !host) return;
+  var F = window.FAMILY, host = document.getElementById('dt-host'), minis = document.querySelectorAll('.dt-mini');
+  if (!F || (!host && !minis.length)) return;
   var P = F.people || {}, COL = F.colors || {}, U = F.ui || {}, TREES = F.trees || [], GREY = '#9a8a72';
   function esc(t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function w(k, d) { return U[k] != null ? U[k] : d; }
@@ -29,20 +34,26 @@
   function countSib(list) { return list.filter(function (x) { return String(x).charAt(0) !== '?'; }).length || list.length; }
   function roots(t) { return (t.root || []).filter(function (x) { return P[x]; }).slice(0, 2); }
   function base(t) { return t.rootGen == null ? 1 : +t.rootGen; }
+  // absolute generation of every person: from the first full tree that reaches them
+  var GEN = {};
+  function genWalk(id, g) { if (!P[id] || GEN[id] != null) return; GEN[id] = g; parents(id).forEach(function (x) { genWalk(x, g + 1); }); }
+  TREES.forEach(function (t) { roots(t).forEach(function (r) { genWalk(r, base(t)); }); });
+  function lim(t) { return t.depth == null ? 99 : +t.depth; }
 
   function layout(t, S) {
-    var CW = S.cw, CH = S.ch, GX = S.gx, GY = S.gy, W = {}, pos = {}, maxD = 0, seen = {};
-    function measure(id) {
+    var CW = S.cw, CH = S.ch, GX = S.gx, GY = S.gy, W = {}, pos = {}, maxD = 0, seen = {}, L = lim(t);
+    function ups(id, d) { return d >= L ? [] : parents(id); }
+    function measure(id, d) {
       if (seen[id]) return (W[id] = CW);          // the same ancestor twice (cousins married): drawn once
       seen[id] = 1;
-      var ps = parents(id), sum = 0;
-      ps.forEach(function (x, i) { sum += measure(x) + (i ? GX : 0); });
+      var ps = ups(id, d), sum = 0;
+      ps.forEach(function (x, i) { sum += measure(x, d + 1) + (i ? GX : 0); });
       return (W[id] = Math.max(CW, sum));
     }
     function place(id, x0, d) {
       if (pos[id]) return;
       maxD = Math.max(maxD, d);
-      var ps = parents(id), cx;
+      var ps = ups(id, d), cx;
       pos[id] = { x: 0, d: d };
       if (ps.length) {
         var tot = 0; ps.forEach(function (x, i) { tot += W[x] + (i ? GX : 0); });
@@ -53,9 +64,9 @@
       pos[id].x = cx - CW / 2;
     }
     var R = roots(t), a = R[0], b = R[1], width;
-    measure(a);
+    measure(a, 0);
     if (b) {
-      measure(b);
+      measure(b, 0);
       var gap = GX * 3, wed = 26;
       place(a, 0, 0); place(b, W[a] + gap, 0);
       // the couple side by side, at the seam between their two trees
@@ -79,8 +90,11 @@
     Object.keys(pos).forEach(function (id) {
       var p = P[id], q = pos[id], ps = parents(id).filter(function (x) { return pos[x] && pos[x].d === q.d + 1; });
       var sib = p.sib && p.sib.length ? '<span class="dt-sib" title="' + esc(w('sibs', '')) + '">+' + countSib(p.sib) + '</span>' : '';
-      cards.push('<button type="button" class="dt-c ' + esc(p.src || 'doc') + (p.main ? ' main' : '') + '" data-id="' + esc(id) + '" data-d="' + q.d + '" data-g="' + (g0 + q.d) + '" style="left:' + q.x + 'px;top:' + q.y + 'px;--rc:' + esc(colorOf(p)) + '">'
-        + '<span class="dt-r">' + esc(p.r || '') + '</span><span class="dt-n">' + esc(p.r ? p.n.split(',')[0] : p.n) + '</span><span class="dt-y">' + esc(p.y) + '</span>' + sib + '</button>');
+      // the stripe already names the family: the card shows the name only up to the first comma ("…, née X" on tap)
+      var nm = p.r ? String(p.n || '').split(',')[0] : p.n;
+      cards.push('<button type="button" class="dt-c ' + esc(p.src || 'doc') + (p.main ? ' main' : '') + '" data-id="' + esc(id) + '" data-g="' + (g0 + q.d) + '" style="left:' + q.x + 'px;top:' + q.y + 'px;--rc:' + esc(colorOf(p)) + '">'
+        + '<span class="dt-r">' + esc(p.r || '') + '</span><span class="dt-n' + (p.o ? ' two' : '') + '">' + esc(nm) + '</span>'
+        + (p.o ? '<span class="dt-o">' + esc(p.o) + '</span>' : '') + '<span class="dt-y">' + esc(p.y) + '</span>' + sib + '</button>');
       if (!ps.length) return;
       var cx = q.x + CW / 2, top = q.y, bar = top - GY / 2, dash = p.link === 'ver' ? ' class="v"' : '';
       var xs = ps.map(function (x) { return pos[x].x + CW / 2; });
@@ -102,13 +116,13 @@
   }
 
   function linesLegend(t) {
-    var seen = {}, out = [], grey = false, done = {};
-    function walk(id) {
+    var seen = {}, out = [], grey = false, done = {}, L = lim(t);
+    function walk(id, d) {
       var p = P[id]; if (!p || done[id]) return; done[id] = 1;
       if (p.r && COL[p.r]) { if (!seen[p.r]) { seen[p.r] = 1; out.push(p.r); } } else grey = true;
-      parents(id).forEach(walk);
+      if (d < L) parents(id).forEach(function (x) { walk(x, d + 1); });
     }
-    roots(t).forEach(walk);
+    roots(t).forEach(function (x) { walk(x, 0); });
     return out.map(function (r) { return '<span><i style="background:' + esc(COL[r]) + '"></i>' + esc(r) + '</span>'; }).join('')
       + (grey ? '<span><i style="background:' + GREY + '"></i>' + esc(w('other', 'other lines')) + '</span>' : '');
   }
@@ -119,8 +133,27 @@
     // gw = the generation-name column (style.css .dt-gl: words wrap on a computer, run upwards on a phone)
     return small ? { cw: 112, ch: 94, gx: 8, gy: 28, gw: 30 } : { cw: 136, ch: 96, gx: 12, gy: 32, gw: 100 };
   }
+  // start on the root: the couple's seam (or the one person) in the middle, the bottom row in view
+  function centre(sc, t) {
+    var R = roots(t), c = sc.querySelector('.dt-c[data-id="' + R[0] + '"]');
+    if (c) sc.scrollLeft = Math.max(0, c.offsetLeft + S.gw + (R.length > 1 ? S.cw + 13 : S.cw / 2) - sc.clientWidth / 2);
+    sc.scrollTop = sc.scrollHeight;
+  }
+  function miniTree(m) {
+    var R = (m.getAttribute('data-root') || '').split(',').map(function (x) { return x.trim(); }).filter(function (x) { return P[x]; });
+    var g = m.getAttribute('data-gen');
+    return { root: R, depth: +(m.getAttribute('data-depth') || 2), rootGen: g != null ? +g : (R.length && GEN[R[0]] != null ? GEN[R[0]] : 1) };
+  }
   function render() {
     S = sizes();
+    Array.prototype.forEach.call(minis, function (m) {
+      var t = miniTree(m);
+      if (!t.root.length) { m.innerHTML = ''; return; }   // its people are not in tree-data.js yet
+      m.innerHTML = '<p class="dt-lg">' + linesLegend(t) + '</p><div class="dt-scroll"><div class="dt-zoom">' + draw(t, S) + '</div></div>'
+        + '<p class="dt-hint">' + esc(w('hintMini', '')) + '</p>';
+      centre(m.querySelector('.dt-scroll'), t);
+    });
+    if (!host) return;
     host.innerHTML = list.map(function (t) {
       var links = (t.links || []).map(function (l) { return '<a class="tree-more" href="' + esc(l[1]) + '">' + esc(l[0]) + ' →</a>'; }).join('');
       return '<section class="tbranch dt-box" id="' + esc(t.id) + '"' + (F.demo ? ' data-demo' : '') + '>'
@@ -132,12 +165,7 @@
         + (t.wed ? '<p class="dt-wed">' + esc(t.wed) + '</p>' : '')
         + '<p class="dt-hint">' + esc(w('hint', '')) + '</p>' + links + '</section>';
     }).join('');
-    Array.prototype.forEach.call(host.querySelectorAll('.dt-scroll'), function (sc, i) {
-      var R = roots(list[i]), c = sc.querySelector('.dt-c[data-id="' + R[0] + '"]');
-      // start on the root: the couple's seam (or the one person) in the middle, the bottom row in view
-      if (c) sc.scrollLeft = Math.max(0, c.offsetLeft + S.gw + (R.length > 1 ? S.cw + 13 : S.cw / 2) - sc.clientWidth / 2);
-      sc.scrollTop = sc.scrollHeight;
-    });
+    Array.prototype.forEach.call(host.querySelectorAll('.dt-scroll'), function (sc, i) { centre(sc, list[i]); });
   }
   render();
   var lastW = window.innerWidth;
@@ -156,24 +184,42 @@
   }
 
   var panel = document.getElementById('dt-panel');
+  if (!panel) { panel = document.createElement('div'); panel.id = 'dt-panel'; panel.hidden = true; document.body.appendChild(panel); }
+  // a "document" label is always a link: to the record itself (one) or to the list of records (several)
+  function docs(p) { return (p.docs || []).filter(function (d) { return d && d[1]; }); }
+  function srcBadge(p) {
+    var k = p.src || 'doc', ds = docs(p), t = esc(SRC[k] || k);
+    if (ds.length === 1) return '<a class="dt-src ' + esc(k) + '" href="' + esc(ds[0][1]) + '" target="_blank" rel="noopener">' + t + ' ↗</a>';
+    if (ds.length > 1) return '<a class="dt-src ' + esc(k) + ' dt-go" href="#dt-docs">' + t + ' ↓</a>';
+    return '<span class="dt-src ' + esc(k) + '">' + t + '</span>';
+  }
+  function docList(p) {
+    var ds = docs(p); if (!ds.length) return '';
+    return '<p id="dt-docs"><b>' + esc(w('docs', 'Documents:')) + '</b></p><ol class="dt-docs">' + ds.map(function (d) {
+      return '<li><a href="' + esc(d[1]) + '" target="_blank" rel="noopener">' + esc(d[0] || d[1]) + '</a></li>'; }).join('') + '</ol>';
+  }
   function open(id, g) {
-    var p = P[id]; if (!p || !panel) return;
-    var par = parents(id).map(function (x) { return P[x].n; }), src = p.src || 'doc';
+    var p = P[id]; if (!p) return;
+    var par = parents(id).map(function (x) { return P[x].n; });
     var h = '<button type="button" class="dt-x" aria-label="' + esc(w('close', 'Close')) + '">×</button>'
-      + '<div class="dt-pg">' + esc(genOne(+g, p.s)) + (p.r ? ' · ' + esc(p.r) : '') + ' · <span class="dt-src ' + esc(src) + '">' + esc(SRC[src] || src) + '</span></div>'
-      + '<h3>' + esc(p.n) + '</h3><div class="dt-py">' + esc(p.y) + '</div>'
+      + '<div class="dt-pg">' + esc(genOne(+g, p.s)) + (p.r ? ' · ' + esc(p.r) : '') + ' · ' + srcBadge(p) + '</div>'
+      + '<h3>' + esc(p.n) + '</h3>' + (p.o ? '<div class="dt-po">' + esc(w('inRecords', 'in the records:')) + ' <i>' + esc(p.o) + '</i></div>' : '')
+      + '<div class="dt-py">' + esc(p.y) + '</div>'
       + (par.length ? '<p><b>' + esc(w('parents', 'Parents:')) + '</b> ' + esc(par.join(' ' + w('and', 'and') + ' ')) + (p.link === 'ver' ? ' <i>' + esc(w('linkVer', '')) + '</i>' : '') + '</p>' : '')
       + (p.note ? '<p>' + esc(p.note) + '</p>' : '')
+      + docList(p)
       + (p.sib && p.sib.length ? '<p><b>' + esc(w('sibs', '')) + (p.sibNote ? ' — ' + esc(p.sibNote) : '') + '</b></p><ul>'
         + p.sib.map(function (s) { s = String(s); return s.charAt(0) === '?' ? '<li>' + esc(s.slice(1).trim()) + ' <i>' + esc(w('sibVer', '')) + '</i></li>' : '<li>' + esc(s) + '</li>'; }).join('') + '</ul>' : '');
     panel.innerHTML = '<div class="dt-pin" role="dialog" aria-modal="true">' + h + '</div>';
     panel.hidden = false;
     panel.querySelector('.dt-x').onclick = function () { panel.hidden = true; };
   }
-  host.addEventListener('click', function (e) {
+  document.addEventListener('click', function (e) {
+    if (!e.target.closest) return;
     var f = e.target.closest('.dt-fit'); if (f) { fit(f); return; }
+    var go = e.target.closest('.dt-go'); if (go) { e.preventDefault(); var l = document.getElementById('dt-docs'); if (l) l.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
     var c = e.target.closest('.dt-c'); if (c) open(c.getAttribute('data-id'), c.getAttribute('data-g'));
   });
-  if (panel) panel.addEventListener('click', function (e) { if (e.target === panel) panel.hidden = true; });
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && panel) panel.hidden = true; });
+  panel.addEventListener('click', function (e) { if (e.target === panel) panel.hidden = true; });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') panel.hidden = true; });
 })();

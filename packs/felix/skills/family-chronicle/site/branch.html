@@ -71,20 +71,14 @@
   </div>
 </section>
 
-<!-- TREE: the direct line of this branch (up to 3 generations, up to 3 boxes per row). Every person here goes on the
-     full tree too (tree.html#BRANCH_ID), with the same who-to-whom caption and label; then run gedcom-export.py. -->
+<!-- TREE: this branch's SHORT tree, drawn from tree-data.js by tree-chart.js: data-root = this branch's main person
+     (or "husband,wife"), data-depth = 2–3 generations above them. The full tree (tree.html#BRANCH_ID) is the whole
+     ancestor chart from the same file. People are added to tree-data.js only; then run gedcom-export.py.
+     Remove data-demo once data-root names this branch's own people. -->
 <section id="tree" class="chap"><div class="ch"><div class="kicker">Who is who</div><h2>Tree</h2></div>
-  <p class="howto">Oldest at the top, their children below.</p>
-  <div class="tree-w" data-demo>
-    <div class="tree">
-      <div class="row"><div class="node version"><div class="rel">father of Thomas · version</div><div class="nm">Joseph Hollin</div><div class="yr">b. ≈1840, death unknown</div></div></div>
-      <div class="vline"></div>
-      <div class="row"><div class="pair"><div class="node"><div class="rel">son of Joseph · document</div><div class="nm">Thomas Hollin</div><div class="yr">1868 – 1931</div></div><div class="hl"></div><div class="node ds"><div class="rel">his wife · family memory</div><div class="nm">Ellen</div><div class="yr">≈1870 – ≈1940</div></div></div></div>
-      <div class="vline"></div>
-      <div class="row sib"><div class="node main"><div class="rel">son of Thomas · document</div><div class="nm">Walter Hollin</div><div class="yr">1897 – 1966</div></div><div class="node ds"><div class="rel">daughter of Thomas · family memory</div><div class="nm">Ada</div><div class="yr">1899 – 1918</div></div></div>
-    </div>
-  </div>
-  <p class="legend">Solid frame: a document · dashed: family memory · dotted: version, no record yet</p>
+  <p class="howto">Parents above each person. Tap a person for details and documents.</p>
+  <div class="dt-mini" data-root="walter" data-depth="2" data-demo></div>
+  <p class="legend">Solid frame: a document (tap the label to open it) · dashed: family memory · dotted: version, no record yet</p>
   <a class="tree-more" href="tree.html#BRANCH_ID">Full tree →</a>
 </section>
 
@@ -177,6 +171,8 @@
 <div class="center"><a class="fxcard bot-link" href="#" target="_blank" rel="noopener"><span class="ava"><img src="img/chronicler.png" alt="" onerror="this.remove()"></span><span class="fx-t"><b>Questions?</b><span>Ask the chronicler what is known and how</span></span><span class="fx-b">Ask</span></a></div>
 <footer>We never name living people on these pages. A document says what the clerk wrote; "family memory" is what relatives told us. <a href="index.html">Home</a></footer>
 </div>
+<script src="tree-data.js"></script>
+<script src="tree-chart.js"></script>
 <script src="news.js"></script>
 <script src="invite.js"></script>
 <script src="site.js"></script>

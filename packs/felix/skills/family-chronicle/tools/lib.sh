@@ -39,3 +39,18 @@ demo_hits() { local f; for f in "$@"; do case $f in
       if (!t && s ~ /data-demo([ >=]|$)/) { x=$0; gsub(/^[ \t]+/,"",x); print f ":" FNR ": " substr(x,1,110) }
       if (s ~ /<\/template>/) t=0 }' "$f" ;;
   esac; done; }
+# tree-data.js: every person labelled "document" (src "doc", or no src) needs docs with a link to the record (owner's
+# rule: a "document" label is a link or a footnote, never bare). Prints "id: name" per fault; nothing = fine.
+doc_nolink() { local d=${1:-$S/tree-data.js}; [ -f "$d" ] || return 0
+  python3 -I -c '
+import json, re, sys
+t = open(sys.argv[1], encoding="utf-8").read()
+m = re.search(r"^\s*window\.FAMILY\s*=\s*", t, re.M)
+if not m: print("tree-data.js: no line starting with window.FAMILY ="); sys.exit()
+try: d, _ = json.JSONDecoder().raw_decode(t, m.end())
+except ValueError as e: print("tree-data.js is not strict JSON after window.FAMILY = (%s)" % e); sys.exit()
+if d.get("demo") is True: sys.exit()
+for k, p in (d.get("people") or {}).items():
+    if (p.get("src") or "doc") == "doc" and not [x for x in (p.get("docs") or []) if isinstance(x, list) and len(x) > 1 and x[1]]:
+        print("%s: %s" % (k, p.get("n", "")))
+' "$d"; }

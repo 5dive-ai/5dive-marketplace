@@ -63,7 +63,9 @@ if d.get("demo") is True:
 ' "$TD" || { echo "FAILED: $TD is not valid tree data (strict JSON after window.FAMILY =): fix it, then re-run"; exit 1; }
     echo "Full tree: the invented example in tree-data.js is gone (empty skeleton, the translated ui block kept)."
   fi
-  grep -q "\"$TID\"" "$TD" 2>/dev/null || echo "Full tree: add the $TID people to $TD (n, y, s, src, f/m, r, sib, note) and a tree with \"id\": \"$TID\" (or \"$TID\" in an existing tree's \"alias\"), then check the file (SKILL.md, Trees)."
+  grep -q "\"$TID\"" "$TD" 2>/dev/null || echo "Full tree: add the $TID people to $TD (n, y, s, src + docs for every document, f/m, r, sib, o, note) and a tree with \"id\": \"$TID\" (or \"$TID\" in an existing tree's \"alias\"), then check the file (SKILL.md, Trees)."
+  grep -q 'class="dt-mini"[^>]* data-demo' "$S/$TPG" 2>/dev/null && echo "Short tree: on $TPG set data-root of the dt-mini to this branch's main person (or \"husband id,wife id\") from $TD and remove its data-demo."
+  return 0
 }
 # section on the full tree: from <template id="branch-section"> in the tree page (its words are in the site's language)
 tree_sec() { uses_data && { tree_data; return 0; }

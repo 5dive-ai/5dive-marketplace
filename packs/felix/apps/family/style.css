@@ -197,7 +197,7 @@ a.node:hover{border-color:var(--accent)}
   .tree-full .node{--nw:122px}
 }
 
-/* full tree: ancestor chart drawn from tree-data.js by tree-chart.js, one rule set for every person.
+/* family trees (full tree and the short trees): ancestor charts drawn from tree-data.js by tree-chart.js, one rule set.
    Card: .dt-c (.mem dashed, .ver dotted, .main = the people the tree is about); --rc = colour of its family line (set by the script). */
 .dt-box{padding-bottom:14px}
 .dt-anchor{display:block;position:relative;top:-70px}
@@ -252,6 +252,19 @@ a.node:hover{border-color:var(--accent)}
   .dt-gl{right:2px;justify-content:center}
   .dt-gl span{font-size:9px;letter-spacing:.03em;writing-mode:vertical-rl;transform:rotate(180deg);max-height:100%;text-align:center}
 }
+
+/* short tree on the home and branch pages: <div class="dt-mini" data-root="…" data-depth="…"> (same cards and panel) */
+.dt-mini{margin:12px 0 0}
+.dt-mini .dt-lg{justify-content:center}
+.dt-mini .dt-scroll{margin:8px 0 0;padding:10px 8px 6px;max-height:none;border:1px solid var(--line);border-radius:var(--r);background:var(--card)}
+.dt-mini .dt-gut{left:-8px}
+@media (max-width:560px){.dt-mini .dt-scroll{margin:8px -4px 0;padding:8px 6px 6px}.dt-mini .dt-gut{left:-6px}}
+/* the name as the original record writes it (o in the data); "document" label = a link to the record(s) */
+.dt-n.two{-webkit-line-clamp:2}
+.dt-o{font-size:10.5px;font-style:italic;color:var(--muted);line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.dt-po{color:var(--muted);font-size:var(--fs-s)}
+a.dt-src{text-decoration:none}a.dt-src:hover,a.dt-src:focus-visible{border-color:currentColor}
+.dt-docs{margin:4px 0 0;padding-left:22px}.dt-docs li{font-size:var(--fs-s);line-height:1.5}
 
 /* ---------- 10. Map (Leaflet + OpenStreetMap: no key; the list below it is the fallback) ---------- */
 #map{height:420px;border-radius:var(--r);border:1px solid var(--line);margin:16px 0 0;background:var(--card);touch-action:pan-y}

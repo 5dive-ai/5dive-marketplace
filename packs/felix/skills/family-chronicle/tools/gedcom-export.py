@@ -979,7 +979,11 @@ def export_data(a, data_path, fam, ov):
            "ver": words.get("ver") or tr("версия", "version")}
     SIBS = ui.get("sibs") or tr("Братья и сёстры", "Brothers and sisters")
     SIBVER = ui.get("sibVer") or tr("(версия)", "(version)")
-    report = []
+    report, nodoc = [], []
+    site = (a.site_url or "").rsplit("/", 1)[0] + "/" if a.site_url else ""
+
+    def absurl(u):
+        return u if re.match(r"^[a-z][a-z0-9+.-]*:", u, re.I) or not site else site + u.lstrip("./")
 
     # order: each tree's root, then its ancestors generation by generation; then anyone not on a chart
     order_ids, where = [], defaultdict(list)
@@ -1037,6 +1041,15 @@ def export_data(a, data_path, fam, ov):
         if p.version and src != "ver":
             p.label = LAB["ver"] + f" ({p.label})"
         p.link_ver = r.get("link") == "ver"
+        # documents: [[what, link], …] → SOUR records (the link absolute when the site address is known)
+        p.docs = [(clean(str(z[0] or z[1])), absurl(str(z[1]))) for z in (r.get("docs") or [])
+                  if isinstance(z, (list, tuple)) and len(z) > 1 and z[1]]
+        if src == "doc" and not p.docs:
+            nodoc.append(f"{x}: {raw}")
+        if r.get("o"):                 # the name as the original record writes it → a second NAME (aka) + note
+            og, osur, _, _ = split_name(str(r["o"]))
+            p.aka.append((og, osur))
+            p.notes.append(tr("В документах: ", "In the records: ") + str(r["o"]) + ".")
         if r.get("note"):
             p.notes.append(str(r["note"]))
         sib = [str(z) for z in (r.get("sib") or [])]
@@ -1124,6 +1137,8 @@ def export_data(a, data_path, fam, ov):
     for p in persons:
         for s_ in p.sources:
             srcs.setdefault(s_, f"@S{len(srcs) + 1}@")
+        for dt, u in p.docs:
+            srcs.setdefault(("doc", dt, u), f"@S{len(srcs) + 1}@")
     if not a.title:
         idx = os.path.join(os.path.dirname(os.path.abspath(data_path)), "index.html")
         mt = re.search(r"<title>([^<]+)</title>", open(idx, encoding="utf-8").read()) if os.path.isfile(idx) else None
@@ -1191,6 +1206,8 @@ def export_data(a, data_path, fam, ov):
             w.add(2, "PAGE", "; ".join(dict.fromkeys(p.trees)))
         for s_ in p.sources:
             w.add(1, "SOUR", srcs[s_])
+        for dt, u in p.docs:
+            w.add(1, "SOUR", srcs[("doc", dt, u)])
         lines = [tr(f"Метка на сайте: {p.label}.", f"Label on the site: {p.label}.") if p.label else None,
                  (tr("Источник: ", "Source: ") + "; ".join(p.sources) + ".") if p.sources else None,
                  (tr("На древе: ", "On the tree: ") + "; ".join(p.rest) + ".") if p.rest else None] + p.notes
@@ -1220,6 +1237,9 @@ def export_data(a, data_path, fam, ov):
             w.add(1, "TITL", tr("Семейный сайт: полное древо", "Family site: full tree") + (f" — {a.site_url}" if a.site_url else ""))
             w.add(1, "NOTE", tr("Имена, годы, метки и заметки — как в данных древа в день выгрузки.",
                                 "Names, years, labels and notes as in the tree data on the day of export."))
+        elif isinstance(s_, tuple):
+            w.add(1, "TITL", esc(s_[1]))
+            w.add(1, "NOTE", esc(s_[2]))
         else:
             w.add(1, "TITL", esc(s_))
     w.add(0, "TRLR")
@@ -1230,11 +1250,14 @@ def export_data(a, data_path, fam, ov):
         os.chmod(a.out, 0o644)
     except OSError:
         pass
+    for x in nodoc:
+        report.append(f'NO LINK: {x} is labelled "document" but has no docs: add [["what the record is", "link"]] '
+                      '(scan, archive viewer, index search, or the branch page Source line #src-…), or relabel mem / ver')
     alone = [p for p in persons if not fams_of[p] and not famc[p]]
     print(f"Done: {a.out}: {len(persons)} people, {len(fams)} families (from {os.path.basename(data_path)})")
     for p in alone:
         report.append(f"NOT LINKED to anyone: {p.key}")
-    if a.report or alone or any(r.startswith("NOT EXPORTED") for r in report):
+    if a.report or alone or nodoc or any(r.startswith("NOT EXPORTED") for r in report):
         for r in report:
             print("  " + r)
     return 0
