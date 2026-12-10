@@ -23,49 +23,22 @@
   <button class="fontsw" type="button" aria-pressed="false" data-big="Normal type"><b>Aa</b><span>Larger</span></button>
   <div class="kicker">Family chronicle</div>
   <h1>Full tree</h1>
-  <p class="lede">Everyone we know, branch by branch. Oldest at the top, their children below. Living people are not shown.</p>
+  <p class="lede">Our ancestors line by line: the couple at the bottom, above each person their parents. Tap a person for brothers and sisters. Living people are not shown.</p>
   <p class="upd">updated <time datetime="2026-01-15">15 January 2026</time></p>
 </div></header>
 
 <div class="wrap">
-  <!-- The WHOLE family, one <section class="tbranch" id="<branch>"> per branch. branch-add.sh adds each section from
-       the branch-section template before the end comment below, and removes the invented example section.
-       Do not put a branch section inside another <section>: gedcom-export.py reads every section that holds boxes.
-       Inside .tree: <div class="gen">Great-grandparents</div><div class="row">…</div><div class="vline"></div>, eldest on top.
-       Spouses: <div class="pair">node<div class="hl"></div>node</div>. Several children of one couple: <div class="row sib">.
-       This page is the EXTENDED tree: also the brothers and sisters of each ancestor that records name (many → one box "brothers and sisters of X"). The branch page tree stays short: direct line only.
-       Box: <div class="node [ds|version]"><div class="rel">son of Thomas · document</div><div class="nm">Name</div><div class="yr">1868 – 1931</div></div>
-       The caption must name the relative ("son of Thomas", "his wife"): that is how the GEDCOM file links people.
-       "ds" = dashed (family memory, no document) · "version" = dotted (a version) · no class = document. -->
+  <!-- The WHOLE family as one ancestor chart per couple. The people live in tree-data.js, not in this page:
+       tree-chart.js draws every entry of FAMILY.trees into #dt-host (one section each, id = the tree id, plus its alias
+       anchors); gedcom-export.py builds the GEDCOM download from the same file. One tree per couple (or per single
+       person) at the bottom: their parents above them, then the parents' parents, one row per generation.
+       The branch page trees stay SHORT (direct line only); this page is the full tree: the whole ancestor chart.
+       Brothers and sisters of an ancestor go into that person's "sib" list (shown on tap, "+N" on the card), never
+       separate boxes. Words of the chart: FAMILY.ui in tree-data.js; words of the legend: below. -->
+  <div id="dt-host"></div>
+  <p class="dt-legend"><span><i></i>document</span><span><i class="mem"></i>family memory</span><span><i class="ver"></i>version</span><span><i class="ln"></i>the link is a version</span><span>"+2": brothers and sisters</span><span>stripe colour: family line</span></p>
+  <div id="dt-panel" hidden></div>
 
-  <section class="tbranch" id="demo" data-demo><h2>The Hollins and the Marrows</h2><p class="pl">Fernhollow and Saltmere (an invented example)</p>
-    <div class="tree-full"><div class="tree">
-      <div class="gen">Great-great-grandparents</div>
-      <div class="row"><div class="node version"><div class="rel">father of Thomas · version</div><div class="nm">Joseph Hollin</div><div class="yr">b. ≈1840, death unknown</div></div><div class="node version"><div class="rel">father of Samuel · version · ~30%</div><div class="nm">Marrow?</div><div class="yr">ferryman, 1851</div></div></div>
-      <div class="vline"></div>
-      <div class="gen">Great-grandparents</div>
-      <div class="row"><div class="pair"><div class="node"><div class="rel">son of Joseph · document</div><div class="nm">Thomas Hollin</div><div class="yr">1868 – 1931</div></div><div class="hl"></div><div class="node ds"><div class="rel">wife of Thomas · family memory</div><div class="nm">Ellen</div><div class="yr">≈1870 – ≈1940</div></div></div><div class="node"><div class="rel">father of Clara · document</div><div class="nm">Samuel Marrow</div><div class="yr">≈1865 – 1929</div></div></div>
-      <div class="vline"></div>
-      <div class="gen">Grandparents</div>
-      <div class="row sib"><div class="pair"><div class="node main"><div class="rel">son of Thomas · document</div><div class="nm">Walter Hollin</div><div class="yr">1897 – 1966</div></div><div class="hl"></div><div class="node"><div class="rel">daughter of Samuel · document</div><div class="nm">Clara Marrow</div><div class="yr">1901 – 1979</div></div></div><div class="node ds"><div class="rel">daughter of Thomas · family memory</div><div class="nm">Ada Hollin</div><div class="yr">1899 – 1918</div></div></div>
-      <div class="vline"></div>
-      <div class="gen">Parents</div>
-      <div class="row"><div class="node"><div class="rel">son of Walter · document</div><div class="nm">Henry Hollin</div><div class="yr">1925 – 2009</div></div></div>
-    </div></div>
-    <p class="hint">The tree is wider than the screen: swipe it sideways →</p>
-    <p class="tnote">Henry's children and grandchildren are alive: they are not shown.</p>
-  </section>
-
-  <template id="branch-section"><section class="tbranch" id="BRANCH_ID"><h2>BRANCH_NAME</h2>
-    <div class="tree-full"><div class="tree">
-      <!-- generations, top to bottom: <div class="gen">…</div> <div class="row">boxes</div> <div class="vline"></div> -->
-    </div></div>
-    <p class="hint">The tree is wider than the screen: swipe it sideways →</p>
-    <a class="tree-more" href="BRANCH_ID.html">Stories and documents of this line →</a>
-  </section></template>
-  <!-- /branches -->
-
-  <p class="legend">Solid frame: a document, or firmly remembered · dashed: family memory, no document · dotted: version (percentages are our rough estimate, not a calculation)</p>
   <!-- tools/gedcom-export.py rebuilds the download after every tree edit (file = gedcom= in pages.conf) -->
   <p><a class="tree-more" href="drevo.ged" download="drevo.ged">Download the tree (GEDCOM) for Geni, MyHeritage, FamilySearch</a></p>
   <p class="legend">The .ged file holds only the people shown here, each with its label: document, family memory or version.</p>
@@ -77,6 +50,8 @@
   </section>
   <footer>We never name living people on these pages. <a href="index.html">Home</a></footer>
 </div>
+<script src="tree-data.js"></script>
+<script src="tree-chart.js"></script>
 <script src="invite.js"></script>
 <script src="site.js"></script>
 </body>

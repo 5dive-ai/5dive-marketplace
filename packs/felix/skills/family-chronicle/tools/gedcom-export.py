@@ -5,6 +5,15 @@
   gedcom-export.py <tree.html> -o <file>.ged [--overrides fix.json] [--surname <branch>=<Surname>]
                    [--living ~/family/living.txt] [--report]
 
+Sites with tree-data.js (the full tree as data, drawn by tree-chart.js; tree.html loads it or it sits next to it):
+the GEDCOM is built from that file, not from boxes. Parents are explicit (f / m) → FAM records (each tree's root
+couple is a FAM too, its "wed" line the NOTE); sex from s; years from y, read as below; the label from src
+(document / family memory / version, in the words of the data's ui.src); note, the brothers and sisters (sib) and
+"the link to the parents is a version" (link: "ver") go into NOTE. A file with "demo": true (the template's
+invented example) is never exported. Overrides for it are keyed by the person's id: {"persons": {"<id>": {"dead":
+true, "skip": true, "name": "Given /Surname/", "sex": "F", "label": "...", "note": "...", "source": [...]}}}.
+The rest of this text is about the older HTML tree (boxes in tree.html).
+
 What it takes: only people already shown on the full tree (it holds no living people), and only what is written there.
   * nodes: chronicler template (.node/.rel/.nm/.yr, .pair, .row, .node.version, .node.ds = dashed);
           anything with the data-demo attribute (the template's invented example family) is skipped
@@ -356,7 +365,7 @@ def parse_date(s, old_style="convert"):
     t = t.replace("–", "-").replace("—", "-").replace("г.", "").strip()
     if not t:
         return None
-    if t in ("?", "-?", "неизвестно", "неизвестен"):
+    if t in ("?", "-?", "неизвестно", "неизвестен", "unknown"):
         return DateRes(None)
     est = bool(re.search(r"примерно|по возрасту|расч[её]т", t))
     m = re.search(r"(?:ок\.?|около|≈|~)?\s*(\d{3,4})\s*-\s*(\d{3,4})", t)
@@ -388,13 +397,13 @@ def parse_date(s, old_style="convert"):
         m = re.search(k + r"\w*\s+(\d{4})", t)
         if m and (k != "ма" or re.search(r"\bма[йя]", t)):
             return DateRes(f"{v} {m.group(1)}")
-    m = re.search(r"(после|позже|не ранее)\s*(\d{3,4})", t)
+    m = re.search(r"(после|позже|не ранее|after)\s*(\d{3,4})", t)
     if m:
         return DateRes(f"AFT {m.group(2)}")
-    m = re.search(r"(до|ранее|не позже)\s*(\d{3,4})", t)
+    m = re.search(r"(до|ранее|не позже|before)\s*(\d{3,4})", t)
     if m:
         return DateRes(f"BEF {m.group(2)}")
-    m = re.search(r"(≈|~|ок\.?|около|прибл\.?|примерно)\s*(\d{3,4})", t)
+    m = re.search(r"(≈|~|ок\.?|около|прибл\.?|примерно|about|abt\.?|circa|\bca?\.)\s*(\d{3,4})", t)
     if m:
         return DateRes(f"{'EST' if est else 'ABT'} {m.group(2)}")
     m = re.search(r"(\d{3,4})\s*\?", t)
@@ -450,11 +459,11 @@ def parse_years(yr, old_style):
             if d:
                 out["chr"] = (d, clean(parts[1]) if len(parts) > 1 else None)
                 continue
-        if re.search(r"годы неизвестны", low):
+        if re.search(r"годы неизвестны|(?:years|dates) unknown", low):
             continue
-        if re.search(r"год смерти неизвест|смерть неизвест", low):
+        if re.search(r"год смерти неизвест|смерть неизвест|death unknown", low):
             out["dead"] = True
-            seg = clean(re.sub(r",?\s*(год смерти|смерть) неизвест\w*", "", seg))
+            seg = clean(re.sub(r",?\s*((год смерти|смерть) неизвест\w*|(year of )?death unknown)", "", seg))
             low = seg.lower()
             if not seg:
                 continue
@@ -475,7 +484,7 @@ def parse_years(yr, old_style):
                 continue
         # forms: «р. X, ум. Y» (b. X, d. Y), «X — Y», «р. X», «ум. Y», «родился ок. A–B» (born c. A–B), «1890»
         s2 = re.sub(r"\([^)]*\)", lambda mm: " " if re.search(r"\d", mm.group(0)) and not re.search(r"примерно", mm.group(0)) else mm.group(0), seg)
-        m = re.match(r"^(?:р\.|род\.|родился|родилась)\s*(.+?)(?:,\s*(?:ум\.|умер|умерла|†)\s*(.+))?$", s2, re.I)
+        m = re.match(r"^(?:р\.|род\.|родился|родилась|b\.|born)\s*(.+?)(?:,\s*(?:ум\.|умер|умерла|†|d\.|died)\s*(.+))?$", s2, re.I)
         if m and not re.search(r"\s[—–-]\s", s2):
             out["birt"] = parse_date(m.group(1), old_style)
             if m.group(2):
@@ -483,7 +492,7 @@ def parse_years(yr, old_style):
             extra = re.findall(r"\(([^)]*)\)", seg)
             out["rest"] += [e for e in extra if e and not re.search(r"примерно", e)]
             continue
-        m = re.match(r"^(?:ум\.|умер|умерла|†)\s*(.+)$", s2, re.I)
+        m = re.match(r"^(?:ум\.|умер|умерла|†|d\.|died)\s*(.+)$", s2, re.I)
         if m:
             out["deat"] = parse_date(m.group(1), old_style)
             continue
@@ -886,7 +895,7 @@ class W:
         parts = val.split("\n")
         self._long(lvl, head, parts[0])
         for p in parts[1:]:
-            self._long(lvl + 1, f"{lvl + 1} CONT", p)
+            self._long(lvl, f"{lvl + 1} CONT", p)   # CONC after a CONT stays at lvl+1
 
     def _long(self, lvl, head, text, lim=240):
         """Line of ≤ lim UTF-8 bytes (some programs count bytes, not characters); the rest goes into CONC."""
@@ -920,6 +929,315 @@ def date_note(w, lvl, d, src_note=None):
         w.add(lvl, "DATE", d.date)
     if d and d.note:
         w.add(lvl, "NOTE", d.note)
+
+
+# ---------------------------------------------------------------- tree-data.js (the full tree as data)
+MAIDEN_RE = re.compile(r",?\s*\b(?:урожд\.?|урождённая|урожденная|née|nee|geb\.?|z domu|de domo|роджаная|народж\.?)\s+(.+)$", re.I)
+
+
+def data_path_for(tree):
+    """tree-data.js for this tree page: the page itself if it is a .js, else the file next to the page when the page
+    loads it or it exists there. None: an older site, boxes in the HTML."""
+    if tree.endswith(".js"):
+        return tree
+    dp = os.path.join(os.path.dirname(os.path.abspath(tree)), "tree-data.js")
+    page = open(tree, encoding="utf-8").read() if os.path.isfile(tree) else ""
+    return dp if os.path.isfile(dp) or re.search(r'<script[^>]+src="[^"]*tree-data\.js', page) else None
+
+
+def load_tree_data(path):
+    """window.FAMILY = {strict JSON}; → dict. The documentation comment before it is skipped."""
+    txt = open(path, encoding="utf-8").read()
+    m = re.search(r"^\s*window\.FAMILY\s*=\s*", txt, re.M)
+    if not m:
+        raise ValueError(f"{path}: no line starting with window.FAMILY =")
+    d, _ = json.JSONDecoder().raw_decode(txt, m.end())
+    return d
+
+
+def export_data(a, data_path, fam, ov):
+    """GEDCOM from tree-data.js: explicit parents (f/m), sex (s), label (src), years (y), note, sib, link."""
+    global RU
+    try:
+        d = load_tree_data(data_path)
+    except (ValueError, OSError) as e:
+        print(f"{data_path}: not readable as tree data ({e}); fix it (strict JSON after window.FAMILY =)", file=sys.stderr)
+        return 1
+    if d.get("demo") is True:
+        print(f"{data_path} is the template's invented example (\"demo\": true): nothing exported. "
+              "branch-add.sh replaces it with the family's own skeleton.")
+        return 0
+    P_, trees, ui = d.get("people") or {}, d.get("trees") or [], d.get("ui") or {}
+    if not P_:
+        print(f"{data_path}: no people yet: nothing exported.")
+        return 0
+    pov = ov.get("persons", {})
+    RU = bool(re.search("[а-яёіў]", (" ".join(str(p.get("n", "")) for p in P_.values()) + " " +
+                                    " ".join(str(t.get("title", "")) for t in trees) + " " + (a.title or "")).lower()))
+    words = ui.get("src") or {}
+    LAB = {"doc": words.get("doc") or tr("документ", "document"), "mem": words.get("mem") or tr("со слов семьи", "family memory"),
+           "ver": words.get("ver") or tr("версия", "version")}
+    SIBS = ui.get("sibs") or tr("Братья и сёстры", "Brothers and sisters")
+    SIBVER = ui.get("sibVer") or tr("(версия)", "(version)")
+    report = []
+
+    # order: each tree's root, then its ancestors generation by generation; then anyone not on a chart
+    order_ids, where = [], defaultdict(list)
+    for t in trees:
+        q = [x for x in (t.get("root") or []) if x in P_]
+        seen_t = set()
+        while q:
+            x = q.pop(0)
+            if x in seen_t:
+                continue
+            seen_t.add(x)
+            where[x].append(t.get("title") or t.get("id") or "")
+            if x not in order_ids:
+                order_ids.append(x)
+            q += [y for y in (P_[x].get("f"), P_[x].get("m")) if y and y in P_]
+    for x in P_:
+        if x not in order_ids:
+            order_ids.append(x)
+            report.append(f"check: {x}: on no chart (no tree root leads to them); exported anyway")
+    for x in P_:
+        for k in ("f", "m"):
+            y = P_[x].get(k)
+            if y and y not in P_:
+                report.append(f"check: {x}: {k} = \"{y}\" is not in people; link skipped")
+
+    persons, byid = [], {}
+    for x in order_ids:
+        r = P_[x]
+        o = pov.get(x, {})
+        raw = clean(str(r.get("n", "")))
+        maiden = None
+        mm = MAIDEN_RE.search(raw)
+        if mm:
+            maiden, raw = mm.group(1).strip(), clean(raw[:mm.start()])
+        p = Person(Node(branch="tree", rel="", raw=raw, yr=str(r.get("y", "")), row=0, x=None,
+                        box={"ver": "ver", "mem": "ds"}.get(r.get("src"), "solid"), main=bool(r.get("main")), idx=len(persons)))
+        p.key, p.id, p.group = x, x, False
+        if o.get("skip"):
+            continue
+        if "name" in o:
+            m = re.match(r"^(.*?)\s*/(.*)/\s*$", o["name"])
+            p.given, p.sur = (m.group(1), m.group(2)) if m else (o["name"], "")
+        y = parse_years(p.node.yr, a.old_style)
+        p.birt, p.deat, p.chr, p.rest = y["birt"], y["deat"], y["chr"], y["rest"]
+        p.known_dead = bool(y["dead"] or p.deat is not None or o.get("dead"))
+        p.maiden = maiden or y["maiden"]
+        if p.maiden:
+            if p.sur and p.sur != p.maiden.split()[0]:
+                p.married = p.sur          # "Clara Hollin, née Marrow": Marrow is the surname, Hollin the married name
+            p.sur = p.maiden.split()[0]
+        s = str(r.get("s", "")).lower()
+        p.sex = o.get("sex") or ({"m": "M", "f": "F"}.get(s) or guess_sex("", p.given, p.sur))
+        src = r.get("src") or "doc"
+        p.label = o.get("label") or LAB.get(src, src)
+        if p.version and src != "ver":
+            p.label = LAB["ver"] + f" ({p.label})"
+        p.link_ver = r.get("link") == "ver"
+        if r.get("note"):
+            p.notes.append(str(r["note"]))
+        sib = [str(z) for z in (r.get("sib") or [])]
+        if sib:
+            p.notes.append(SIBS + (f" ({r['sibNote']})" if r.get("sibNote") else "") + ": " +
+                           "; ".join(f"{z[1:].strip()} {SIBVER}" if z.startswith("?") else z for z in sib) + ".")
+        if p.link_ver:
+            p.notes.append(tr("Связь с родителями — версия.", "The link to the parents is a version."))
+        if "note" in o:
+            p.notes.append(o["note"])
+        if "source" in o:
+            p.sources += o["source"] if isinstance(o["source"], list) else [o["source"]]
+        p.trees = where.get(x, [])
+        persons.append(p)
+        byid[x] = p
+    parents = {p: {byid[y] for y in (P_[p.id].get("f"), P_[p.id].get("m")) if y in byid} for p in persons}
+
+    # the living rule, as on the HTML path: born < 100 years ago and no death on the page → not exported
+    thisyear = datetime.date.today().year
+    for p in persons:
+        by = re.search(r"(\d{4})", p.birt.date) if p.birt and p.birt.date else None
+        if by and int(by.group(1)) > thisyear - 100 and not p.known_dead:
+            p.skip = True
+            report.append(f"NOT EXPORTED (born {by.group(1)}, no death on the page: may be alive): {p.key}. "
+                          "If surely dead, add {\"dead\": true} to the overrides (key = the person's id)")
+        elif not by and not p.known_dead:
+            report.append(f"check: {p.key}: no birth or death year; exported as deceased (the tree must hold no living people)")
+    persons = [p for p in persons if not getattr(p, "skip", False)]
+    live = set(persons)
+    parents = {c: {q for q in ps if q in live} for c, ps in parents.items() if c in live}
+
+    resolve_patronymics([p for p in persons if "name" not in pov.get(p.id, {})], parents)
+    # surnames: down from the father, up from a child (a wife keeps her maiden name)
+    changed = True
+    while changed:
+        changed = False
+        for p in persons:
+            dads = [q for q in parents[p] if q.sex == "M"]
+            if not p.sur and dads and dads[0].sur:
+                p.sur = feminine(dads[0].sur, p.sex)
+                changed = True
+            for f in dads:
+                if not f.sur and p.sur and not p.maiden:
+                    f.sur = masculine(p.sur) if p.sex == "F" else p.sur
+                    changed = True
+
+    # living.txt: refuse, as on the HTML path
+    lf = a.living or os.path.join(fam, "living.txt")
+    living = []
+    if os.path.isfile(lf):
+        with open(lf, encoding="utf-8") as fh:
+            living = [l.strip() for l in fh if l.strip() and not l.lstrip().startswith("#")]
+    bad = []
+    for p in persons:
+        full = f"{p.given} {p.sur}".strip().lower().split()
+        for l in living:
+            ws = l.lower().split()
+            if ws and all(w_ in full for w_ in ws):
+                bad.append(f'{p.key} matches living.txt "{l}"')
+    if bad:
+        print("STOP: the tree data has a name from living.txt; file not written:\n  " + "\n  ".join(bad), file=sys.stderr)
+        return 2
+
+    # families: every (father, mother) pair of a child, plus each tree's root couple
+    ids = {p: f"@I{i}@" for i, p in enumerate(persons, 1)}
+    fams = OrderedDict()
+    for t in trees:
+        rt = [byid[x] for x in (t.get("root") or []) if x in byid and byid[x] in live]
+        if len(rt) == 2:
+            k = tuple(sorted(rt, key=lambda q: 0 if q.sex == "M" else 1))
+            fams.setdefault(k, {"kids": [], "note": t.get("wed")})
+    for c in persons:
+        ps = sorted(parents[c], key=lambda q: 0 if q.sex == "M" else 1)
+        if ps:
+            fams.setdefault(tuple(ps), {"kids": [], "note": None})["kids"].append(c)
+    fid = {k: f"@F{i}@" for i, k in enumerate(fams, 1)}
+    famc, fams_of = defaultdict(list), defaultdict(list)
+    for k, v in fams.items():
+        for q in k:
+            fams_of[q].append(fid[k])
+        for c in v["kids"]:
+            famc[c].append(fid[k])
+
+    srcs = OrderedDict([("__site__", "@S1@")])
+    for p in persons:
+        for s_ in p.sources:
+            srcs.setdefault(s_, f"@S{len(srcs) + 1}@")
+    if not a.title:
+        idx = os.path.join(os.path.dirname(os.path.abspath(data_path)), "index.html")
+        mt = re.search(r"<title>([^<]+)</title>", open(idx, encoding="utf-8").read()) if os.path.isfile(idx) else None
+        a.title = clean(mt.group(1)) if mt else ("Семейная летопись" if RU else "Family chronicle")
+
+    w = W()
+    today = datetime.date.today()
+    w.add(0, "HEAD")
+    w.add(1, "SOUR", "LETOPISETS")
+    w.add(2, "VERS", "1.0")
+    w.add(2, "NAME", tr("Семейная летопись — выгрузка древа", "Family chronicle: tree export"))
+    w.add(1, "DATE", f"{today.day} {MONN[today.month - 1]} {today.year}")
+    w.add(1, "SUBM", "@SUBM1@")
+    w.add(1, "FILE", os.path.basename(a.out))
+    w.add(1, "GEDC")
+    w.add(2, "VERS", "5.5.1")
+    w.add(2, "FORM", "LINEAGE-LINKED")
+    w.add(1, "CHAR", "UTF-8")
+    w.add(1, "LANG", "Russian" if RU else "English")
+    w.add(1, "NOTE", tr("Выгрузка полного древа семейного сайта. Только умершие и только то, что показано на сайте. "
+                        "У каждого человека в NOTE — метка (документ / со слов семьи / версия) и заметки. «Версия» — не доказано.",
+                        "Export of the family site's full tree. Deceased people only, and only what the site shows. "
+                        "Each person's NOTE carries the label (document / family memory / version) and the notes. "
+                        "\"Version\" means not proven."))
+    w.add(0, "SUBM", xref="@SUBM1@")
+    w.add(1, "NAME", a.title)
+
+    def ev(tag, dr, plac=None):
+        w.add(1, tag, None if (dr and (dr.date or plac)) else ("Y" if tag == "DEAT" else None))
+        if dr and dr.date:
+            w.add(2, "DATE", dr.date)
+        if plac:
+            w.add(2, "PLAC", plac)
+        if dr and dr.note:
+            w.add(2, "NOTE", dr.note)
+    for p in persons:
+        w.add(0, "INDI", xref=ids[p])
+        w.add(1, "NAME", f"{esc(p.given)} /{esc(p.sur)}/".strip())
+        if p.given:
+            w.add(2, "GIVN", esc(p.given))
+        if p.sur:
+            w.add(2, "SURN", esc(p.sur))
+        for g, s_ in p.aka:
+            if g and (g, s_) != (p.given, p.sur):
+                w.add(1, "NAME", f"{esc(g)} /{esc(s_ or p.sur)}/")
+                w.add(2, "TYPE", "aka")
+        if p.married:
+            w.add(1, "NAME", f"{esc(p.given)} /{esc(p.married)}/")
+            w.add(2, "TYPE", "married")
+        w.add(1, "SEX", p.sex if p.sex in ("M", "F") else "U")
+        if p.birt and p.birt.date:
+            ev("BIRT", p.birt)
+        if p.chr:
+            ev("CHR", p.chr[0], plac=p.chr[1])
+        if p.deat and (p.deat.date or p.deat.note):
+            ev("DEAT", p.deat)
+        else:
+            w.add(1, "DEAT", "Y")
+        for f in fams_of[p]:
+            w.add(1, "FAMS", f)
+        for f in famc[p]:
+            w.add(1, "FAMC", f)
+        w.add(1, "SOUR", "@S1@")
+        if p.trees:
+            w.add(2, "PAGE", "; ".join(dict.fromkeys(p.trees)))
+        for s_ in p.sources:
+            w.add(1, "SOUR", srcs[s_])
+        lines = [tr(f"Метка на сайте: {p.label}.", f"Label on the site: {p.label}.") if p.label else None,
+                 (tr("Источник: ", "Source: ") + "; ".join(p.sources) + ".") if p.sources else None,
+                 (tr("На древе: ", "On the tree: ") + "; ".join(p.rest) + ".") if p.rest else None] + p.notes
+        txt = "\n".join(esc(x) for x in lines if x)
+        if txt:
+            w.add(1, "NOTE", txt)
+    for k, v in fams.items():
+        w.add(0, "FAM", xref=fid[k])
+        h = k[0] if k[0].sex == "M" else None
+        for q in k:
+            w.add(1, "HUSB" if q is h else "WIFE", ids[q])
+        for c in v["kids"]:
+            w.add(1, "CHIL", ids[c])
+        if v["note"]:
+            w.add(1, "NOTE", esc(str(v["note"])))
+        vv = [c for c in v["kids"] if c.link_ver]
+        if vv:
+            w.add(1, "NOTE", tr("Связь с родителями — версия для: ", "Link to parents is a version for: ") +
+                  ", ".join(esc(c.given or c.key) for c in vv) + ".")
+        names = {q.node.raw for q in k}
+        for fk, fn in ov.get("family_notes", {}).items():
+            if set(x.strip() for x in fk.split("+")) <= names or set(x.strip() for x in fk.split("+")) <= {q.id for q in k}:
+                w.add(1, "NOTE", esc(fn))
+    for s_, x in srcs.items():
+        w.add(0, "SOUR", xref=x)
+        if s_ == "__site__":
+            w.add(1, "TITL", tr("Семейный сайт: полное древо", "Family site: full tree") + (f" — {a.site_url}" if a.site_url else ""))
+            w.add(1, "NOTE", tr("Имена, годы, метки и заметки — как в данных древа в день выгрузки.",
+                                "Names, years, labels and notes as in the tree data on the day of export."))
+        else:
+            w.add(1, "TITL", esc(s_))
+    w.add(0, "TRLR")
+    os.makedirs(os.path.dirname(os.path.abspath(a.out)), exist_ok=True)
+    with open(a.out, "w", encoding="utf-8", newline="\n") as fh:
+        fh.write(w.out())
+    try:
+        os.chmod(a.out, 0o644)
+    except OSError:
+        pass
+    alone = [p for p in persons if not fams_of[p] and not famc[p]]
+    print(f"Done: {a.out}: {len(persons)} people, {len(fams)} families (from {os.path.basename(data_path)})")
+    for p in alone:
+        report.append(f"NOT LINKED to anyone: {p.key}")
+    if a.report or alone or any(r.startswith("NOT EXPORTED") for r in report):
+        for r in report:
+            print("  " + r)
+    return 0
 
 
 def main(argv=None):
@@ -977,6 +1295,9 @@ def main(argv=None):
     sur_def = dict(s.split("=", 1) for s in a.surname)
     sur_def.update(ov.get("surnames", {}))
 
+    dp = data_path_for(a.tree)
+    if dp:                       # the full tree is data (tree-data.js): no boxes to parse
+        return export_data(a, dp, fam, ov)
     branches = parse_page(a.tree)
     global RU
     _idx = os.path.join(os.path.dirname(a.tree), "index.html")

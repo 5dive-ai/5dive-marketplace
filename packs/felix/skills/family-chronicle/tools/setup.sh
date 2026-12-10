@@ -44,7 +44,7 @@ if [ ! -f "$C" ]; then
 fi
 . "$H/lib.sh"
 mkdir -p "$S"
-[ -f "$S/index.html" ] || { for f in index.html tree.html style.css news.js invite.js site.js news.json; do cp "$T/$f" "$S/"; done
+[ -f "$S/index.html" ] || { for f in index.html tree.html tree-data.js tree-chart.js style.css news.js invite.js site.js news.json; do cp "$T/$f" "$S/"; done
   mkdir -p "$S/img"; cp "$T"/img/* "$S/img/"; cp "$T/branch.html" "$S/.branch-template.html"; new_site=1; }
 # sites made before site.js / img/ existed: add the shared script and the quill picture (never overwrite)
 "$H/site-refresh.sh" "$S"   # shared look: template fixes reach this site
@@ -104,10 +104,10 @@ Check hook: $hook
 $hist
 Daily check: $task
 Next: translate every visible word of the site into the family's language: index.html (with its <template id=\"branch-card\">),
-tree.html (with its <template id=\"branch-section\">), .branch-template.html, .vhod-template.html, the data-* words
+tree.html (its legend) and the \"ui\" block of tree-data.js, .branch-template.html, .vhod-template.html, the data-* words
 (news box, invite blocks, <body data-contents/data-close/data-demo-note>, the font switch data-big), labels= and nothing_found= in pages.conf.
 The template shows an INVENTED example family (blocks with data-demo): replace each with the family's own or delete it;
-branch-add.sh removes the example branch cards and the example full-tree section, pages-ack.sh refuses while any are left.
+branch-add.sh removes the example branch cards and empties the example tree-data.js (ui kept), pages-ack.sh refuses while any are left.
 Then: names of the living into $F/living.txt; per branch $H/branch-add.sh <id> \"<Name>\".
 No site password. If the owner asks: $H/password.sh (4 digits); off: $H/password.sh off.
 My apps title in the family's language: 5dive route set family --title=\"<Family history, translated>\"; once the surname is known: --title=\"<The Surname family, translated>\".

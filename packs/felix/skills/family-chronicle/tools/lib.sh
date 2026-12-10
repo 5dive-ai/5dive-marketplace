@@ -28,9 +28,10 @@ lint_soft() { ( cd "$S" || exit 0
   grep -HniE 'не сходится|противореч|does(n.t| not) add up|contradict' "$@" 2>/dev/null \
     | sed 's/^/  "doesn.t add up": resolved by newer data? Then rewrite the line: /' | cut -c1-220 ); }
 # invented example blocks of the template (attribute data-demo) still on the pages; HTML comments and <template> skipped.
-# news.json: lines with "demo": true. Prints file:line: text
+# news.json: lines with "demo": true; tree-data.js: "demo": true (the example full tree). Prints file:line: text
 demo_hits() { local f; for f in "$@"; do case $f in
   *.json) jq -r --arg f "$f" 'to_entries[]? | select(.value.demo == true) | "\($f): example line: \(.value.title)"' "$f" 2>/dev/null ;;
+  *.js) grep -n -m1 '"demo": *true' "$f" 2>/dev/null | sed "s#^\([0-9]*\):.*#$f:\1: the invented example full tree (branch-add.sh empties it, or put the family's own people in)#" ;;
   *) awk -v f="$f" '{ s=$0
       if (c) { i=index(s,"-->"); if (!i) next; s=substr(s,i+3); c=0 }
       while ((i=index(s,"<!--"))) { r=substr(s,i+4); j=index(r,"-->"); if (j) s=substr(s,1,i-1) substr(r,j+3); else { s=substr(s,1,i-1); c=1; break } }
