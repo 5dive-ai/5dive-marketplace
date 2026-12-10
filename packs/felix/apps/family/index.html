@@ -73,23 +73,14 @@
 <!-- branch-chapters: ONE branch (pages.conf has one line): branch-add.sh puts that branch's chapters here in place of the
      home tree and hides "Branches" (no <id>.html). The second branch-add.sh moves them to <id>.html and brings back the
      home tree and the cards. Keep both markers. -->
-<!-- TREE (home): the direct line only: up to 3 generations, up to 3 boxes per row. Above each name: who they are
-     to whom · label. Frame: solid = document · class "ds" dashed = family memory, no document · class "version" dotted.
-     Spouses: <div class="pair">node<div class="hl"></div>node</div>. Several children under one line: <div class="row sib">.
-     No living people: say in the note under the tree that the younger generations are not shown. -->
+<!-- TREE (home): a SHORT tree drawn from tree-data.js by tree-chart.js (the same people, cards and details panel as the
+     full tree): data-root = the main couple's ids ("husband,wife") or one id, data-depth = generations above them (2–3).
+     Generation names come out the same as on the full tree. People are added to tree-data.js only, never here.
+     Remove data-demo once data-root names the family's own people. Living people are never in the data. -->
 <section id="tree" class="chap"><div class="ch"><div class="kicker">Who is who</div><h2>Tree</h2></div>
-  <p class="howto">Oldest at the top, their children below. The whole family is on the full tree.</p>
-  <div class="tree-w" data-demo>
-    <div class="tree">
-      <div class="row"><div class="pair"><div class="node"><div class="rel">great-grandfather · document</div><div class="nm">Thomas Hollin</div><div class="yr">1868 – 1931</div></div><div class="hl"></div><div class="node ds"><div class="rel">his wife · family memory</div><div class="nm">Ellen</div><div class="yr">≈1870 – ≈1940</div></div></div></div>
-      <div class="vline"></div>
-      <div class="row sib"><div class="pair"><div class="node"><div class="rel">son of Thomas · document</div><div class="nm">Walter Hollin</div><div class="yr">1897 – 1966</div></div><div class="hl"></div><div class="node"><div class="rel">his wife · document</div><div class="nm">Clara Marrow</div><div class="yr">1901 – 1979</div></div></div><div class="node ds"><div class="rel">daughter of Thomas · family memory</div><div class="nm">Ada</div><div class="yr">1899 – 1918</div></div></div>
-      <div class="vline"></div>
-      <div class="row"><div class="node main"><div class="rel">son of Walter · document</div><div class="nm">Henry Hollin</div><div class="yr">1925 – 2009</div></div></div>
-    </div>
-    <p class="tnote">Henry's children and grandchildren are alive: we do not show them here.</p>
-  </div>
-  <p class="legend">Solid frame: a document, or firmly remembered · dashed: family memory, no document · dotted: version (percentages are our rough estimate, not a calculation)</p>
+  <p class="howto">The couple at the bottom, their parents above. Tap a person for details and documents. The whole family is on the full tree.</p>
+  <div class="dt-mini" data-root="walter,clara" data-depth="2" data-demo></div>
+  <p class="legend">Solid frame: a document (tap the label to open it) · dashed: family memory, no document · dotted: version (percentages are our rough estimate, not a calculation)</p>
   <a class="tree-more" href="tree.html">Full tree →</a>
 </section>
 <!-- /branch-chapters -->
@@ -168,6 +159,8 @@
 <footer>We never name living people on these pages. A document says what the clerk wrote; "family memory" is what relatives told us.</footer>
 </div>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="tree-data.js"></script>
+<script src="tree-chart.js"></script>
 <script src="news.js"></script>
 <script src="invite.js"></script>
 <script src="site.js"></script>

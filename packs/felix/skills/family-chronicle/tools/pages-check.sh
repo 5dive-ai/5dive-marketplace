@@ -42,6 +42,9 @@ for r in "$F"/reports/*.md; do
   grep -qF "|${r#$F/}|" "$C" || grep -qF "|$r|" "$C" || msgs+=("• report $(basename "$r") not connected: $H/branch-add.sh <id> \"<Name>\"")
 done
 
+# full tree data: every "document" needs a link to the record (shown by the daily check; pages-ack.sh refuses)
+nd=$(doc_nolink); [ -n "$nd" ] && [ "$mode" = --print ] && { echo "\"document\" without a link to the record in tree-data.js (add docs, or relabel mem / ver):"; echo "$nd" | sed 's/^/  /'; }
+
 if [ ${#msgs[@]} -eq 0 ]; then [ "$mode" = --print ] && echo "All moved."; exit 0; fi
 
 reason="The family pages are behind the findings. Do not end the turn until you have moved:
@@ -49,7 +52,7 @@ $(printf '%s\n' "${msgs[@]}")
 In this same turn, for every finding:
 1. Branch page: the person in “Story by generation” and a card under “Details” (full text + source; “Where we searched”: read N of M), “Timeline”, branch tree. REWRITE “In short” whole, never append: Known = the chain of generations, years only (no full dates), 2–3 sentences; Open = what is being searched now and the working version, 1–2 sentences.
 2. Old years and labels the finding changed: grep ALL site pages, not only the branch page: grep -n '<old year|name>' $S/*.html $S/tree-data.js (home timeline and “In short”, the tree, other pages). Rewrite every hit.
-3. Full tree ($TREE#<branch>): EVERY new person with a label (document / family memory / version). Site with tree-data.js: the person goes into tree-data.js (n, y, s, src, f/m; brothers and sisters into sib), the anchor is the tree id or alias; check the file parses. Older site: a box with a who-to-whom caption in $TREE. A finding that must NOT go on the tree (a namesake not proven to be kin, a record about someone already there) → leave the tree alone and say why: --tree-unchanged \"why\" below. Never put a guess on the tree to please this check.
+3. Full tree ($TREE#<branch>): EVERY new person with a label (document / family memory / version). Site with tree-data.js: the person goes into tree-data.js (n, y, s, src, f/m; brothers and sisters into sib; o = the name as the record writes it; src \"doc\" ONLY with docs = a link to the record), the anchor is the tree id or alias; check the file parses. Older site: a box with a who-to-whom caption in $TREE. A finding that must NOT go on the tree (a namesake not proven to be kin, a record about someone already there) → leave the tree alone and say why: --tree-unchanged \"why\" below. Never put a guess on the tree to please this check.
 4. Honest labels: the owner's reasoning is “version”/“guess”, never “family memory”. Originals agree on place, names and years and only the surname spelling differs → “document” (note the spelling neutrally). No living people, no owner's name. Old units with ha/km in brackets. A contradiction resolved → rewrite the line.
 5. $H/news-add.sh: what was found, where, what it means for the family. “Nothing found” is not news. Old lines in $S/$NEWS the finding contradicts → rewrite (never delete).
 6. “updated $(today)” in the header of every changed page.
