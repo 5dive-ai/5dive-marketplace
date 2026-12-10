@@ -197,7 +197,9 @@ if (noDepartment.length) {
 // DIVE-8131: every other language the app offers (5dive-frontend src/lib/tg-languages.ts) carries the role and the
 // tagline too; the app reads <field><Code> for the language it shows (taglineDe, rolePt) and English for a missing one,
 // which is how a German phone met English bios. The name stays the English one there (no case forms, no other script).
-const MORE_LANGS = ["Tr", "Es", "Ar", "Pt", "De", "Fr", "Ja", "Ko"];
+// DIVE-10351: Uk and Be joined with the app's Ukrainian and Belarusian (DIVE-10334); without them the Hire
+// screen showed every job title in English under a Ukrainian or Belarusian menu.
+const MORE_LANGS = ["Tr", "Es", "Ar", "Pt", "De", "Fr", "Ja", "Ko", "Uk", "Be"];
 const I18N_FIELDS = [
   "nameRu", "nameRuAcc", "nameZh", "roleRu", "roleZh", "taglineRu", "taglineZh",
   ...MORE_LANGS.flatMap((l) => [`role${l}`, `tagline${l}`]),
