@@ -4,7 +4,7 @@
 #   <!-- /branch-chapters --> (in place of the home tree), "Branches" is hidden; no <id>.html, no menu link, pages.conf → index.html.
 # SECOND branch: first moves branch 1's chapters from index.html to <id1>.html (content kept), brings back "Branches"
 #   with both cards; then, as for every later branch: <id>.html from the template, home card, link in every page menu.
-# The first branch also removes the invented example cards (home) and the example section (full tree).
+# The first branch also removes the invented example cards (home) and the example full tree (section, or tree-data.js emptied).
 # branch-add.sh <id in latin letters> "<Branch name, in the site's language>"   e.g. branch-add.sh smiths "The Smiths of Millbrook"
 set -eu
 . "$(dirname "$0")/lib.sh"
@@ -44,8 +44,30 @@ tpl() { local x; x=$(awk -v t="<template id=\"$1\">" '!f && $0 ~ "^[ \t]*" t {f=
 tpl_skill() { awk -v t="<template id=\"$1\">" '!f && $0 ~ "^[ \t]*" t {f=1; $0=substr($0,index($0,t)+length(t))} f{ if (sub(/<\/template>.*/,"")) {print; exit} print }' "$H/../site/$2"; }
 # insert $SNIP before the line holding the end comment $1 in file $2 (same file: owner and permissions unchanged)
 put() { awk -v m="$1" 'index($0,m){print ENVIRON["SNIP"]}{print}' "$2" > "$S/.t" && cat "$S/.t" > "$2" && rm -f "$S/.t"; }
+# full tree as data (the tree page loads tree-data.js): no HTML section. A demo tree-data.js (the invented example)
+# becomes an empty skeleton, its translated ui block kept; the agent adds the branch's people and a tree entry.
+TD=$S/tree-data.js
+uses_data() { grep -q 'tree-data\.js' "$S/$TREE" 2>/dev/null; }
+tree_data() {
+  if [ -f "$TD" ] && grep -q '"demo": *true' "$TD"; then
+    python3 -I -c '
+import json, re, sys
+p = sys.argv[1]; t = open(p, encoding="utf-8").read()
+m = re.search(r"^\s*window\.FAMILY\s*=\s*", t, re.M)
+d, _ = json.JSONDecoder().raw_decode(t, m.end())
+if d.get("demo") is True:
+    ui = json.dumps(d.get("ui", {}), ensure_ascii=False, indent=1).replace("\n", "\n ")
+    out = t[:m.start()] + "window.FAMILY = {\n \"ui\": " + ui + ",\n \"colors\": {},\n \"trees\": [],\n \"people\": {}\n};\n"
+    with open(p, "w", encoding="utf-8") as fh:   # same file: owner and permissions unchanged
+        fh.write(out)
+' "$TD" || { echo "FAILED: $TD is not valid tree data (strict JSON after window.FAMILY =): fix it, then re-run"; exit 1; }
+    echo "Full tree: the invented example in tree-data.js is gone (empty skeleton, the translated ui block kept)."
+  fi
+  grep -q "\"$TID\"" "$TD" 2>/dev/null || echo "Full tree: add the $TID people to $TD (n, y, s, src, f/m, r, sib, note) and a tree with \"id\": \"$TID\" (or \"$TID\" in an existing tree's \"alias\"), then check the file (SKILL.md, Trees)."
+}
 # section on the full tree: from <template id="branch-section"> in the tree page (its words are in the site's language)
-tree_sec() { grep -q "id=\"$TID\"" "$S/$TREE" && return 0
+tree_sec() { uses_data && { tree_data; return 0; }
+  grep -q "id=\"$TID\"" "$S/$TREE" && return 0
   SNIP="  $(tpl branch-section "$S/$TREE" tree.html)" put '<!-- /branches -->' "$S/$TREE"
   grep -q "id=\"$TID\"" "$S/$TREE" || SNIP="  $(tpl branch-section "$S/$TREE" tree.html)" put '<!-- /ветки -->' "$S/$TREE"
   sed -i '/<section[^>]* data-demo[ >=]/,/<\/section>/d' "$S/$TREE"; }       # the invented example section goes
@@ -86,6 +108,8 @@ if [ "$nb" -eq 1 ] && [ "$pg1" = index.html ]; then
     if [ "$p" = "$IX" ]; then pe "$p" -pe 's{href="(?:index\.html)?#($ENV{MV})"}{href="$ENV{P1}#$1"}g'
     else pe "$p" -pe 's{href="index\.html#($ENV{MV})"}{href="$ENV{P1}#$1"}g'; fi; done
   pe "$S/$TREE" -pe 's{(<section[^>]* id="\Q$ENV{I1}\E".*?</section>)}{(my $x=$1) =~ s/href="index\.html"/href="$ENV{P1}"/g; $x}se'
+  # tree-data.js: with one branch every tree link to the home page is branch 1's ("links": [["…", "index.html#story"]])
+  if uses_data && [ -f "$TD" ]; then pe "$TD" -pe 's{"index\.html(#(?:$ENV{MV}))?"}{"$ENV{P1}$1"}g; s{"index\.html"}{"$ENV{P1}"}g'; fi
   nn=0; N=$S/$NEWS; if [ -f "$N" ]; then
     q='map(if .branch==$b and ((.href // "")|test($re)) then .href = $p + ((.href // "")|sub("^(index\\.html)?";"")) else . end)'
     re="^(index\\.html)?(#($mv))?\$"

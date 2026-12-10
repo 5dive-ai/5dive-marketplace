@@ -10,6 +10,7 @@
   --tint:#efe5db;            /* a whisper of the accent on paper: news band, "In short", tree band */
   --soft:#d2b9a8;            /* timeline rail */
   --lc:#8f8578;              /* tree connecting lines: dark enough to follow */
+  --green:#3f6b45; --amber:#a5691b; /* full tree details panel: "document" / "family memory" label colours */
   --fs:18px; --fs-s:15px; --fs-k:13px; --lh:1.6;
   --m:16px; --gap:32px; --r:12px; --tap:44px; --rule:4px;
   color-scheme:light;
@@ -149,7 +150,7 @@ header.cover .lede{color:var(--ink);font-size:calc(var(--fs) + 2px);max-width:34
 .bcard .go a{text-decoration:none}
 
 /* ---------- 9. Tree ----------
-   Markup (gedcom-export.py reads it): .tree > .row > .node(.rel .nm .yr) | .pair(node .hl node); .vline between rows.
+   Short trees (home, branch pages; old sites' full tree). Markup (gedcom-export.py reads it on sites without tree-data.js): .tree > .row > .node(.rel .nm .yr) | .pair(node .hl node); .vline between rows.
    .row.sib = brothers and sisters under one line (a bracket is drawn above them).
    Frame: solid = document or firmly remembered · .ds dashed = family memory, no document · .version dotted = version. */
 .tree-w{background:var(--tint);margin:18px calc(-1 * var(--m)) 0;padding:18px 8px 16px;border-block:1px solid var(--line)}
@@ -194,6 +195,62 @@ a.node:hover{border-color:var(--accent)}
   .node .yr{font-size:12.5px}
   .node .rel{font-size:10.5px;letter-spacing:.02em}
   .tree-full .node{--nw:122px}
+}
+
+/* full tree: ancestor chart drawn from tree-data.js by tree-chart.js, one rule set for every person.
+   Card: .dt-c (.mem dashed, .ver dotted, .main = the people the tree is about); --rc = colour of its family line (set by the script). */
+.dt-box{padding-bottom:14px}
+.dt-anchor{display:block;position:relative;top:-70px}
+.dt-lg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--muted);margin:8px 0 0;padding:0 4px}
+.dt-lg span{display:inline-flex;align-items:center;gap:5px}
+.dt-lg i{width:14px;height:6px;border-radius:3px;display:inline-block}
+.dt-tools{margin:8px 0 0;padding:0 4px}
+.dt-fit{font:inherit;font-size:14px;font-weight:700;color:var(--accent);background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:6px 12px;min-height:36px;cursor:pointer}
+.dt-scroll{overflow:auto;max-height:min(78vh,900px);margin:8px -12px 0;padding:10px 12px 6px;-webkit-overflow-scrolling:touch;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.dt-scroll.fitted{max-height:none}
+.dt-canvas{position:relative;display:flex;margin:0 auto}
+.dt-gut{position:sticky;left:-12px;z-index:3;flex:none;background:linear-gradient(90deg,var(--card) 80%,rgba(255,253,248,0))}
+.dt-gl{position:absolute;left:0;right:6px;display:flex;align-items:center}
+.dt-gl span{font-size:10.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--gold);line-height:1.2;overflow-wrap:anywhere;min-width:0}
+.dt-chart{position:absolute;top:0}
+.dt-band{position:absolute;left:-90px;right:-20px;background:rgba(165,123,44,.05)}
+.dt-lines{position:absolute;left:0;top:0;overflow:visible}
+.dt-lines path{fill:none;stroke:var(--lc);stroke-width:1.6}
+.dt-lines path.v{stroke-dasharray:5 4;stroke:#b9ab96}
+.dt-lines path.w{stroke:var(--accent);stroke-width:1.6}
+.dt-c{appearance:none;-webkit-appearance:none;font:inherit;color:inherit;text-align:center;cursor:pointer;position:absolute;width:136px;height:96px;padding:9px 6px 5px;border-radius:9px;background:var(--card);border:1.5px solid #9b8b73;display:flex;flex-direction:column;align-items:center;gap:1px;overflow:hidden;box-shadow:0 1px 2px rgba(60,40,20,.08)}
+.dt-c::before{content:"";position:absolute;left:0;right:0;top:0;height:5px;background:var(--rc)}
+.dt-c.mem{border-style:dashed}
+.dt-c.ver{border-style:dotted;border-color:#a79a86;background:#fdfaf3}
+.dt-c.main{border:2px solid var(--accent);box-shadow:0 0 0 3px rgba(138,44,31,.12)}
+.dt-c:hover,.dt-c:focus-visible{border-color:var(--accent);outline:none;z-index:2}
+.dt-r{font-size:9.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--rc);font-weight:700;line-height:1.2;min-height:11px;padding:0 20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.dt-n{font:700 13px/1.2 "PT Serif",Georgia,serif;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.dt-y{font-size:11px;color:var(--muted);line-height:1.2;margin-top:auto}
+.dt-sib{position:absolute;top:8px;right:3px;font-size:10px;font-weight:700;color:var(--muted);background:var(--paper);border:1px solid var(--line);border-radius:7px;padding:0 4px;line-height:14px}
+.dt-wed,.dt-hint{font-size:var(--fs-s);color:var(--muted);margin:8px 0 0;text-align:center;line-height:1.45}
+.dt-hint{margin-top:4px}
+.dt-legend{display:flex;flex-wrap:wrap;gap:8px 16px;justify-content:center;font-size:14px;color:var(--muted);margin:16px 0 0}
+.dt-legend span{display:inline-flex;align-items:center;gap:6px}
+.dt-legend i{display:inline-block;width:22px;height:14px;border-radius:4px;border:1.5px solid #9b8b73;background:var(--card)}
+.dt-legend i.mem{border-style:dashed}.dt-legend i.ver{border-style:dotted;border-color:#a79a86}
+.dt-legend i.ln{border:0;border-top:2px dashed #b9ab96;border-radius:0;height:0;background:none}
+#dt-panel{position:fixed;inset:0;z-index:3000;background:rgba(30,20,10,.35);display:flex;align-items:flex-end;justify-content:center}
+#dt-panel[hidden]{display:none}
+.dt-pin{position:relative;background:var(--card);width:100%;max-width:560px;max-height:78vh;overflow:auto;border-radius:16px 16px 0 0;padding:18px 18px 22px;box-shadow:0 -6px 30px rgba(0,0,0,.18)}
+@media (min-width:700px){#dt-panel{align-items:center}.dt-pin{border-radius:16px}}
+.dt-pin h3{font-size:22px;margin:4px 0 2px;line-height:1.2;padding-right:28px}
+.dt-pin p,.dt-pin li{font-size:var(--fs-s);line-height:1.5}.dt-pin p{margin:10px 0 0}.dt-pin ul{margin:4px 0 0;padding-left:20px}
+.dt-pg{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--gold);font-weight:700;padding-right:28px}
+.dt-py{color:var(--muted)}
+.dt-src{text-transform:none;letter-spacing:0;font-weight:700;padding:1px 7px;border-radius:8px;border:1px solid var(--line)}
+.dt-src.doc{color:var(--green)}.dt-src.mem{color:var(--amber)}.dt-src.ver{color:var(--muted)}
+.dt-x{position:absolute;top:8px;right:10px;font-size:28px;line-height:1;background:none;border:0;color:var(--muted);cursor:pointer;padding:4px 8px;min-width:var(--tap);min-height:var(--tap)}
+@media (max-width:560px){
+  .dt-scroll{margin:8px -12px 0;padding:8px 12px 6px}.dt-gut{left:-12px}
+  .dt-c{width:112px;height:94px;padding:8px 4px 5px}.dt-c .dt-r{padding:0 18px;font-size:8.5px}.dt-n{font-size:12px}
+  .dt-gl{right:2px;justify-content:center}
+  .dt-gl span{font-size:9px;letter-spacing:.03em;writing-mode:vertical-rl;transform:rotate(180deg);max-height:100%;text-align:center}
 }
 
 /* ---------- 10. Map (Leaflet + OpenStreetMap: no key; the list below it is the fallback) ---------- */
@@ -300,6 +357,7 @@ footer{margin:36px 0 0;padding:20px 0 44px;border-top:1px solid var(--line);colo
 /* ---------- 18. Larger type ("Aa Larger" switch) and print ---------- */
 html.big .src,html.big .note,html.big figcaption,html.big .upd,html.big .tnote,html.big .legend{font-size:16.5px}
 @media print{
-  .fnav,.fontsw,.fxcard,#news-box,.live-dot,.toc-chip,.toc-sheet,.toc-scrim,.demo-note{display:none!important}
+  .fnav,.fontsw,.fxcard,#news-box,.live-dot,.toc-chip,.toc-sheet,.toc-scrim,.demo-note,.dt-tools,.dt-hint,#dt-panel{display:none!important}
+  .dt-scroll{max-height:none;overflow:visible}
   body{font-size:12pt;background:#fff}
 }

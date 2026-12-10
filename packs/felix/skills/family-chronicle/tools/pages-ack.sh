@@ -20,7 +20,7 @@ mkdir -p "$A"; d=$(today); bad=0
 log() { echo "$(date -u '+%F %T') $*" >> "$A/log"; }
 
 ids=$what; [ "$what" = all ] && ids="$(branches | cut -d'|' -f1) memories"
-pages=$(cd "$S" 2>/dev/null && ls *.html "$NEWS" 2>/dev/null)
+pages=$(cd "$S" 2>/dev/null && ls *.html "$NEWS" tree-data.js 2>/dev/null)   # tree-data.js: the full tree as data (newer sites)
 
 # shared look: template fixes (style.css, site.js, news.js) reach this site on every update
 [ "$flag" = --seen ] && "$H/site-refresh.sh" "$S"
@@ -42,10 +42,11 @@ for id in $ids; do
   fi
   line=$(branches | grep "^$id|") || { echo "$id: not in $C"; bad=1; continue; }
   IFS='|' read -r _ rep page anchor <<<"$line"; r=$(abs "$rep"); p=$S/$page; t=$S/${anchor%%#*}
+  grep -q 'tree-data\.js' "$t" 2>/dev/null && [ -f "$S/tree-data.js" ] && t=$S/tree-data.js   # people live in the data file
   if [ "$flag" = --seen ]; then
     err=""
     [ "$(mtime "$p")" -ge "$(mtime "$r")" ] || err+=" page $page not edited after the report;"
-    [ -n "$notree" ] || [ "$(mtime "$t")" -ge "$(mtime "$r")" ] || err+=" full tree ${anchor%%#*} not edited after the report (new people? if the tree rightly stays as it is: --seen --tree-unchanged \"why\");"
+    [ -n "$notree" ] || [ "$(mtime "$t")" -ge "$(mtime "$r")" ] || err+=" full tree $(basename "$t") not edited after the report (new people? if the tree rightly stays as it is: --seen --tree-unchanged \"why\");"
     grep -q "datetime=\"$d\"" "$p" || err+=" header of $page lacks \"updated $d\" (<time datetime=\"$d\">);"
     # "Interesting facts" (owner-required chapter): the section must be there with at least one real card
     if ! grep -q 'id="facts"' "$p"; then err+=" $page has no \"Interesting facts\" section (id=\"facts\"): put it back from the template;"
