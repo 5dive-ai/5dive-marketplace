@@ -206,10 +206,10 @@
       + '<h3>' + esc(p.n) + '</h3>' + (p.o ? '<div class="dt-po">' + esc(w('inRecords', 'in the records:')) + ' <i>' + esc(p.o) + '</i></div>' : '')
       + '<div class="dt-py">' + esc(p.y) + '</div>'
       + (par.length ? '<p><b>' + esc(w('parents', 'Parents:')) + '</b> ' + esc(par.join(' ' + w('and', 'and') + ' ')) + (p.link === 'ver' ? ' <i>' + esc(w('linkVer', '')) + '</i>' : '') + '</p>' : '')
-      + (p.note ? '<p>' + esc(p.note) + '</p>' : '')
-      + docList(p)
       + (p.sib && p.sib.length ? '<p><b>' + esc(w('sibs', '')) + (p.sibNote ? ' — ' + esc(p.sibNote) : '') + '</b></p><ul>'
-        + p.sib.map(function (s) { s = String(s); return s.charAt(0) === '?' ? '<li>' + esc(s.slice(1).trim()) + ' <i>' + esc(w('sibVer', '')) + '</i></li>' : '<li>' + esc(s) + '</li>'; }).join('') + '</ul>' : '');
+        + p.sib.map(function (s) { s = String(s); return s.charAt(0) === '?' ? '<li>' + esc(s.slice(1).trim()) + ' <i>' + esc(w('sibVer', '')) + '</i></li>' : '<li>' + esc(s) + '</li>'; }).join('') + '</ul>' : '')
+      + (p.note ? '<p>' + esc(p.note) + '</p>' : '')
+      + docList(p);
     panel.innerHTML = '<div class="dt-pin" role="dialog" aria-modal="true">' + h + '</div>';
     panel.hidden = false;
     panel.querySelector('.dt-x').onclick = function () { panel.hidden = true; };
