@@ -45,9 +45,18 @@ done
 # full tree data: every "document" needs a link to the record (shown by the daily check; pages-ack.sh refuses)
 nd=$(doc_nolink); [ -n "$nd" ] && [ "$mode" = --print ] && { echo "\"document\" without a link to the record in tree-data.js (add docs, or relabel mem / ver):"; echo "$nd" | sed 's/^/  /'; }
 
+# page hygiene (owner 11.12, "I shouldn't have to remind"): dropped versions, research chatter, dated memory labels,
+# versions over 100%, ~5% leftovers. Blocks like a finding; pages-ack.sh refuses while any is left.
+jh=$(junk_hits); lim=15; [ "$mode" = --print ] && lim=400   # the daily check sees the whole list
+[ -n "$jh" ] && msgs+=("• page hygiene: $(printf '%s\n' "$jh" | wc -l) problem(s) on the pages ($S):
+$(printf '%s\n' "$jh" | head -$lim | cut -c1-200 | sed 's/^/    /')
+  Remove or rewrite each: a dropped or superseded version goes (rewrite to the current one), chatter goes, a memory label has no date,
+  versions of one question add up to 100% or less. Keep the family memory and the documents themselves.
+  An intentional exception: data-keep=\"<reason>\" on its element. Full list: $H/pages-check.sh --print")
+
 if [ ${#msgs[@]} -eq 0 ]; then [ "$mode" = --print ] && echo "All moved."; exit 0; fi
 
-reason="The family pages are behind the findings. Do not end the turn until you have moved:
+reason="The family pages are behind the findings or need a clean-up. Do not end the turn until you have fixed:
 $(printf '%s\n' "${msgs[@]}")
 In this same turn, for every finding:
 1. Branch page: the person in “Story by generation” and a card under “Details” (full text + source; “Where we searched”: read N of M), “Timeline”, branch tree. REWRITE “In short” whole, never append: Known = the chain of generations, years only (no full dates), 2–3 sentences; Open = what is being searched now and the working version, 1–2 sentences.
