@@ -5,7 +5,8 @@
 # pages-ack.sh <branch> --seen --tree-unchanged "why"   moved to the branch page, but the full tree rightly stays as it is
 #   (a namesake not proven to be kin, a record about someone already on the tree): the reason goes to the log
 # Before marking it checks: the branch page and the full tree were edited after the report, the header has "updated <today>",
-# no names of the living (living.txt), no invented example blocks (data-demo), every "document" in tree-data.js linked (docs);
+# no names of the living (living.txt), no invented example blocks (data-demo), every "document" in tree-data.js linked (docs),
+# page hygiene clean (pages-lint.py: junk phrases, dated memory labels, versions over 100%, ~5% leftovers; also for --nothing);
 # warns about old units without conversion and stale "doesn't add up".
 set -u
 . "$(dirname "$0")/lib.sh"
@@ -14,7 +15,7 @@ case "$flag" in
   --seen) if [ "$why" = --tree-unchanged ]; then notree=${4:-}; why="tree unchanged: $notree"
             [ -n "$notree" ] || { echo "--tree-unchanged \"why\""; exit 2; }; fi ;;
   --nothing) [ -n "$why" ] || { echo "--nothing \"why\""; exit 2; } ;;
-  *) sed -n '2,9p' "$0"; exit 2 ;; esac
+  *) sed -n '2,10p' "$0"; exit 2 ;; esac
 [ -f "$C" ] || { echo "No $C: run $H/setup.sh"; exit 1; }
 mkdir -p "$A"; d=$(today); bad=0
 log() { echo "$(date -u '+%F %T') $*" >> "$A/log"; }
@@ -35,6 +36,10 @@ if [ "$flag" = --seen ] && [ -n "$pages" ]; then
   dh=$(cd "$S" && demo_hits $pages)
   [ -n "$dh" ] && { echo "REFUSED: invented example blocks still on the pages: rewrite each with the family's own (from the wiki) or delete it:"; echo "$dh" | head -40; exit 1; }
 fi
+
+# page hygiene (pages-lint.py, owner 11.12): refused for every branch while any problem is left, --nothing too
+jh=$(junk_hits)
+[ -n "$jh" ] && { echo "REFUSED: page hygiene, $(printf '%s\n' "$jh" | wc -l) problem(s): remove or rewrite each (dropped versions, research chatter, dates on memory labels, versions over 100%, ~5% leftovers); keep family memory and documents; an intentional exception gets data-keep=\"<reason>\" on its element:"; echo "$jh" | cut -c1-200 | head -40; exit 1; }
 
 # full tree data: a "document" label without a link to the record (docs) is refused, the same for every branch
 if [ "$flag" = --seen ]; then

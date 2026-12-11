@@ -54,3 +54,9 @@ for k, p in (d.get("people") or {}).items():
     if (p.get("src") or "doc") == "doc" and not [x for x in (p.get("docs") or []) if isinstance(x, list) and len(x) > 1 and x[1]]:
         print("%s: %s" % (k, p.get("n", "")))
 ' "$d"; }
+# page hygiene (owner 11.12: enforced by the hook, not by instructions): pages-lint.py over every top-level *.html of the site —
+# junk phrases from $F/pages-junk.txt (dropped versions, "descendant's guess", research chatter, "to avoid confusion" lists),
+# a date stamp on a family-memory label, mutually exclusive versions over 100%, a version at ~5% or less.
+# An intentional exception: data-keep="<reason>" on its element. Prints "page:line: rule: snippet"; nothing = clean.
+junk_hits() { [ -d "$S" ] || return 0
+  python3 -I "$H/pages-lint.py" --junk="$F/pages-junk.txt" --conf="$C" "$S" 2>/dev/null | sed "s#^$S/##"; }

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # The chronicler's day one (safe to re-run): family folder, site from the template, pages.conf,
-# the Stop hook in ~/.claude/settings.json, the daily check task.
+# the Stop hook in ~/.claude/settings.json, the daily check task, the weekly "Interesting facts" task, pages-junk.txt.
 # setup.sh [--dir=$HOME/family] [--tz=Europe/Moscow] [--site=family] [--lang=<the family's language code: ru, en, pl, uk, de…>]
 # Then translate every visible word of the site into that language, then per branch: branch-add.sh <id> "<Name>".
 set -eu
@@ -24,6 +24,8 @@ mk captcha-queue.md "# Waiting for one owner login/captcha (run them all at once
 mk pisma-kuda-pisat.md "# Where to write (do NOT send: a list for the family)
 | # | Archive | Reference (fond/opis/delo, folios) | What we ask | Why | Checked online (N of M) | Draft |"
 mk living.txt "# Living people: \"Name Surname\" per line, owner first; also the first name or nickname you call the owner and each storyteller, on its own line. Their names will not pass onto the pages or the feed."
+# page hygiene phrases (pages-lint.py, run by the Stop hook): the family's own copy, translate it with the site
+[ -f "$F/pages-junk.txt" ] || cp "$H/pages-junk.default.txt" "$F/pages-junk.txt"
 [ -f "$F/.pages-ack/memories" ] || date +%s > "$F/.pages-ack/memories"
 
 C=$F/pages.conf
@@ -96,6 +98,16 @@ if command -v 5dive >/dev/null; then
       --priority=low --no-verify --body="$body" >/dev/null && task="filed (21:00 $tz)" || task="NOT filed: file it by hand from daily-check.txt"
   fi
 fi
+# weekly "Interesting facts": one more recurring task, Sunday 20:00, no verifier
+facts="no 5dive: set a weekly reminder yourself"
+if command -v 5dive >/dev/null; then
+  me=$(whoami); me=${me#agent-}
+  if 5dive task ls --all --json 2>/dev/null | grep -qE 'weekly interesting facts|еженедельные интересные факты'; then facts="already there"
+  else body=$(sed "s#{{H}}#$H#g" "$H/weekly-facts.txt")
+    5dive task add "Chronicler: weekly interesting facts" --assignee="$me" --recurring="0 20 * * 0" --tz="$tz" \
+      --priority=low --no-verify --body="$body" >/dev/null && facts="filed (Sunday 20:00 $tz)" || facts="NOT filed: file it by hand from weekly-facts.txt"
+  fi
+fi
 echo "Family folder: $F
 Site: $S ${URL:+→ $URL}
 My apps: $app
@@ -103,9 +115,11 @@ Site language: ${lang:-not set (pass --lang=<code>)}
 Check hook: $hook
 $hist
 Daily check: $task
+Weekly facts: $facts
 Next: translate every visible word of the site into the family's language: index.html (with its <template id=\"branch-card\">),
 tree.html (its legend) and the \"ui\" block of tree-data.js, .branch-template.html, .vhod-template.html, the data-* words
-(news box, invite blocks, <body data-contents/data-close/data-demo-note>, the font switch data-big), labels= and nothing_found= in pages.conf.
+(news box, invite blocks, <body data-contents/data-close/data-demo-note>, the font switch data-big), labels= and nothing_found= in pages.conf,
+and the phrases in $F/pages-junk.txt (the page hygiene check: translate them into the site's language).
 The template shows an INVENTED example family (blocks with data-demo): replace each with the family's own or delete it;
 branch-add.sh removes the example branch cards and empties the example tree-data.js (ui kept), pages-ack.sh refuses while any are left.
 Then: names of the living into $F/living.txt; per branch $H/branch-add.sh <id> \"<Name>\".

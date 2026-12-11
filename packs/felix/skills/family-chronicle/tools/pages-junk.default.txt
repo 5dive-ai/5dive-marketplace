@@ -1,0 +1,30 @@
+# Page hygiene: phrases that must not stay on the family pages (pages-lint.py, run by pages-check.sh and pages-ack.sh).
+# One regex per line (Python, case-insensitive); lines starting with # are comments.
+# Day one: translate these into the site's language, like the site itself (keep the English lines if you like: they cost nothing).
+# An intentional exception on a page: put data-keep="<reason>" on its element; never water down a pattern to get past the check.
+#
+# A descendant's or the owner's reasoning written as if it were a source: say it as a version with a label, or drop it
+descendants?'?s? guess
+догадк\w* потомк\w*
+# Dropped / ruled-out versions left on the page: a version that fell away is deleted, not kept with a note
+\bruled out\b
+\b(version|candidate|hypothesis)\b[^.<]{0,40}\bdropped\b
+\bdropped\b[^.<]{0,20}\b(version|candidate|hypothesis)\b
+\bvery weak\b
+\bотпал[аио]?\b
+очень слаб\w*
+# A superseded working version kept "for history": rewrite to the current one
+previous working version
+прежн\w* рабоч\w* верси\w*
+# Research chatter: the family reads results, not the to-do list
+\bcaptcha\b
+\bкапч\w*
+\bnot (yet )?(been )?read\b
+\bне (про|пере)?читал[аи]?\b
+\bне (про|пере)?читан[оаы]?\b
+will (be )?check(ed)? (it |this )?separately
+проверим отдельно
+\bсверяется\b
+# Name-list blocks "to avoid confusion": the story itself must make clear who is who
+to avoid confusion
+чтобы не перепутать
