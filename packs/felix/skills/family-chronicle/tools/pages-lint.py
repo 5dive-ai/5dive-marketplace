@@ -10,6 +10,9 @@ Rules (owner 11.12: "it must be in the pack through loops, not instructions nobo
   memo-date  a date stamp on a family-memory label: "(family memory, 3 March)", "<b>Family remembers (3.03):</b>"
   over-100   mutually exclusive version cards in one block add up to more than 100%
   weak       a version at ~5% or less: a leftover
+  scan-copy  a document badge opens a scan in an archive viewer (FamilySearch, EAIS, szukajwarchiwach, Yandex Archive…)
+             but the same card/paragraph has no saved copy on the site (a link or <img> to a local .jpg/.png/.webp):
+             owner 11.12 "show the screenshot when the link goes to a document". Index searches (Geneteka…) are not scans.
 Skipped: HTML comments, <template>, <script>, <style>, and any element carrying data-keep="<reason>" (with all inside it):
 the escape hatch for an intentional exception. Dates in the news box, <header>, <time> and the "updated" line never trip memo-date.
 """
@@ -23,6 +26,12 @@ SKIPTAGS = {"template", "script", "style"}
 DOC_CLASSES = {"b-conf", "b-doc"}          # badge classes that mean "document"
 MEM_CLASSES = {"b-fam", "b-mem"}           # badge classes that mean "family memory"
 VER_CLASSES = {"b-weak", "b-likely", "b-ver"}
+SCAN_HOSTS = re.compile(r"familysearch\.org/ark:|familysearch\.org/search/film|eais\.archyvai\.lt|epaveldas\.lt|szukajwarchiwach|"
+                        r"metryki\.genealodzy\.pl|raduraksti|ya\.ru/archive|yandex\.ru/archive|obd-memorial\.ru|pamyat-naroda\.ru|"
+                        r"podvignaroda\.ru|gwar\.mil\.ru|polona\.pl|archive\.org/details|matricula-online|digitalarkivet|"
+                        r"sok\.riksarkivet|arolsen-archives|collections\.arolsen|ais\.ra\.ee|e-archiv|archion\.de|ancestry\.|myheritage\.", re.I)
+LOCAL_IMG = re.compile(r"^(?!https?:|//|#|mailto:).*\.(?:jpe?g|png|webp|gif)(?:[?#].*)?$", re.I)
+SCAN_BLOCKS = {"p", "li", "td", "figure", "blockquote"}
 PCT = re.compile(r"(?:[~≈]\s*)?(\d{1,3})\s*%")
 MONTHS = (r"(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec|"                       # en (de shares most)
           r"январ|феврал|март|апрел|ма[яй]|июн|июл|август|сентябр|октябр|ноябр|декабр|"  # ru
@@ -132,6 +141,9 @@ class Lint(HTMLParser):
             return
         if e["tag"] not in INLINE:
             self.flush()
+        if e.get("scans") and not e.get("locimg"):
+            for ln, href in e["scans"]:
+                self.out.append((self.fn, ln, "scan-copy: a document link opens an archive viewer, but no saved copy of the scan is shown here: save it as img/<what>.jpg and link it (keep the archive link beside it)", href[:110]))
         if e["badge"]:
             self.end_badge(e)
         if e["card"]:
@@ -163,6 +175,9 @@ class Lint(HTMLParser):
         if tag not in INLINE:
             self.flush()
         if tag in VOID:
+            if tag == "img" and LOCAL_IMG.match(a.get("src") or ""):
+                for c in self.stack:
+                    c["locimg"] = True
             return
         keep = "data-keep" in a
         if tag in SKIPTAGS or keep:
@@ -173,7 +188,17 @@ class Lint(HTMLParser):
         idc = (a.get("id") or "") + " " + (a.get("class") or "")
         exempt = tag in ("header", "time") or bool(re.search(r"news|upd", idc, re.I))
         e = dict(tag=tag, cls=cls, line=line, skip=False, card="card" in cls, badge="badge" in cls,
-                 text=[], cards=[], exempt=exempt, h3=None, h3open=False, pct=None, data_doc="data-doc" in a)
+                 text=[], cards=[], exempt=exempt, h3=None, h3open=False, pct=None, data_doc="data-doc" in a,
+                 locimg=False, scans=[])
+        href = a.get("href") or ""
+        if (tag == "a" and LOCAL_IMG.match(href)) or (tag == "img" and LOCAL_IMG.match(a.get("src") or "")):
+            for c in self.stack:
+                c["locimg"] = True
+        if tag == "a" and e["badge"] and (cls & DOC_CLASSES or "data-doc" in a) and SCAN_HOSTS.search(href):
+            host = next((c for c in reversed(self.stack) if c.get("card")), None) \
+                or next((c for c in reversed(self.stack) if c.get("tag") in SCAN_BLOCKS and not c.get("skip")), None)
+            if host is not None:
+                host["scans"].append((line, href))
         if tag == "h3":
             for c in self.stack:
                 if c["card"] and c["h3"] is None:

@@ -149,9 +149,14 @@
     Array.prototype.forEach.call(minis, function (m) {
       var t = miniTree(m);
       if (!t.root.length) { m.innerHTML = ''; return; }   // its people are not in tree-data.js yet
-      m.innerHTML = '<p class="dt-lg">' + linesLegend(t) + '</p><div class="dt-scroll"><div class="dt-zoom">' + draw(t, S) + '</div></div>'
+      m.innerHTML = '<p class="dt-lg">' + linesLegend(t) + '</p>'
+        + '<div class="dt-tools"><button type="button" class="dt-fit">' + esc(w('fit', 'Fit to screen')) + '</button></div>'
+        + '<div class="dt-scroll"><div class="dt-zoom">' + draw(t, S) + '</div></div>'
         + '<p class="dt-hint">' + esc(w('hintMini', '')) + '</p>';
-      centre(m.querySelector('.dt-scroll'), t);
+      var sc = m.querySelector('.dt-scroll'), cv = m.querySelector('.dt-canvas'), fb = m.querySelector('.dt-fit');
+      centre(sc, t);
+      // owner 11.12: a deep short tree did not fit the phone. Wider than the screen: show it whole at first, the button brings full size back
+      if (cv && cv.offsetWidth > sc.clientWidth + 8) fit(fb); else fb.parentNode.hidden = true;
     });
     if (!host) return;
     host.innerHTML = list.map(function (t) {
@@ -172,7 +177,7 @@
   window.addEventListener('resize', function () { if (Math.abs(window.innerWidth - lastW) > 80) { lastW = window.innerWidth; render(); } });
 
   function fit(btn) {
-    var box = btn.closest('.dt-box'), sc = box.querySelector('.dt-scroll'), z = box.querySelector('.dt-zoom'), c = box.querySelector('.dt-canvas');
+    var box = btn.closest('.dt-box, .dt-mini'), sc = box.querySelector('.dt-scroll'), z = box.querySelector('.dt-zoom'), c = box.querySelector('.dt-canvas');
     if (z.style.transform) {
       z.style.transform = ''; z.style.height = ''; z.style.width = ''; sc.classList.remove('fitted');
       sc.scrollTop = sc.scrollHeight; btn.textContent = w('fit', 'Fit to screen'); return;
