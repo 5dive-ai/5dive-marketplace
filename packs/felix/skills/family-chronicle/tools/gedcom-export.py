@@ -258,6 +258,13 @@ def split_name(raw):
     return given, sur, aka, version
 
 
+
+def drop_sur_in_given(p):
+    """«Пётр Павел Иванович» (3 words, the last ends in -вич) stays whole as the given name, and the surname
+    comes later from the family line: then the surname would be written twice. Drop it from the given part."""
+    g = (p.given or "").split()
+    if p.sur and len(g) > 1 and g[-1].lower() == p.sur.lower():
+        p.given = " ".join(g[:-1])
 COMMON_M = ("иван", "пётр", "петр", "павел", "андрей", "алексей", "александр", "василий", "григорий", "дмитрий",
             "фёдор", "федор", "михаил", "николай", "сергей", "степан", "семён", "семен", "яков", "владимир",
             "матвей", "фома", "антон", "константин", "кирилл", "тимофей", "осип", "леонид", "евгений", "борис",
@@ -1176,6 +1183,7 @@ def export_data(a, data_path, fam, ov):
             w.add(2, "NOTE", dr.note)
     for p in persons:
         w.add(0, "INDI", xref=ids[p])
+        drop_sur_in_given(p)
         w.add(1, "NAME", f"{esc(p.given)} /{esc(p.sur)}/".strip())
         if p.given:
             w.add(2, "GIVN", esc(p.given))
@@ -1591,6 +1599,7 @@ def main(argv=None):
 
     for p in people:
         w.add(0, "INDI", xref=ids[p])
+        drop_sur_in_given(p)
         w.add(1, "NAME", f"{esc(p.given)} /{esc(p.sur)}/".strip())
         if p.given:
             w.add(2, "GIVN", esc(p.given))
