@@ -54,6 +54,16 @@ $(printf '%s\n' "$jh" | head -$lim | cut -c1-200 | sed 's/^/    /')
   versions of one question add up to 100% or less. Keep the family memory and the documents themselves.
   An intentional exception: data-keep=\"<reason>\" on its element. Full list: $H/pages-check.sh --print")
 
+# archive references whose online status nobody checked (owner-tested 12.2026: seven file numbers sat two days as
+# "status unknown / digitised?" while the family was told to photograph them in person; one was online and free).
+# A report line with such a phrase + a shelf mark like 100/2/345 blocks until the mark is in online-checked.txt
+# (result) or online-filed.txt (open research task).
+op=$(online_pending)
+[ -n "$op" ] && msgs+=("• archive references with unchecked online status: $(printf '%s\n' "$op" | wc -l)
+$(printf '%s\n' "$op" | head -15 | cut -c1-180 | sed 's/^/    /')
+  Now, free: one research task (the archive's online viewer; its digitised-files list through the box browser; FamilySearch catalogue) → each mark into $F/online-filed.txt as \"mark | task | date\".
+  Task closed → $F/online-checked.txt \"mark | online yes/no + link | date\". A letter or an archive visit only after this check.")
+
 if [ ${#msgs[@]} -eq 0 ]; then [ "$mode" = --print ] && echo "All moved."; exit 0; fi
 
 reason="The family pages are behind the findings or need a clean-up. Do not end the turn until you have fixed:

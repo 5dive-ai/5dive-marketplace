@@ -60,3 +60,5 @@ for k, p in (d.get("people") or {}).items():
 # An intentional exception: data-keep="<reason>" on its element. Prints "page:line: rule: snippet"; nothing = clean.
 junk_hits() { [ -d "$S" ] || return 0
   python3 -I "$H/pages-lint.py" --junk="$F/pages-junk.txt" --conf="$C" "$S" 2>/dev/null | sed "s#^$S/##"; }
+# archive references (shelf marks) whose online status is still unchecked: reports + memories + README (online-pending.py)
+online_pending() { python3 -I "$H/online-pending.py" --checked="$F/online-checked.txt" --filed="$F/online-filed.txt" "$F/reports" "$F/memories" "$F/README.md" 2>/dev/null | sed "s#$F/##"; }
