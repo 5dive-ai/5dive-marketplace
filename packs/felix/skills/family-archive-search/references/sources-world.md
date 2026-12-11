@@ -61,6 +61,11 @@ Regions: [Former USSR](#former-ussr-beyond-the-core-catalogue) · [Central Europ
 | JewishGen Belarus SIG | jewishgen.org/belarus/ | Research guides; Belarus Database (revision lists, vital records indexes) | free login | 200 |
 | JewishGen Belarus databases | jewishgen.org/databases/belarus/ | Index databases for Belarus towns | free login | 200 |
 | Kresy-Siberia Virtual Museum | kresy-siberia.org | Poles from the eastern borderlands (including western Belarus) deported to the USSR 1940–41: testimonies and name data | none | 200 |
+| Zhnivo: nobility and gentry search | db.zhnivo.com/by/nobility/ | One surname query across Belarusian gentry and nobility sources: 1655 oath book, 1698 levy en masse (pospolite ruszenie), 18th-c. gentry indexes by voivodeship with NIAB fond/file/leaf references, LVIA f. 391 Vilnius deputies' assembly case list (linked to EAIS), Malewski, Boniecki, Uruski, Niesiecki, 1863–64 insurgent lists, NIAB / NIAB Grodno / SODD inventories with case titles; shows coats of arms per source. Matches Cyrillic and Latin spellings; results render in JavaScript, so use the box browser. A surname match is not proof of descent | none | 200 |
+| Janka | jankaby.com | Map-based indexes of Belarusian parish registers, revision lists and estate inventories, 18th–20th c.; volunteer project, readers' corrections go to review | no login seen on the front page (account use not tested) | 200 |
+| Zhnivo guide: indexing parish registers with AI | zhnivo.com/be/guides/jak-indeksavac-metryki-z-dapamohaj-shi/ | Method note, not a database (see below) | none | 200 |
+
+Method note (Zhnivo guide): treat an AI reading of a manuscript page as a draft. Give one page per message, ask for a transcription exactly as written (no translation, no expanded abbreviations, unreadable marked [?], nothing invented), then a table of people. Read the same page with a model from a different company and compare names and dates by eye on the scan; check village and parish against a place gazetteer afterwards, not as a hint beforehand. Silent misreads of names, mostly surnames, are the main risk.
 
 Little else of value is free and online for Belarus; the main route is by letter.
 
