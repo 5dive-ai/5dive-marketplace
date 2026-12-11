@@ -7,7 +7,7 @@ A site dir means every top-level *.html in it (dot files skipped). Prints "file:
 nothing when clean; exit 0 always. pages-check.sh blocks the turn on any line, pages-ack.sh refuses.
 Rules (owner 11.12: "it must be in the pack through loops, not instructions nobody follows"):
   junk       a phrase from pages-junk.txt (research chatter, dropped versions, "descendant's guess", "to avoid confusion")
-  memo-date  a date stamp on a family-memory label: "(family memory, 29 November)", "<b>Family remembers (29.11):</b>"
+  memo-date  a date stamp on a family-memory label: "(family memory, 3 March)", "<b>Family remembers (3.03):</b>"
   over-100   mutually exclusive version cards in one block add up to more than 100%
   weak       a version at ~5% or less: a leftover
 Skipped: HTML comments, <template>, <script>, <style>, and any element carrying data-keep="<reason>" (with all inside it):
