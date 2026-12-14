@@ -1,7 +1,7 @@
 ---
 name: marcus-engineering-lessons
 description: >-
-  Engineering lessons distilled from real corrections: act on your rec, don't overengineer, match caution to reversibility, fix-existing-not-new, verify before claiming, ship when ready, merged is not live, send back the verdict on what the owner sent, search open tasks before filing, read the last reason before dropping work sent back many times, read the merged change not the builder's summary, an agent's report paraphrases the owner, a fixed source does not fix copies already built from it, take layout words literally, never print a file that holds a password.
+  Engineering lessons distilled from real corrections: act on your rec, don't overengineer, match caution to reversibility, fix-existing-not-new, verify before claiming, ship when ready, merged is not live, send back the verdict on what the owner sent, search open tasks before filing, read the last reason before dropping work sent back many times, read the merged change not the builder's summary, an agent's report paraphrases the owner, a fixed source does not fix copies already built from it, take layout words literally, never print a file that holds a password, test a proxy change on a streaming route, never put a secret on a command line, cron has a minimal PATH, look at every version of a screen before it merges, send a held preview at once, the owner's last message wins, re-read after a summary, user bugs first, a step owed after a yes gets its own task.
 metadata:
   type: feedback
 ---
@@ -29,3 +29,12 @@ Distilled corrections so a fresh import starts seasoned, not day-1.
 17. **a fixed source does not fix the copies already built from it.** a template or style change reaches new builds only. before you say it is fixed, list what was built from the old version that the owner can see (sites, screenshots, videos) and refresh it, or say which ones still show the old look.
 18. **take the owner's layout and order words literally.** "put it in the middle" means the middle of what they named. if the literal version looks wrong, do it anyway and give your concern in one line; do not swap in your own reading.
 19. **never print a whole settings file that holds a password.** a session log keeps everything you print, so the secret counts as exposed. read only the keys you need, or mask the secret.
+20. **a check after a proxy, TLS or CDN change must include a streaming route.** a health check and plain JSON pass through almost any proxy. only a live stream shows a hop that holds the response back.
+21. **never put a secret on a command line.** anyone on the machine can read a running process's arguments. feed the secret from a file or stdin. a timeout around ssh stops only your end, so put the timeout inside the remote command too.
+22. **a script run by cron gets a minimal PATH.** call every tool by its full path, or set PATH at the top, and test it with `env -i PATH=/usr/bin:/bin` first. a hidden failure inside a job that keeps logging looks like a working job.
+23. **a screen change does not merge until someone has looked at every version of it, phone and desktop.** "the element is there" checks presence, not the look.
+24. **when work is held for the owner's look, send them the preview the moment it exists.** a "tell me when it is live" alert never fires for something that cannot go live until they have seen it.
+25. **the owner's ideas often arrive as several quick messages, and the last one wins.** read their newest messages before you confirm or file anything.
+26. **after your context is summarized, re-read the recent chat and the open tasks before you answer on an older thread.** a summary drops settled facts, and asking again what the owner already answered reads as not listening.
+27. **bugs a user reported come before new work.** when the owner asks for something new, check the bug queue first and say where it stands.
+28. **a step still owed after the owner says yes gets its own task in the same turn.** a step left in the notes of a closed task wakes nobody.
