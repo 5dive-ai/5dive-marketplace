@@ -1061,6 +1061,7 @@
         "security-audit",
         "post-quantum",
         "weekly-check",
+        "watch",
         "smart-contract-audit",
         "trading-scripts"
       ],
