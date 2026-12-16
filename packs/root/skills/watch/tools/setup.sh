@@ -41,10 +41,15 @@ what=$(grep -vE '^[[:space:]]*(#|$)' "$W/watch.conf" | while read -r kind name r
     deploy:*) echo "every code change" ;;
     flaw:*) echo "newly known flaws in the app's libraries" ;;
   esac; done | awk '!s[$0]++' | paste -sd',' | sed 's/,/, /g; s/\(.*\), /\1 and /')
+acts=$(grep -vE '^[[:space:]]*(#|$)' "$W/watch.conf" | grep -oE '[[:space:]]act=block-(ip|port|user|key)' | sort -u | sed '
+  s/.*block-ip/addresses that keep trying to break in/; s/.*block-port/newly opened ports/
+  s/.*block-user/new user accounts/; s/.*block-key/new login keys/' | paste -sd',' | sed 's/,/, /g; s/\(.*\), /\1 and /')
+blocks="nothing is blocked without your yes."
+[ -n "$acts" ] && blocks="after that, once you turn blocking on, I block $acts at once, and each block lifts by itself in 24 hours."
 live=$(grep -cE '^[^#]*[[:space:]]live([[:space:]]|$)' "$W/watch.conf" || true)
 echo "Folder: $W
 Watcher: $cron
 $out
-Tell the owner, one line: \"I now watch this server every minute for $what. For the first week I only take notes; nothing is blocked without your yes.\""
+Tell the owner, one line: \"I now watch this server every minute for $what. For the first week I only take notes; $blocks\""
 [ "${live:-0}" -gt 0 ] && echo "Note: $live signal(s) already live (the owner said go live now)."
 echo "Next: ask with 5dive guard ask <step> only for the steps this box needs (watch SKILL.md, \"Turning blocks on\")."
