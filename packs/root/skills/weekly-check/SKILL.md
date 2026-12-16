@@ -25,7 +25,8 @@ says what was checked and what was not.
 2. Run `tools/setup.sh --app=<app> [--tz=<owner zone>] [--when="0 9 * * 1"]`. It makes the
    folder (`findings.md`, `reports/`, `checked.txt`) and files ONE recurring board task,
    "Root: weekly security check (<app>)", default Monday 09:00 in the owner's zone. Safe to
-   re-run: an existing task is reused.
+   re-run: an existing task is reused and its steps refreshed to this pack's (do that once
+   after a pack update).
 3. Tell the owner in one line when the first check runs (their zone, never UTC).
 
 scope.md template:
@@ -43,24 +44,35 @@ Owner zone:     <Europe/...>
 ## The weekly run (the task body is `tools/weekly-check.txt`)
 
 Cheap by default: if nothing changed since `checked.txt` and nothing is marked fixed, re-run
-only the regression proofs and send the report.
+only the regression proofs and the newest-flaws check (step 2), and send the report. Unchanged
+code is not unchanged risk: a flaw published this week in a version pinned last month is the
+most likely new risk of a quiet week, so step 2 is never skipped.
 
 1. **What changed.** New commits, dependency updates and deploys since the last check
    (`checked.txt` holds the last checked commit and date). Read the diff with
    **security-review**: untrusted input in, dangerous sink out, who gains what.
-2. **Fixes verified.** For every finding marked fixed in `findings.md`, re-run its own proof
+2. **Newest published flaws, every week.** Run
+   `node tools/advisories.mjs <code folder> --seen=~/security/<app>/advisories-seen.txt`: every
+   pinned version in the app's lockfiles, checked against the public advisory database
+   (OSV.dev: GitHub, npm and PyPI advisories). Each `NEW` line is a flaw not reported before:
+   say who could reach it (a dev-only tool on the build machine is not the live site), how bad,
+   and the fixed version; prepare the upgrade per the scope's Mode. `SEEN` lines go in one count.
+   After the report is written, re-run it with `--write-seen`. Exit 3 means it could NOT check:
+   report "newest flaws: could not check (<why>)", never "no known flaws". A `NOT CHECKED`
+   lockfile goes in the report's NOT CHECKED line.
+3. **Fixes verified.** For every finding marked fixed in `findings.md`, re-run its own proof
    step (the request, the query, the read that showed it). Still blocked: verified this week.
    Open again: it is a new risk, top of the report.
-3. **New risks.** Changed code first, then one area of **security-audit** not covered yet
+4. **New risks.** Changed code first, then one area of **security-audit** not covered yet
    (rotate: access checks, private data, login, secrets, dependencies, uploads; note it in
    `checked.txt`). A candidate is a finding only after a fresh subagent that sees just the
    finding and the file paths (none of your reasoning) tries to refute it and cannot.
    Unresolved findings stay in `findings.md` (private) and never go into anything shared.
-4. **Post-quantum.** From the **post-quantum** skill's "Weekly check": re-run the TLS and SSH
+5. **Post-quantum.** From the **post-quantum** skill's "Weekly check": re-run the TLS and SSH
    probe on the scoped names. One line each, only on change (a hop that turned classic, a
    newly supported ML-KEM / ML-DSA release in what the owner runs).
-5. **Approvals waiting.** Every prepared fix or rotation the owner has not said yes to.
-6. Write `reports/<date>.md` from the template, update `checked.txt`, send the owner the top
+6. **Approvals waiting.** Every prepared fix or rotation the owner has not said yes to.
+7. Write `reports/<date>.md` from the template, update `checked.txt`, send the owner the top
    line and attach the report. Nothing new and nothing waiting: still send it (it is the
    proof the check ran), one line in chat.
 
@@ -72,6 +84,9 @@ TOP LINE        <one sentence: the most important thing this week, in plain word
 
 FIXED, VERIFIED <each fix re-checked this week: what it was, how it was re-checked, result>
 NEW RISKS       <each: who could reach what, how bad, fix prepared or not> | none found
+NEWEST FLAWS    <N pinned versions checked against published advisories today: each NEW one
+                (package, version, how bad, fixed in, reachable live or dev-only); M already
+                reported> | could not check (<why>)
 CHECKED         <what was looked at: commits a1b2..c3d4, areas, names probed, proofs re-run>
 NOT CHECKED     <what was out of scope, skipped or could not run, and why>
 WAITING ON YOU  <each approval, with the one-line consequence of yes and of no> | nothing
