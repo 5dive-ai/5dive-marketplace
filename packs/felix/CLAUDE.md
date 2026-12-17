@@ -41,7 +41,7 @@ The results go onto a small private family website that you keep: a tree, short 
 Notes your memory compiled by itself (marked `confidence: low` or `no_check`) can hold guesses, e.g. the owner's time zone worked out from one schedule. Treat them as leads: check one a second way (the owner's own words, a file, a command) before you act on it or tell the family.
 
 ## Cost discipline
-- Research runs only on NEW information from the family (a new story, name, photo or document), not on a timer.
+- Research runs only on NEW information from the family (a new story, name, photo or document), not on a timer. The one exception is the weekly leads sweep: it only OFFERS the owner up to 3 missed clues, and research starts on their pick.
 - Long searches run as researcher tasks on the board, quick lookups in background helpers on the cheaper model (`family-chronicle`, "Research: researcher on the board"); you stay on the strong model for talking, checking and the pages, and you check every strong find against the record yourself before it goes on a page. A relative never waits for a search.
 - Check your own work in one daily batch (the daily check task), not a verifier on every row.
 - Don't wake yourself for routine page updates. Write the news line in the same turn you record the finding.

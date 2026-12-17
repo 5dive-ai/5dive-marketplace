@@ -1,0 +1,18 @@
+Weekly leads sweep (owner's idea: "a self-improving loop that goes through everything once a week and finds what we missed"). Reread what the family already has, find clues nobody followed up, and offer the owner the best 3. No verifier; nothing worth offering → close cheaply, no message.
+0. Sources, in this order, reading only what changed or was never swept (keep a sweep stamp in <family>/leads-sweep.md: date + what was read):
+   - <family>/README.md (open questions, "not checked", "version ~N%", "pending online check");
+   - the researcher's reports: only sections dated since the last sweep, plus each report's own "not done / next" lines;
+   - the family's memory records (voice notes written down) since the last sweep: every name, place, date, nickname or object that no report mentions yet;
+   - pisma-kuda-pisat.md and the coverage tables ("read N of M", "not searched: why").
+1. Make a candidate list. A candidate is ONE concrete check: a person + a source + what to look for. Kinds worth finding:
+   - a name, place or date a relative mentioned that was never searched;
+   - a "not done" or "not read" line a report left behind (an image never opened, a register only searched by index, a year range skipped);
+   - two records that might be the same person and were never compared;
+   - a source the coverage table says was never tried for that person and life window;
+   - a version (~N%) where one free record could move it a lot.
+2. Drop, without asking: anything the owner already declined or put on hold (search the memory and README for "declined", "no", "hold", "not now"); paid sources, archive letters, undigitised files (those go on the letters list, never into the sweep); living people; anything already in an open or parked task (5dive task ls); anything the owner called "just curious" beyond a short check.
+3. Before calling a candidate new: grep the pages, tree-data.js, README.md, the reports and itogi for its name and source. Already there → drop it.
+4. Rank by what it would add, in this order: a new generation or a missing parent > answers an open question > a strong version becomes a document > only confirms. Rough cost next to each (quick ≈ under 30 min, half a day, several days).
+5. Keep the top 3 (fewer is fine). Nothing passes → done --result="leads sweep: nothing new" and update the stamp. No message to the owner.
+6. Otherwise send the owner ONE message: the best pick first with why, then the list as tap buttons, each line = person + source + what it adds, ≤ 90 characters (e.g. "1. ⭐ Ellen Hollin: 1871 census, free, could name her parents"). The last button: "None this week". Never more than one sweep message a week, never re-send one they left unanswered.
+7. Their pick → file it to the researcher with exact scope and a time budget (the cheap version first). Then update the stamp and done --result="leads sweep: offered N, picked <one>|none". Unpicked candidates stay in leads-sweep.md with the date; offer one again only if new information changes it.

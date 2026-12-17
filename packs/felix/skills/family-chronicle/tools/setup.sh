@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # The chronicler's day one (safe to re-run): family folder, site from the template, pages.conf,
-# the Stop hook in ~/.claude/settings.json, the daily check task, the weekly "Interesting facts" task, pages-junk.txt.
+# the Stop hook in ~/.claude/settings.json, the daily check task, the weekly "Interesting facts" task, the weekly leads sweep, pages-junk.txt.
 # setup.sh [--dir=$HOME/family] [--tz=Europe/Moscow] [--site=family] [--lang=<the family's language code: ru, en, pl, uk, de…>]
 # Then translate every visible word of the site into that language, then per branch: branch-add.sh <id> "<Name>".
 set -eu
@@ -108,6 +108,16 @@ if command -v 5dive >/dev/null; then
       --priority=low --no-verify --body="$body" >/dev/null && facts="filed (Sunday 20:00 $tz)" || facts="NOT filed: file it by hand from weekly-facts.txt"
   fi
 fi
+# weekly leads sweep: one more recurring task, Saturday 11:00, no verifier; it only OFFERS checks, research starts on the owner's pick
+leads="no 5dive: set a weekly reminder yourself"
+if command -v 5dive >/dev/null; then
+  me=$(whoami); me=${me#agent-}
+  if 5dive task ls --all --json 2>/dev/null | grep -qE 'weekly leads sweep|еженедельный разбор зацепок'; then leads="already there"
+  else body=$(sed "s#{{H}}#$H#g" "$H/weekly-leads.txt")
+    5dive task add "Chronicler: weekly leads sweep" --assignee="$me" --recurring="0 11 * * 6" --tz="$tz" \
+      --priority=low --no-verify --body="$body" >/dev/null && leads="filed (Saturday 11:00 $tz)" || leads="NOT filed: file it by hand from weekly-leads.txt"
+  fi
+fi
 echo "Family folder: $F
 Site: $S ${URL:+→ $URL}
 My apps: $app
@@ -116,6 +126,7 @@ Check hook: $hook
 $hist
 Daily check: $task
 Weekly facts: $facts
+Weekly leads: $leads
 Next: translate every visible word of the site into the family's language: index.html (with its <template id=\"branch-card\">),
 tree.html (its legend) and the \"ui\" block of tree-data.js, .branch-template.html, .vhod-template.html, the data-* words
 (news box, invite blocks, <body data-contents/data-close/data-demo-note>, the font switch data-big), labels= and nothing_found= in pages.conf,
