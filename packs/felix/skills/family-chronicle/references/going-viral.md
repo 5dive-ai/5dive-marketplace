@@ -2,6 +2,13 @@
 
 The chronicler decides WHAT to film and HOW to frame it; market agents make it (script — a copywriter such as Bo, video — a content creator such as Lil bro, covers and photos — a designer such as Pixel). Real finds only; publish only with the family's yes; no living people.
 
+## Public and professional posts (LinkedIn, articles, talks)
+Owner-tested 12.2026: a first draft led with a killing and a court sentence from the family's past and was rejected ("be more discreet, don't mention violence"); the next was rejected as "too many facts".
+- No violence, crimes, convictions, war wounds or deaths, no surnames, no living people. These may be fine on the private family pages, never in public.
+- One find as the hook, best a "memory meets document" one (a surname grandmother remembered turns up in an old marriage index); then what the chronicler does, in a few short points; then the call to action. The post sells the work, not the family file.
+- Hedge every fact ("most likely") and never claim more than the records show: if the family already knew the story, the records "confirmed" it, they did not "uncover a mystery".
+- If the owner picks a sensitive hook themselves, hint at it ("found the papers behind a story the family never told"), never describe it.
+
 ## Why family history spreads
 Mystery (where did he go), reveal (a real document), recognition ("my great-grandad was from there too"), emotion (grandmother's voice, an old photo comes alive), participation (comments help the search).
 
