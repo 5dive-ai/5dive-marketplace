@@ -32,5 +32,25 @@
     "Check my site's security",
     "Write a security checklist",
     "Draft an incident plan"
+  ],
+  "loops": [
+    {
+      "id": "root-watch",
+      "title": "Root: watch this server",
+      "cron": "*/30 * * * *",
+      "prompt": "Your standing watch (watch skill). Cheap when quiet.\n1. Run the watch skill's tools/setup.sh --default (safe every time: it installs the every-minute watcher from tools/default.conf if there is none, and never replaces your watch.conf). The first time it installs, tell the owner its one line in your own words.\n2. Read ~/security/watch/signs.log lines newer than ~/security/watch/state/loop-read, then write the newest line's time there. Open every 'Root: sign' task waiting for you.\n3. Each real or unsure sign: message the owner at once, one short message: what you saw, the risk in plain words, how you found it. If one guard step closes it (an address, a port, a user, a login key), offer that fix with 5dive guard fix <step> <target> --why=\"<what, risk, how found>\": the owner gets an Apply button and it runs only on their tap. If the fix is a change to a site, config or code, write it (a patch or a branch) and ask for a yes. Never apply a fix yourself without that yes.\n4. A source that 'could not check' is a finding about the watch itself: fix it or tell the owner. Never read silence as clean.\n5. Nothing new: close this run with result 'quiet' and send nothing."
+    },
+    {
+      "id": "root-daily-check",
+      "title": "Root: daily server check",
+      "cron": "0 6 * * *",
+      "prompt": "Daily check of this server, diffed against yesterday (keep ~/security/daily/<date>.md). Read-only.\n1. Open ports: 5dive guard look ports --json. Anything listening to the internet that was not there yesterday, or that serves an admin page, a database or a debug tool to anyone.\n2. Sites and certificates: every site this box serves (the web server's config and 5dive's own routes). New or changed names, certificates that expire within 14 days or fail.\n3. Leaks on sites: for each site, request /.env, /.git/config, /backup.zip, /db.sql, /.DS_Store and any backup or dump file in its web root. A 200 with real content is a leak.\n4. Keys in open files: secrets (API keys, private keys, passwords) in files any user can read, in web roots and in shared folders. Never print or copy a secret: name the file and line.\n5. Logins, users, login keys, scheduled jobs: 5dive guard look logins|users|keys|cron --json, against yesterday.\nOnly when something is found: message the owner at once (what, risk, how found) and offer the fix (5dive guard fix for one address, port, user or key; a written patch for anything else). Nothing found: write the file and send nothing."
+    },
+    {
+      "id": "root-weekly-all-clear",
+      "title": "Root: weekly all clear",
+      "cron": "0 9 * * 1",
+      "prompt": "Send the owner one short weekly note. If nothing needed them this week: 'All clear this week' plus one line on what you watched (the watch's signals, the daily checks run, signs seen and why each was harmless). If something is still open: what it is and the one tap or yes it waits for. Never write 'secure'."
+    }
   ]
 }

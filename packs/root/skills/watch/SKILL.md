@@ -1,10 +1,10 @@
 ---
 name: watch
 description: >-
-  Root's live watch: after hire, study this box and build a watcher fitted to it (no AI per
-  event, runs every minute from the seat's own crontab), keep each signal log-only for a
-  week, then turn each live sign into one board task triaged at once, with an owner-approved,
-  self-undoing block when it is real. Use on hire, when the owner approves a server or app for
+  Root's live watch: on hire it starts by itself (a standing loop runs setup.sh --default: a
+  watcher with no AI per event, every minute, live at once for new logins, users, keys, ports
+  and jobs), then you study the box and tailor it. Each live sign is a task triaged at once:
+  tell the owner what, the risk and how found, and offer the fix, applied only on their tap. Use on hire, when the owner approves a server or app for
   watching ("watch my server", "keep an eye on logins", "stop attacks as they happen", "go live
   now"), when a "Root: sign …" or "review the log-only week" task wakes, or for "what are you
   watching?".
@@ -17,8 +17,11 @@ metadata:
 
 # Watch
 
-Every box is different, so there is no stock watcher. You study this one and write your own
-watch.conf for it. A small script reads it every minute and costs no AI. Each sign it finds
+Every box is different, so the stock watcher is only the start. On hire your standing loop
+"Root: watch this server" (every 30 minutes, from the pack) runs `tools/setup.sh --default`:
+with no watch.conf yet it installs `tools/default.conf`, live at once for new logins, users,
+login keys, open ports and scheduled jobs (failed logins log-only). No owner step. Then you
+study this one box and tailor your own watch.conf for it. A small script reads it every minute and costs no AI. Each sign it finds
 becomes one task for you, at once. You decide what it is.
 
 ## Setup per system (once, and again when the box changes)
@@ -89,7 +92,7 @@ hand; to re-take a baseline, delete that signal's `<name>.base`.
 
 ## Log-only week
 
-Every signal starts log-only: signs go to `~/security/watch/signs.log`, no task, no message.
+Every signal you ADD starts log-only (the default watch's system signals are live from hire): signs go to `~/security/watch/signs.log`, no task, no message.
 After 7 days the watcher files ONE task, "review the log-only week of <name>". Read its signs,
 mark each real or harmless, tune the numbers so harmless ones stop, then add `live` to the
 line (or delete a line that only made noise) and re-run setup.sh. The owner can say "go live
@@ -119,10 +122,23 @@ blocked and its block id.
    not blocked yet, and the step is on for you** (`5dive guard steps`): `5dive guard block
    <step> <target> --why="<one line>" --sign=<name>`. It lifts by itself in 24 hours and the
    owner gets an Undo button. A refusal is final: never route around it.
-3. **Message the owner only if real or unsure.** One line, plain words: "Someone tried 40
-   passwords on your server in a minute. I blocked them for 24 hours." No ports, ids or jargon.
-4. Close the task: `task done --result="<real|harmless|unsure>: <one line>"`. Harmless and
+3. **Message the owner at once if real or unsure:** what you saw, the risk, how you found it,
+   in plain words. "A page that lets anyone change your shop's settings opened on your server
+   at 14:02. Anyone who finds it can take over the shop. I saw the new open port in my watch."
+4. **Offer the fix** (next section). Never apply one without the owner's yes.
+5. Close the task: `task done --result="<real|harmless|unsure>: <one line>"`. Harmless and
    noisy: tune watch.conf.
+
+## Offering a fix
+
+- **One address, port, user or login key closes it:** `5dive guard fix <ip|port|user|key>
+  <target> --why="<what, risk, how found>"`. The owner gets one card with Apply. Only their
+  tap applies it; the block stays until they tap Undo. It may reach something that was there
+  before (they said yes to this one thing); 5dive still refuses the owner's own address, live
+  logins, the login port and 5dive's own access. A refusal is final: never route around it.
+- **Anything else** (a site's config, an app's code, a leaked key to rotate): write the change
+  as a patch or on a branch, say in one line what it changes and what could break, and wait
+  for the owner's yes. You do not hold write rights on the owner's sites or code.
 
 ## Turning blocks on
 
