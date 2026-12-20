@@ -2,7 +2,7 @@
   "registryFormat": 1,
   "name": "5dive company templates",
   "description": "Pre-wired multi-agent companies. Spin one up with: 5dive team import <slug>.",
-  "updated": "2026-10-30",
+  "updated": "2026-12-20",
   "companies": [
     {
       "slug": "startup",
@@ -277,6 +277,43 @@
       "aliases": [
         "trading-desk"
       ]
+    },
+    {
+      "slug": "accommodation",
+      "name": "Accommodation Team",
+      "description": "Looks after your hotel, guesthouse, B&B or holiday let. Desk leads and answers guests on email, Booking.com and Airbnb, takes your calls and replies to reviews. Tally handles supplier invoices and payments in Xero or QuickBooks. Theo gets you more direct bookings with ads, your own website and a weekly look at nearby hotels.",
+      "size": 3,
+      "roster": [
+        {
+          "key": "desk",
+          "role": "Guest services",
+          "model": "opus",
+          "reports_to": null,
+          "pack": "desk"
+        },
+        {
+          "key": "tally",
+          "role": "Hotel admin",
+          "model": "sonnet",
+          "reports_to": "desk",
+          "pack": "tally"
+        },
+        {
+          "key": "theo",
+          "role": "Marketing",
+          "model": "sonnet",
+          "reports_to": "desk",
+          "pack": "theo"
+        }
+      ],
+      "path": "teams/accommodation.5dive.yaml",
+      "schemaVersion": 2,
+      "photo": "teams/photos/accommodation.webp",
+      "loop": {
+        "owner": "desk",
+        "id": "daily-guest-sweep",
+        "cron": "0 8,13,19 * * *"
+      }
     }
   ]
 }
