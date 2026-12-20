@@ -1,17 +1,22 @@
 #!/usr/bin/env bash
 # Root's live watch, once per box (safe to re-run): folders, a checked watch.conf, and the
 # every-minute line in this seat's OWN crontab. Re-run it after editing watch.conf.
-# setup.sh [--dir=$HOME/security/watch] [--off]
+# setup.sh [--dir=$HOME/security/watch] [--default] [--off]
+#   --default  no watch.conf yet: start from tools/default.conf (the on-hire watch, live at once).
+#              An existing watch.conf is never replaced.
 set -eu
 H=$(cd "$(dirname "$0")" && pwd)
-W=$HOME/security/watch; off=
-for a in "$@"; do case $a in --dir=*) W=${a#*=};; --off) off=1;; esac; done
+W=$HOME/security/watch; off=; dflt=
+for a in "$@"; do case $a in --dir=*) W=${a#*=};; --off) off=1;; --default) dflt=1;; esac; done
 TAG="# 5dive-root-watch"
 mkdir -p "$W/state"; chmod 700 "$W"
 others=$(crontab -l 2>/dev/null | grep -vF "$TAG" || true)
 if [ -n "$off" ]; then
   printf '%s\n' "$others" | grep . | crontab - || crontab -r 2>/dev/null || true
   echo "Watch: off (state and signs.log kept in $W)"; exit 0
+fi
+if [ ! -s "$W/watch.conf" ] && [ -n "$dflt" ]; then
+  install -m 600 "$H/default.conf" "$W/watch.conf"; echo "Started from the default watch (tools/default.conf): tailor it after the study."
 fi
 if [ ! -s "$W/watch.conf" ]; then
   echo "no watch.conf yet: study the box and write $W/watch.conf (watch SKILL.md format) first" >&2; exit 3
