@@ -8,11 +8,12 @@ description: >-
   ports, login keys and auth logs, vulnerable dependencies and risky permissions, then
   containment (rotate first), root cause, and a report that says what was checked and what
   was not. Use for incident triage, "this key was in a public repo", "why is this port
-  open", a dependency CVE alert, or a periodic exposure sweep of a box or repo you own.
+  open", a dependency CVE alert, the first run on a newly watched server (the posture sweep:
+  tools/posture.sh), or a periodic exposure sweep of a box or repo you own.
 compatibility: "A Linux shell and the repo. Probes are read-only; fixes that can break a live service need the owner's yes unless pre-agreed."
 metadata:
   author: 5dive
-  version: "2.0"
+  version: "2.1"
   license: company-agnostic
 ---
 
@@ -29,6 +30,75 @@ that is not installed, a wrong path and an empty grep all print nothing alarming
 probe gets a positive control: the same probe, run the same way, against something you know
 is there. Only after the control hits does silence count as "clean". A perfectly uniform
 clean sweep is the tell that something did not run.
+
+## First run on a server: the posture sweep
+
+A watcher baselines what is there, so it only ever reports change: whatever was already wrong
+on hire day stays invisible to it. Your first run on a server, and every daily check, is a
+sweep of the whole posture instead.
+
+```bash
+~/.claude/skills/diagnose/tools/posture.sh          # report: ~/security/posture/<date>.md
+```
+
+It reads four sources and says which ran:
+
+| source | what it sees |
+|---|---|
+| `5dive guard look posture` (root's view, read-only) | who can read every secret-bearing file (Caddyfile and its imports, `.env`, key and connector files, `~/.ssh`, `.git-credentials`, `wp-config.php`, dumps and backups), sshd's effective settings and the file and line that set them, every listening port against the live firewall (ufw, nftables, iptables, Docker), sudoers, root's PATH, what root's services and cron jobs execute, world-writable config |
+| this seat's own reach | each secret-shaped file THIS account could open without owning it. That is the finding (every account like you can too) and the control for root's view |
+| `5dive guard look web` | the web access log: leak-shaped paths that already answered 2xx, outside sources refused 15+ times, the names the server answers for |
+| `tools/leakprobe.sh` | each served site asked for `.env`, `.git`, `.htaccess`, `.htpasswd`, `.user.ini`, `.DS_Store`, WordPress users through `?rest_route=`, `?rest.route=`, `/index.php?rest_route=`, `/wp-json/wp/v2/users` and `?author=1`, `debug.log`, backups and dumps. A 200 counts only if it differs from the site's answer to a random path and carries the file's shape |
+
+Then do what the tools cannot:
+
+1. **Confirm each finding at the source** (`stat` the file, `ss -ltn` the port, `curl -sI`
+   the URL). A finding you did not confirm is "unconfirmed", in the report and in chat.
+2. **Rank by reach:** anyone on the internet, then every account on the server, then one
+   group. Name the group's members.
+3. **One plain sentence per finding** on what an attacker does with it ("any agent on this
+   server can copy the admin password hashes and crack them offline").
+4. **Pick the fix that goes first** and say why. Offer it: `5dive guard fix` for one port or
+   address (the owner's Apply tap), the exact command or patch for anything else.
+5. **Send the first report.** One chat line per the persona (exposed or clean, the top
+   finding in plain words, the one yes you need) with the report attached. Clean: "found
+   nothing in what I checked", the CHECKED list attached, never "secure", never "no signs
+   since baseline".
+
+`posture.sh --ids` prints one line per finding; the watch runs it every 30 minutes (a new
+line is a sign). Root's view needs a 5dive with `guard look posture`: on an older one the
+report says what it could not see. Ask the team lead to update 5dive, never guess.
+
+## The bar for a finding
+
+Six parts, or it is not a finding:
+
+```
+- [high] secret-file: /etc/caddy/Caddyfile lines 3,9 (mode 644 root:root)
+  who can use it: every account on this server (46 accounts, every agent included)
+  why it matters: 12 admin password hashes; any account copies them and cracks them offline
+  fix: chgrp caddy /etc/caddy/Caddyfile && chmod 640 /etc/caddy/Caddyfile && caddy validate --config /etc/caddy/Caddyfile
+  what undoes the fix: 5dive route add/rm rewrote this file as 0644 on 5dive before the fix; re-check after every route change
+```
+
+Severity is reach: high when anyone on the internet, or every account, can use it; medium
+for one group or a port only the firewall's allow rule exposes; low for noise worth one line.
+Never "consider reviewing best practices", never a guessed CVE.
+
+## A fix is done when it survives
+
+1. Apply it only with the owner's yes (a `guard fix` tap, or a yes to the command).
+2. Re-check at the source, then record it: `tools/recheck.sh --fixed "<check> <where>"` (a
+   line of `posture.sh --ids`). It re-runs the sweep and refuses to record a fix that did not
+   take. Use the `leak` line (the live probe) for a web leak, not `leak-served` (the log keeps
+   yesterday's hits for a day).
+3. Say what undoes it. Usual suspects: a tool that rewrites the file (5dive route on an older
+   5dive, an editor's save-as, `sed -i`), a deploy that re-creates it with the umask, a cron
+   job that copies it back, an sshd drop-in that sorts first or cloud-init on a rebuild, a
+   service whose own config still says 0.0.0.0, Docker publishing a port past ufw, a firewall
+   reset.
+4. The watch runs `recheck.sh` every 30 minutes: a `rebroken` sign means something undid it.
+   Find WHAT before fixing it again, and fix that too.
 
 ## Procedure
 
@@ -84,6 +154,15 @@ last -n 20
 
 # Dependencies with published CVEs (whichever applies)
 npm audit --omit=dev   # or: pip-audit | cargo audit | govulncheck ./...
+
+# Secret files and who can read them (root's view; this seat's own reach is in posture.sh)
+5dive guard look posture --json | jq -r '.data.items[] | "[\(.sev)] \(.check): \(.where) -> \(.who)"'
+#   control: the view's own CHECKED line "an ordinary account reads /etc/passwd and not /etc/shadow: ok"
+
+# Leaks the web server already served, and what the sites serve now
+5dive guard look web --json | jq '.data.leaks'
+~/.claude/skills/diagnose/tools/leakprobe.sh
+#   control: the probe compares every 200 with the site's answer to a random path
 
 # World-writable config, and setuid binaries outside the usual system dirs
 sudo find /etc -maxdepth 3 -perm -o+w -type f 2>/dev/null

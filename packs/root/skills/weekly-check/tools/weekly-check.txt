@@ -3,7 +3,8 @@ Follow the weekly-check skill, "The weekly run". Short version:
 0. Read scope.md, findings.md, checked.txt. Nothing changed since checked.txt and nothing marked fixed: re-run the regression proofs and step 2 only, then step 7.
 1. What changed since the commit in checked.txt: security-review the diff.
 2. EVERY week, code changed or not: node {{TOOLS}}/advisories.mjs <code folder> --seen={{DIR}}/advisories-seen.txt (every pinned package version against today's published advisories). Each NEW line: package, version, how bad, fixed in, reachable live or dev-only. Exit 3 = could not check: say so, never "no known flaws". After the report is written, re-run with --write-seen.
-3. Every finding marked fixed: re-run its own proof. Still blocked: FIXED, VERIFIED. Open again: NEW RISK, top line.
+3. Every finding marked fixed: re-run its own proof, and run the diagnose skill's tools/recheck.sh. Still blocked: FIXED, VERIFIED. Open again: NEW RISK, top line, with what undid it.
+3b. Run the diagnose skill's tools/posture.sh (files anyone can read, sshd, ports against the firewall, what root runs, web log, leak probe of every site) and diff it against last week's report: new lines are NEW RISKS.
 4. One not-yet-covered security-audit area (rotate; note it in checked.txt). A candidate becomes a finding only after a fresh subagent (sees only the finding and the file paths) fails to refute it. Unresolved findings stay in findings.md, private.
 5. post-quantum skill, "Weekly check": one line per change only.
 6. List every prepared fix or rotation still waiting for the owner's yes.

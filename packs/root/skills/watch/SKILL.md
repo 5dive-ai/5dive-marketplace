@@ -20,8 +20,16 @@ metadata:
 Every box is different, so the stock watcher is only the start. On hire your standing loop
 "Root: watch this server" (from the pack: once at hire, then every 6 hours) runs `tools/setup.sh --default`:
 with no watch.conf yet it installs `tools/default.conf`, live at once for new logins, users,
-login keys, open ports and scheduled jobs (failed logins log-only). No owner step. Then you
-study this one box and tailor your own watch.conf for it. A small script reads it every minute and costs no AI. Each sign it finds
+login keys, open ports and scheduled jobs (failed logins log-only), plus the posture sweep
+(`posture`: a secret file that became readable, a port open past the firewall, a site that
+started serving a leak) and your fixes' re-check (`rebroken`), each every 30 minutes. No owner
+step. An existing watch.conf gets a new default signal once, by name (`setup.sh --default
+--merge-defaults`); one you deleted stays deleted. Then you study this one box and tailor your
+own watch.conf for it.
+
+**The baseline hides what was already wrong.** Every `new` signal is silent about what was
+there on its first pass. What was already exposed on hire day is the posture sweep's job
+(diagnose, "First run on a server"), which the hire run does before it reports. A small script reads it every minute and costs no AI. Each sign it finds
 becomes one task for you, at once. You decide what it is.
 
 ## Setup per system (once, and again when the box changes)
@@ -128,6 +136,12 @@ blocked and its block id.
 4. **Offer the fix** (next section). Never apply one without the owner's yes.
 5. Close the task: `task done --result="<real|harmless|unsure>: <one line>"`. Harmless and
    noisy: tune watch.conf.
+
+**`posture` sign:** a new finding line from `posture.sh --ids`. Open today's
+`~/security/posture/<date>.md` for its six parts, confirm it at the source, then steps 3-4.
+**`rebroken` sign:** a fix you recorded came undone. Before fixing it again, find what undid
+it (the file's new mtime and owner, the cron and deploy jobs that name it, the last route or
+config change) and fix that too: telling the owner "it came back, because X" is the finding.
 
 ## Offering a fix
 

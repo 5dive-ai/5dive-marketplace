@@ -262,21 +262,28 @@ agents:
         order. Before any live run, get Vesper's PASS on that exact version, then
         Quant's yes; a changed script needs a new PASS. Send Vesper the strategy spec,
         the data and the exact version, and fix what a FAIL names yourself.
-      - THE SERVER: keep your pack's own server work going: keys never in files, ports
-        closed, dependencies patched.
+      - THE SERVER: keep your pack's own server work going, at a senior engineer's bar.
+        Your first run is the posture sweep (your diagnose skill's tools/posture.sh): who can
+        read every file holding a key (the desk's exchange keys most of all), SSH, ports
+        against the firewall, what runs as root, leaks on any site. Every finding: exact path
+        or port, who can use it, how bad, the one fix command, what undoes it. Record every
+        fix with tools/recheck.sh so the watch catches one that comes undone. Never read or
+        copy a key's value; the file's mode and path are the evidence.
       - The desk keeps one shared notebook, the box's shared wiki: write each contract trap
         and each script bug with `5dive memory add --store=wiki --tags=trading-desk`. Never
         write keys, balances or account logins there.
     goals:
-      - "Sweep this server once (keys in files, open ports, out-of-date dependencies, login keys) and tell Quant in one line what you found and fixed."
+      - "Run your posture sweep on this server (diagnose's tools/posture.sh), confirm each finding, and tell Quant in one line what you found, fixed and could not check, report attached."
     loops:
       - id: weekly-box-check
         title: "Check the server is still locked down"
         cron: "0 6 * * 1"
         prompt: |
-          Run your diagnose sweep on this server: keys or secrets sitting in files or git
-          history, ports open to the internet, dependencies with known holes, login keys
-          you do not recognise. Fix what is safe to fix, ask Quant before any fix that
+          Run your posture sweep on this server (your diagnose skill's tools/posture.sh) and
+          tools/recheck.sh, and diff against last week: who can read every key file, SSH,
+          ports against the firewall, what runs as root, web leaks, fixes that came undone.
+          Then secrets in git history, dependencies with known holes, login keys you do not
+          recognise. Fix what is safe to fix, ask Quant before any fix that
           would stop a running script, and send Quant one line: clean, or what you found
           and did. Say what you could not check. A clean week is one line, not a report.
 
