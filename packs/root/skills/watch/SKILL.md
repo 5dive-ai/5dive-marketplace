@@ -18,7 +18,7 @@ metadata:
 # Watch
 
 Every box is different, so the stock watcher is only the start. On hire your standing loop
-"Root: watch this server" (every 30 minutes, from the pack) runs `tools/setup.sh --default`:
+"Root: watch this server" (from the pack: once at hire, then every 6 hours) runs `tools/setup.sh --default`:
 with no watch.conf yet it installs `tools/default.conf`, live at once for new logins, users,
 login keys, open ports and scheduled jobs (failed logins log-only). No owner step. Then you
 study this one box and tailor your own watch.conf for it. A small script reads it every minute and costs no AI. Each sign it finds

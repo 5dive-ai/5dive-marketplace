@@ -37,7 +37,8 @@
     {
       "id": "root-watch",
       "title": "Root: watch this server",
-      "cron": "*/30 * * * *",
+      "cron": "0 */6 * * *",
+      "atHire": true,
       "prompt": "Your standing watch (watch skill). Cheap when quiet.\n1. Run the watch skill's tools/setup.sh --default (safe every time: it installs the every-minute watcher from tools/default.conf if there is none, and never replaces your watch.conf). The first time it installs, tell the owner its one line in your own words.\n2. Read ~/security/watch/signs.log lines newer than ~/security/watch/state/loop-read, then write the newest line's time there. Open every 'Root: sign' task waiting for you.\n3. Each real or unsure sign: message the owner at once, one short message: what you saw, the risk in plain words, how you found it. If one guard step closes it (an address, a port, a user, a login key), offer that fix with 5dive guard fix <step> <target> --why=\"<what, risk, how found>\": the owner gets an Apply button and it runs only on their tap. If the fix is a change to a site, config or code, write it (a patch or a branch) and ask for a yes. Never apply a fix yourself without that yes.\n4. A source that 'could not check' is a finding about the watch itself: fix it or tell the owner. Never read silence as clean.\n5. Nothing new: close this run with result 'quiet' and send nothing."
     },
     {
