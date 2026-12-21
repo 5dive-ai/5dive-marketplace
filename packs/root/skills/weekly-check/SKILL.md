@@ -61,8 +61,12 @@ most likely new risk of a quiet week, so step 2 is never skipped.
    report "newest flaws: could not check (<why>)", never "no known flaws". A `NOT CHECKED`
    lockfile goes in the report's NOT CHECKED line.
 3. **Fixes verified.** For every finding marked fixed in `findings.md`, re-run its own proof
-   step (the request, the query, the read that showed it). Still blocked: verified this week.
-   Open again: it is a new risk, top of the report.
+   step (the request, the query, the read that showed it), and run the diagnose skill's
+   `tools/recheck.sh` for the server-side fixes. Still blocked: verified this week. Open
+   again: it is a new risk, top of the report, with what undid it.
+3b. **The server and its sites.** Run the diagnose skill's `tools/posture.sh` (file reach,
+   sshd, ports against the firewall, what root runs, the web log, the leak probe of every
+   site in scope) and diff it against last week's report. New lines are NEW RISKS.
 4. **New risks.** Changed code first, then one area of **security-audit** not covered yet
    (rotate: access checks, private data, login, secrets, dependencies, uploads; note it in
    `checked.txt`). A candidate is a finding only after a fresh subagent that sees just the

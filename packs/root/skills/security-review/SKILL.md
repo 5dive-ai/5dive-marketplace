@@ -83,3 +83,21 @@ generic OWASP paragraph — tie it to *this* code.
 - [ ] No loosened defaults (CORS `*`+creds, TLS verify off, debug on, dev auth bypass)
 - [ ] New dependencies vetted, pinned with integrity hashes; transitive additions reviewed
 - [ ] Every finding has an assumed attacker, a reachability statement, and a severity
+
+## Config and deploy changes on a server
+
+A change to a server is a diff too, and its sinks are file modes and URLs:
+
+- **Web server config or a route** (Caddyfile, a `5dive route` change, nginx): re-run the
+  diagnose skill's `tools/leakprobe.sh` after it is live. A block for one form of a path is
+  not a block: `/wp-json/wp/v2/users` blocked still answers `?rest_route=/wp/v2/users`,
+  `?rest.route=` and `/index.php?rest_route=`; a `.env` rule does not cover `.htaccess`,
+  `.htpasswd` or `.user.ini`. Secrets written inline (a `basic_auth` hash) make the config file
+  itself a secret file: check its mode after the change, not before.
+- **A script or deploy that writes a secrets file** must set the mode in the same step
+  (`install -m 600`, or `umask 077` first). A later `chmod` leaves a window and is undone by
+  the next run.
+- **A new listener** binds 127.0.0.1 unless it must face the internet; Docker publishes past
+  ufw, so a published port is `127.0.0.1:<port>:<port>`.
+- **sshd drop-ins:** sshd keeps the FIRST value it reads, so a hardening line belongs in a
+  file that sorts first (`00-…conf`); check with `sshd -T`, never by reading one file.
