@@ -67,7 +67,7 @@ act() { # target why -> sets acted (the line for the task body)
 
 # hit <key> <one line> [target] [detail] [quiet] [why]: one sign of the current signal.
 hit() {
-  local key=$1 msg target=${3:-} detail=${4:-} quiet=${5:-${O[quiet]:-3600}} why k id body acted=
+  local blk=${O[act]:-} key=$1 msg target=${3:-} detail=${4:-} quiet=${5:-${O[quiet]:-3600}} why k id body acted=
   msg=$(printf '%s' "$2" | oneline 160); why=$(printf '%s' "${6:-$2}" | oneline 120)
   k=$(h "$name|$key|${O[live]:-}")   # turning a signal live starts its dedup afresh
   seen "$k" && return 0
@@ -80,7 +80,7 @@ Signal: $name ($kind, $src)
 When:   $(stamp)
 What:   $msg
 Target: ${target:-none}
-Block step for this sign: ${O[step]:-${O[act]#block-}}
+Block step for this sign: ${O[step]:-${blk#block-}}
 ${acted:+$acted
 }${detail:+Detail:
 $(printf '%s\n' "$detail" | head -n 20 | cut -c1-300)
