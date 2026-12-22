@@ -7,7 +7,7 @@
   },
   "config": {
     "type": "claude",
-    "model": "opus",
+    "model": "sonnet",
     "effort": "high",
     "isolation": "standard"
   },
