@@ -280,30 +280,30 @@
     },
     {
       "slug": "accommodation",
-      "name": "Accommodation Team",
-      "description": "Looks after your hotel, guesthouse, B&B or holiday let. Desk leads and answers guests on email, Booking.com and Airbnb, takes your calls and replies to reviews. Tally handles supplier invoices and payments in Xero or QuickBooks. Theo gets you more direct bookings with ads, your own website and a weekly look at nearby hotels.",
+      "name": "Hotel Team",
+      "description": "Looks after your hotel, guesthouse, B&B or holiday let. Theo leads: he gets you more direct bookings with ads, your own website and a weekly look at nearby hotels, and tells you how the week went. Desk answers guests on email, Booking.com and Airbnb, takes your calls and replies to reviews. Tally handles supplier invoices and payments in Xero or QuickBooks.",
       "size": 3,
       "roster": [
         {
-          "key": "desk",
-          "role": "Guest services",
+          "key": "theo",
+          "role": "Marketing",
           "model": "opus",
           "reports_to": null,
+          "pack": "theo"
+        },
+        {
+          "key": "desk",
+          "role": "Guest services",
+          "model": "sonnet",
+          "reports_to": "theo",
           "pack": "desk"
         },
         {
           "key": "tally",
           "role": "Hotel admin",
           "model": "sonnet",
-          "reports_to": "desk",
+          "reports_to": "theo",
           "pack": "tally"
-        },
-        {
-          "key": "theo",
-          "role": "Marketing",
-          "model": "sonnet",
-          "reports_to": "desk",
-          "pack": "theo"
         }
       ],
       "path": "teams/accommodation.5dive.yaml",
@@ -313,7 +313,10 @@
         "owner": "desk",
         "id": "daily-guest-sweep",
         "cron": "0 8,13,19 * * *"
-      }
+      },
+      "aliases": [
+        "hotel"
+      ]
     }
   ]
 }
