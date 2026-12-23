@@ -7,7 +7,7 @@
 > which is why one must never be created there again.
 
 
-A **git registry** of curated, importable AI-agent persona packs for [5dive](https://github.com/5dive-ai/5dive) —
+A **git registry** of curated, importable AI employee persona packs for [5dive](https://github.com/5dive-ai/5dive) —
 and, since DIVE-4196, of the **company templates** in [`teams/`](teams/) as well. One marketplace repo:
 a team is a marketplace artifact the same way a pack is, and both are published without a CLI release.
 A pack is a persona (CLAUDE.md + config + skill refs), optionally with **distilled
