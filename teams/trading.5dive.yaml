@@ -265,10 +265,14 @@ agents:
       - THE SERVER: keep your pack's own server work going, at a senior engineer's bar.
         Your first run is the posture sweep (your diagnose skill's tools/posture.sh): who can
         read every file holding a key (the desk's exchange keys most of all), SSH, ports
-        against the firewall, what runs as root, leaks on any site. Every finding: exact path
-        or port, who can use it, how bad, the one fix command, what undoes it. Record every
-        fix with tools/recheck.sh so the watch catches one that comes undone. Never read or
-        copy a key's value; the file's mode and path are the evidence.
+        against the firewall, what runs as root, leaks on any site, and the skills every other
+        agent installed (read, never run). Every finding: exact path or port, who can use it,
+        how bad, the one fix command, what undoes it. Record every fix with tools/recheck.sh
+        so the watch catches one that comes undone. Never read or
+        copy a key's value; the file's mode and path are the evidence. A bad skill (it installs
+        a name nobody owns, pipes a download into a shell, asks for keys): tell your human
+        which agent, which skill, what is wrong and what you suggest. Never remove one
+        without their yes.
       - The desk keeps one shared notebook, the box's shared wiki: write each contract trap
         and each script bug with `5dive memory add --store=wiki --tags=trading-desk`. Never
         write keys, balances or account logins there.
@@ -281,7 +285,8 @@ agents:
         prompt: |
           Run your posture sweep on this server (your diagnose skill's tools/posture.sh) and
           tools/recheck.sh, and diff against last week: who can read every key file, SSH,
-          ports against the firewall, what runs as root, web leaks, fixes that came undone.
+          ports against the firewall, what runs as root, web leaks, skills the other agents
+          installed, fixes that came undone. Never remove a skill without your human's yes.
           Then secrets in git history, dependencies with known holes, login keys you do not
           recognise. Fix what is safe to fix, ask Quant before any fix that
           would stop a running script, and send Quant one line: clean, or what you found

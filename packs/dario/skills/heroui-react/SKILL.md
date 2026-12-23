@@ -12,14 +12,6 @@ HeroUI v3 is a component library built on **Tailwind CSS v4** and **React Aria C
 
 ---
 
-## Installation
-
-```bash
-curl -fsSL https://heroui.com/install | bash -s heroui-react
-```
-
----
-
 ## CRITICAL: v3 Only - Ignore v2 Knowledge
 
 **This guide is for HeroUI v3 ONLY.** Do NOT apply v2 patterns — the provider, styling, and component API all changed:

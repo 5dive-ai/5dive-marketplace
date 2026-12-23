@@ -12,14 +12,6 @@ HeroUI Native is a component library built on **Uniwind (Tailwind CSS for React 
 
 ---
 
-## Installation
-
-```bash
-curl -fsSL https://heroui.com/install | bash -s heroui-native
-```
-
----
-
 ## CRITICAL: Native Only - Do Not Use Web Patterns
 
 **This guide is for HeroUI Native ONLY.** Do NOT apply HeroUI React (web) patterns — the package, styling engine, and color format all differ:

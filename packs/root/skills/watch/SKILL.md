@@ -22,7 +22,7 @@ Every box is different, so the stock watcher is only the start. On hire your sta
 with no watch.conf yet it installs `tools/default.conf`, live at once for new logins, users,
 login keys, open ports and scheduled jobs (failed logins log-only), plus the posture sweep
 (`posture`: a secret file that became readable, a port open past the firewall, a site that
-started serving a leak) and your fixes' re-check (`rebroken`), each every 30 minutes. No owner
+started serving a leak, a bad skill another agent installed) and your fixes' re-check (`rebroken`), each every 30 minutes. No owner
 step. An existing watch.conf gets a new default signal once, by name (`setup.sh --default
 --merge-defaults`); one you deleted stays deleted. Then you study this one box and tailor your
 own watch.conf for it.
@@ -139,6 +139,7 @@ blocked and its block id.
 
 **`posture` sign:** a new finding line from `posture.sh --ids`. Open today's
 `~/security/posture/<date>.md` for its six parts, confirm it at the source, then steps 3-4.
+A line that starts `skill-` is a skill another agent installed: diagnose, "A `skill-…` finding".
 **`rebroken` sign:** a fix you recorded came undone. Before fixing it again, find what undid
 it (the file's new mtime and owner, the cron and deploy jobs that name it, the last route or
 config change) and fix that too: telling the owner "it came back, because X" is the finding.

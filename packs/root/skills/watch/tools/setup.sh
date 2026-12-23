@@ -55,7 +55,7 @@ what=$(grep -vE '^[[:space:]]*(#|$)' "$W/watch.conf" | while read -r kind name r
     new:*guard:keys*) echo "new login keys" ;;
     new:*guard:cron*) echo "new scheduled jobs" ;;
     new:*guard:logins*) echo "logins from a new place" ;;
-    new:*posture.sh*) echo "secret files anyone can read, ports open past the firewall and web leaks" ;;
+    new:*posture.sh*) echo "secret files anyone can read, ports open past the firewall, web leaks and bad skills other agents install" ;;
     new:*recheck.sh*) echo "fixes that come undone" ;;
     new:*files:*) echo "changed site files" ;;
     new:*) echo "new $name" ;;
