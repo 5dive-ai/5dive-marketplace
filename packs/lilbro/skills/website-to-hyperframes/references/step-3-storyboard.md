@@ -569,4 +569,4 @@ Summarize the plan clearly. Don't dump the full STORYBOARD.md — give the user 
 
 Both STORYBOARD.md and SCRIPT.md exist AND the user has explicitly approved the plan.
 
-**Autonomous mode exception:** if the user signaled autonomous mode in Step 2 ("surprise me" / "decide for me" / "just build it"), skip the approval wait. Present the storyboard summary inline as a heads-up and proceed straight to Step 4.
+**Autonomous mode exception:** if the user signaled autonomous mode in Step 2 ("surprise me" / "decide for me" / "just build it"), that is their yes for this step. Present the storyboard summary inline as a heads-up and proceed straight to Step 4.

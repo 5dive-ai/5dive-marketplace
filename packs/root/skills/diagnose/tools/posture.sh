@@ -17,7 +17,10 @@
 #                                 whole file sweep when 1 is not available
 #   3. 5dive guard look web       the access log: leaks that answered 2xx, sources
 #                                 refused 15+ times
-#   4. leakprobe.sh               every served site asked for .env, .git, .htaccess,
+#   4. 5dive guard look skills    every agent's installed skills, read, never run: one
+#                                 that installs a name nobody owns, pipes a download
+#                                 into a shell, hides text, or asks for keys
+#   5. leakprobe.sh               every served site asked for .env, .git, .htaccess,
 #                                 WordPress user lists, backups
 # Never prints a secret: a path, a line number, a mode, who can reach it.
 set -u
@@ -122,7 +125,16 @@ else
   notc "web log (5dive guard look web) did not run: older 5dive or no guard rights; traffic was NOT read"
 fi
 
-# ---- 4. the HTTP leak probe
+# ---- 4. the skills the other agents installed (root reads them; nothing in them is run)
+if k=$(timeout 150 5dive guard look skills --json 2>/dev/null) && printf '%s' "$k" | jq -e '.data.items' >/dev/null 2>&1; then
+  printf '%s' "$k" | jq -c '.data.items[] | {sev, check, where, who, why, fix, rebreak}' >> "$T/items"
+  printf '%s' "$k" | jq -r '.data.checked[]' >> "$T/checked"
+  printf '%s' "$k" | jq -r '.data.not_checked[]' >> "$T/not"
+else
+  notc "the agents' installed skills (5dive guard look skills) were not read: this 5dive is older than the view, or it did not answer"
+fi
+
+# ---- 5. the HTTP leak probe
 if [ -n "$probe" ]; then
   if p=$("$H/leakprobe.sh" --json --max-age=3600 2>/dev/null); then
     printf '%s' "$p" | jq -c '.leaks[] | {sev:"high", check:"leak", where:.url, who:"anyone on the internet",
