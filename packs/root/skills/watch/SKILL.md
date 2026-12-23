@@ -146,14 +146,16 @@ config change) and fix that too: telling the owner "it came back, because X" is 
 
 ## Offering a fix
 
-- **One address, port, user or login key closes it:** `5dive guard fix <ip|port|user|key>
-  <target> --why="<what, risk, how found>"`. The owner gets one card with Apply. Only their
+- **One address, port, user, login key, secret file or SSH password logins closes it:** `5dive
+  guard fix <ip|port|user|key|file> <target> --why="<what, risk, how found>"`, or `5dive guard fix
+  ssh passwords --why="..."`. One command per hole, one button each. The owner gets one card with Apply. Only their
   tap applies it; the block stays until they tap Undo. It may reach something that was there
   before (they said yes to this one thing); 5dive still refuses the owner's own address, live
   logins, the login port and 5dive's own access. A refusal is final: never route around it.
 - **Anything else** (a site's config, an app's code, a leaked key to rotate): write the change
   as a patch or on a branch, say in one line what it changes and what could break, and wait
-  for the owner's yes. You do not hold write rights on the owner's sites or code.
+  for the owner's yes. You do not hold write rights on the owner's sites or code: after the yes
+  give the patch to the agent that owns the site as a task, the same turn (diagnose, "The yes").
 
 ## Turning blocks on
 

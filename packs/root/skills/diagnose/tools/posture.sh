@@ -1,11 +1,12 @@
 #!/usr/bin/env bash
 # Root's posture sweep: one read of the whole server, every finding located.
 #
-# posture.sh [--ids] [--no-probe] [--max-age=<seconds>]
+# posture.sh [--ids] [--no-probe] [--fresh] [--max-age=<seconds>]
 #   default   writes ~/security/posture/<date>.md (the report) and latest.json,
 #             prints the report
 #   --ids     one "<check> <where>" line per finding (the watch's new-signal format)
 #   --no-probe  skip the HTTP leak probe
+#   --fresh   ask every site again too, not the leak probe's last hour (recheck.sh --fixed)
 #   --max-age=N reuse latest.json if younger than N seconds (the watch and recheck.sh)
 #
 # Sources, each one said in CHECKED or NOT CHECKED, never silently skipped:
@@ -26,17 +27,21 @@
 set -u
 H=$(cd "$(dirname "$0")" && pwd)
 D=$HOME/security/posture; mkdir -p "$D"; chmod 700 "$D" 2>/dev/null
-ids=; probe=1; maxage=0
-for a in "$@"; do case $a in --ids) ids=1 ;; --no-probe) probe= ;; --max-age=*) maxage=${a#*=} ;; esac; done
+ids=; probe=1; maxage=0; probeage=3600; seenonly=
+for a in "$@"; do case $a in --ids) ids=1 ;; --no-probe) probe= ;; --fresh) probeage=0 ;; --seen-ids) seenonly=1 ;; --max-age=*) maxage=${a#*=} ;; esac; done
 L=$D/latest.json
 
+list_ids() { jq -r '.items[] | select(.sev != "low") | "\(.check) \(.where | split(" ")[0])"' "$L" | sort -u; }
+# Every id a sweep ever listed: recheck.sh records a fix only for one of these.
+note_ids() { { cat "$D/seen-ids" 2>/dev/null; [ -s "$L" ] && list_ids; } | sort -u | tail -n 5000 > "$D/seen-ids.t" && mv -f "$D/seen-ids.t" "$D/seen-ids"; }
 emit() {
   if [ -n "$ids" ]; then
-    jq -r '.items[] | select(.sev != "low") | "\(.check) \(.where | split(" ")[0])"' "$L" | sort -u
+    list_ids
   else
     cat "$D/$(date -u +%F).md" 2>/dev/null || jq -r '.items[] | "[\(.sev)] \(.check): \(.where)"' "$L"
   fi
 }
+if [ -n "$seenonly" ]; then note_ids; exit 0; fi
 if [ "$maxage" -gt 0 ] && [ -s "$L" ] && [ $(( $(date +%s) - $(stat -c %Y "$L") )) -lt "$maxage" ]; then emit; exit 0; fi
 
 T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
@@ -78,7 +83,7 @@ while IFS= read -r f; do
   fi
   item high "secret-file" "${f}${lines:+ lines $lines} (mode $mode)" "this agent, so at least every agent account like it" \
     "this agent opened it without any right to it: so can the other accounts on this server" \
-    "chmod o-rwx '$f'   (if a service reads it as another account, first: chgrp <that service's group> '$f' && chmod g+r '$f')" \
+    "5dive guard fix file '$f' --why=\"...\"   (one Apply tap for the owner), or as root: chmod o-rwx '$f'   (if a service reads it as another account, first: chgrp <that service's group> '$f' && chmod g+r '$f')" \
     "A deploy or a tool that rewrites it can bring the mode back: re-check after the next deploy or config change."
 done < <(find /etc /srv /opt /var/www /var/backups /home /tmp /usr/local/etc -xdev -maxdepth 7 \
            \( -name node_modules -o -name .git -o -name .cache -o -path /etc/ssl/certs \) -prune -o \
@@ -98,7 +103,7 @@ if [ -z "$root_ok" ]; then   # the little an ordinary account can see of SSH and
   case "$pa" in *" yes"|*" YES"|*" Yes")
     item high "ssh-passwords" "sshd PasswordAuthentication yes (set at ${pa% *})" "anyone on the internet who reaches the SSH port" \
       "every account with a password can be guessed; bots try this all day" \
-      'printf "PasswordAuthentication no\nKbdInteractiveAuthentication no\n" > /etc/ssh/sshd_config.d/00-no-passwords.conf && sshd -t && systemctl reload ssh   (first make sure your own key login works)' \
+      '5dive guard fix ssh passwords --why="..."   (one Apply tap for the owner; needs a 5dive that lists ssh in: 5dive guard steps)' \
       "sshd keeps the FIRST value it reads: an earlier drop-in or cloud-init can turn it back on" ;;
   esac
   checked "SSH (from the readable files only): ${pa:-no PasswordAuthentication line found, the default applies}"
@@ -136,7 +141,7 @@ fi
 
 # ---- 5. the HTTP leak probe
 if [ -n "$probe" ]; then
-  if p=$("$H/leakprobe.sh" --json --max-age=3600 2>/dev/null); then
+  if p=$("$H/leakprobe.sh" --json --max-age="$probeage" 2>/dev/null); then
     printf '%s' "$p" | jq -c '.leaks[] | {sev:"high", check:"leak", where:.url, who:"anyone on the internet",
         why:"it answered \(.status) with \(.what)",
         fix:"block the path in the site config (Caddy: respond 404 for it), reload, re-run the leak probe; if it held a password or key, change it too",
@@ -150,6 +155,7 @@ fi
 
 jq -cs --slurpfile c <(jq -Rcs 'split("\n")|map(select(length>0))' "$T/checked") --slurpfile n <(jq -Rcs 'split("\n")|map(select(length>0))' "$T/not") \
   '{at:(now|todate), items:(sort_by(if .sev=="high" then 0 elif .sev=="medium" then 1 else 2 end)), checked:$c[0], not_checked:$n[0]}' "$T/items" > "$L.t" && mv -f "$L.t" "$L"
+note_ids
 chmod 600 "$L"
 
 R="$D/$(date -u +%F).md"

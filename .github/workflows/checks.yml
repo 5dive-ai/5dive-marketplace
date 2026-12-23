@@ -73,6 +73,14 @@ jobs:
       - name: voice-samples mutation arms
         run: bash scripts/test-voice-samples.sh
 
+  root-tools:
+    name: Root's re-check and leak probe tools
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: test-root-tools
+        run: bash scripts/test-root-tools.sh
+
   cards:
     name: card Skills lines match their manifests
     runs-on: ubuntu-latest

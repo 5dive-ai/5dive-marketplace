@@ -3,7 +3,8 @@
 # pages that must never answer a stranger, and name each one that does.
 #
 # leakprobe.sh [--site=<name>]... [--json] [--lines] [--max-age=<seconds>]
-#   sites: every --site, the names 5dive route ls knows, the names the web log
+#   sites: every --site, the address of every route 5dive route ls knows (a site under
+#          a path, like example.com/shop/, is asked there and not only at the top), the names the web log
 #          shows this server answered for (5dive guard look web), and the
 #          public names in ~/security/*/scope.md.
 #   --lines      one "leak <url> <what>" line per leak (the watch's new-signal format)
@@ -36,11 +37,11 @@ else
   # every name this server answers for
   mapfile -t found < <( {
     printf '%s\n' "${sites[@]:+${sites[@]}}"
-    timeout 20 5dive route ls --json 2>/dev/null | jq -r '.data.routes[]? | (.domain // .host // .name // empty)' 2>/dev/null
-    timeout 60 5dive guard look web --json 2>/dev/null | jq -r '.data.hosts[]?.host' 2>/dev/null
+    timeout 20 5dive route ls --json 2>/dev/null | jq -r '.data.routes[]? | (.url // .domain // .host // .name // empty)' 2>/dev/null
+    timeout 60 5dive guard look web --json 2>/dev/null | jq -r '.data.hosts[]?.host, .data.routes[]?' 2>/dev/null
     grep -hoE '^Public names:[[:space:]]*.*' "$HOME"/security/*/scope.md 2>/dev/null | sed 's/^Public names:[[:space:]]*//' | tr ', ' '\n\n'
     [ -r /etc/caddy/Caddyfile ] && grep -hoE '^[[:space:]]*([a-z0-9-]+\.)+[a-z]{2,}([[:space:]]*,[[:space:]]*([a-z0-9-]+\.)+[a-z]{2,})*[[:space:]]*\{' /etc/caddy/Caddyfile | tr -d '{ ' | tr ',' '\n'
-  } | tr 'A-Z' 'a-z' | sed -E 's#^https?://##; s#/.*##' | grep -E '^([a-z0-9-]+\.)+[a-z]{2,}$' | sort -u | head -n 30)
+  } | sed -E 's#^https?://##; s#[?\#].*##; s#/+$##' | awk '{ h = $0; sub(/\/.*/, "", h); print tolower(h) substr($0, length(h) + 1) }' | grep -E '^([a-z0-9-]+\.)+[a-z]{2,}(/[A-Za-z0-9._-]+)*$' | sort -u | head -n 40)
 
   # path | shape the body must carry (ERE, case-insensitive) | what it exposes
   read -r -d '' PROBES <<'EOF'
