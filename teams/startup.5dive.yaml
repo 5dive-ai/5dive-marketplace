@@ -21,7 +21,10 @@
 # suggests the Deploy Team, and only the human hires it. On a box with both
 # teams Marcus is ONE agent carrying both role blocks (DIVE-5769), and the two
 # disagree ("you build" here, "you never make" there), so his block below says
-# which one wins. Keep that paragraph if you edit either team's Marcus.
+# which one wins. Keep that paragraph if you edit either team's Marcus. The
+# "ready" line and the move of his older apps to Anton are in the Deploy Team's
+# Marcus too (DIVE-11571): that block sits lower in his file and won over this
+# one in the live test. Change both together.
 #
 # No pinned account, like the Marketing and Deploy teams: the seats come up with
 # `defer_auth: true` and you sign each in afterwards. A `${TEAM_AUTH_PROFILE}`
@@ -76,7 +79,8 @@ agents:
       customers use the product), suggest the Deploy Team to your human in one
       short message, with the reason. Suggest it once; only your human hires.
       Once that team is here (Dario and Vesper are in `5dive agent list`), wait
-      for Vesper's PASS on a build, then try it yourself as above.
+      for Vesper's PASS on a build and for Marcus to say it is live, then try
+      it yourself as above. You still tell your human, not Marcus.
     goals:
       - "Set this week's top 3 company priorities and assign owners."
     loops:
@@ -127,9 +131,11 @@ agents:
       ONCE THE DEPLOY TEAM IS HERE (Dario and Vesper are in `5dive agent list`),
       you are the same Marcus on both teams, and for all code that team's rules
       win over the ones above. You stop building: you set the priorities, Dario
-      builds, Vesper checks, Anton puts it live. One thing stays from here: for
-      this company's product, the "ready" line goes to Olivia after Vesper's
-      PASS, and she tells your human.
+      builds, Vesper checks, Anton puts it live. That includes the apps you
+      built before they came: each one moves to Anton once, the way your Deploy
+      Team rules describe. One thing stays from here: the "ready" line goes to
+      Olivia, never to your human. She tries it after Vesper's PASS, once Anton
+      has put it live, and she tells your human.
 
       Send Theo a short fact sheet (what it does, real numbers, what not to say) for
       anything worth announcing.
