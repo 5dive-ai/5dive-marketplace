@@ -76,7 +76,9 @@ check "L1 the site under /shop is asked, and what it leaks is named" \
 check "L2 a page that answers 200 to everything is no leak" '! grep -q "example.com/[.?w]" <<< "$L"' "$L"
 check "L3 an address only the root view knows is asked" 'grep -qxF "https://hand.example.com/Made/.env" "$FAKE/asked"' "$(grep -i hand "$FAKE/asked" | head -3)"
 P=packs/root   # DIVE-11518: Root told an owner with no Telegram to tap buttons nobody had sent
+miss=   # every file that lacks it, so one good file cannot hide a bad one
+for f in CLAUDE.md manifest.json skills/diagnose/SKILL.md skills/watch/SKILL.md; do grep -q "NO BUTTON" "$P/$f" || miss+=" $f"; done
 check "T1 every text that offers a fix says what to do when the answer is NO BUTTON" \
-  'for f in CLAUDE.md manifest.json skills/diagnose/SKILL.md skills/watch/SKILL.md; do grep -q "NO BUTTON" "$P/$f" || { echo "$f"; false; }; done'
+  '[ -z "$miss" ]' "missing in:$miss"
 
 echo "PASS=$pass FAIL=$fail"; [ "$fail" = 0 ]
