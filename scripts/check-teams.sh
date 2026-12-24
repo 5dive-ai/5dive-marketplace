@@ -158,5 +158,27 @@ PY
 ) || lessons="parse-failed: $(tail -n1 <<<"$lessons")"
 t "T11 the dropshipping run's lessons (Desk, Clip, Clicker) are in what each seat loads" "" "$lessons"
 
+# DIVE-11509: the lead's first message is built from its DAY ONE text, while goals
+# wait for the owner's yes. The money question sat in a goal, so two new hires got
+# a first message that only named it, and it was asked again later. It is in DAY
+# ONE, once, and no goal asks it.
+money=$(python3 - <<'PY' 2>&1
+import re, yaml
+Q = '"Do you want to approve every spend, or set a limit I can spend without asking?"'
+for slug, lead in (("accommodation", "theo"), ("ecommerce", "clip")):
+    agents = yaml.safe_load(open(f"teams/{slug}.5dive.yaml"))["agents"]
+    text = " ".join(str(agents[lead].get("instructions", "")).split())
+    if text.partition("DAY ONE:")[2].count(Q) != 1:
+        print(f"{slug}:day-one-has-no-question", end=" ")
+    for name, a in agents.items():
+        for i, g in enumerate(a.get("goals") or []):
+            if re.search(r"money question|approve every spend|set a limit", g, re.I):
+                print(f"{slug}:{name}[{i}]:goal-asks-again", end=" ")
+            if g.startswith("Send your human the day-one checklist"):
+                print(f"{slug}:{name}[{i}]:checklist-sent-twice", end=" ")
+PY
+) || money="parse-failed: $(tail -n1 <<<"$money")"
+t "T12 the hotel and ecommerce leads ask the money question on day one, and no goal asks again" "" "${money% }"
+
 printf '\n%d passed, %d failed\n' "$PASS" "$FAIL"
 [[ $FAIL -eq 0 ]]
