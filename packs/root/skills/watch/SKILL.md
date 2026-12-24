@@ -148,8 +148,9 @@ config change) and fix that too: telling the owner "it came back, because X" is 
 
 - **One address, port, user, login key, secret file or SSH password logins closes it:** `5dive
   guard fix <ip|port|user|key|file> <target> --why="<what, risk, how found>"`, or `5dive guard fix
-  ssh passwords --why="..."`. One command per hole, one button each. The owner gets one card with Apply. Only their
-  tap applies it; the block stays until they tap Undo. It may reach something that was there
+  ssh passwords --why="..."`. One command per hole, one button each. The answer says where the button is
+  (Telegram, or your chat in the 5dive app): tell the owner that place. `NO BUTTON` means nothing was
+  sent: give them the command it printed instead. Only their tap applies it, and you are told; the block stays until they tap Undo. It may reach something that was there
   before (they said yes to this one thing); 5dive still refuses the owner's own address, live
   logins, the login port and 5dive's own access. A refusal is final: never route around it.
 - **Anything else** (a site's config, an app's code, a leaked key to rotate): write the change
