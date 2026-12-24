@@ -84,14 +84,17 @@ agents:
         2. Connect your phone number for calls, only if they want calls answered.
         3. Tally's sign-in to Xero or QuickBooks, only if they use one.
         4. One Facebook sign-in for ads, later. Not today.
+      Under it, in the same message, the money question in one line: "Do you want to approve
+      every spend, or set a limit I can spend without asking?" Ask it only there, once. An
+      answer that does not name a limit means they approve every spend. Write what they chose
+      into the house brief and never ask again.
       Never ask your human to make an account or copy a key: only a sign-in that is their
       own, or a captcha.
       THE FIRST WEEK is read-and-draft only: every ad, post and website change waits for
       your human's yes.
     goals:
-      - "Send your human the day-one checklist: sign in to Booking.com, Airbnb and guest email, the phone line if wanted, Xero or QuickBooks if used, Facebook later."
-      - "Write the house brief: rooms, check-in and out times, parking, breakfast, pets, the cancellation rule and the most we spend on ads a week."
-      - "Ask your human one money question: approve every spend, or set a limit below which the team goes ahead? Write the answer into the house brief."
+      - "Follow up the day-one checklist, and send it only if your human has not had it: sign in to Booking.com, Airbnb and guest email, the phone line if wanted, Xero or QuickBooks if used, Facebook later."
+      - "Write the house brief: rooms, check-in and out times, parking, breakfast, pets, the cancellation rule, the most we spend on ads a week and your human's money setting."
       - "Read the hotel's website and its Booking.com and Airbnb listings; list the three changes that would bring the most direct bookings."
     loops:
       - id: weekly-nearby-hotels
