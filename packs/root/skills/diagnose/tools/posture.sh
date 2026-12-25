@@ -23,6 +23,9 @@
 #                                 into a shell, hides text, or asks for keys
 #   5. leakprobe.sh               every served site asked for .env, .git, .htaccess,
 #                                 WordPress user lists, backups
+# With --ids, a sweep that lost root's view exits 3 and says why (it ran out of time, or an
+# earlier sweep on this server had it): the watch and recheck.sh then say "could not check"
+# instead of reading the shorter list as clean. The report is still written.
 # Never prints a secret: a path, a line number, a mode, who can reach it.
 set -u
 H=$(cd "$(dirname "$0")" && pwd)
@@ -30,6 +33,10 @@ D=$HOME/security/posture; mkdir -p "$D"; chmod 700 "$D" 2>/dev/null
 ids=; probe=1; maxage=0; probeage=3600; seenonly=
 for a in "$@"; do case $a in --ids) ids=1 ;; --no-probe) probe= ;; --fresh) probeage=0 ;; --seen-ids) seenonly=1 ;; --max-age=*) maxage=${a#*=} ;; esac; done
 L=$D/latest.json
+HAD=$D/root-view-seen   # a sweep on this server has had root's view
+ROOT_WAIT=${POSTURE_ROOT_WAIT:-180}   # seconds; the watch gives the whole sweep 300
+# a server swept before this file existed: that view's own control line says it ran
+[ -e "$HAD" ] || { [ -s "$L" ] && jq -e 'any(.checked[]?; startswith("control: an ordinary account reads"))' "$L" >/dev/null 2>&1 && : > "$HAD"; }
 
 list_ids() { jq -r '.items[] | select(.sev != "low") | "\(.check) \(.where | split(" ")[0])"' "$L" | sort -u; }
 # Every id a sweep ever listed: recheck.sh records a fix only for one of these.
@@ -37,6 +44,8 @@ note_ids() { { cat "$D/seen-ids" 2>/dev/null; [ -s "$L" ] && list_ids; } | sort 
 emit() {
   if [ -n "$ids" ]; then
     list_ids
+    local lost; lost=$(jq -r '.root_lost // empty' "$L")
+    if [ -n "$lost" ]; then echo "posture.sh: incomplete, $lost" >&2; exit 3; fi
   else
     cat "$D/$(date -u +%F).md" 2>/dev/null || jq -r '.items[] | "[\(.sev)] \(.check): \(.where)"' "$L"
   fi
@@ -52,14 +61,24 @@ checked() { printf '%s\n' "$1" >> "$T/checked"; }
 notc() { printf '%s\n' "$1" >> "$T/not"; }
 
 # ---- 1. root's view
-root_ok=
-if out=$(timeout 180 5dive guard look posture --json 2>/dev/null) && printf '%s' "$out" | jq -e '.data.items' >/dev/null 2>&1; then
-  root_ok=1
+root_ok=; root_lost=
+out=$(timeout "$ROOT_WAIT" 5dive guard look posture --json 2>/dev/null); rootrc=$?
+if [ "$rootrc" = 0 ] && printf '%s' "$out" | jq -e '.data.items' >/dev/null 2>&1; then
+  root_ok=1; : > "$HAD"
   printf '%s' "$out" | jq -c '.data.items[]' >> "$T/items"
   printf '%s' "$out" | jq -r '.data.checked[]' >> "$T/checked"
   printf '%s' "$out" | jq -r '.data.not_checked[]' >> "$T/not"
 else
-  notc "root's view (5dive guard look posture) did not run: this 5dive is older than the view, or this agent may not use guard. The firewall, sshd's drop-ins only root can read, sudoers and what root runs were NOT checked; ask the team lead to update 5dive"
+  unseen="The firewall, sshd's drop-ins only root can read, sudoers and what root runs were NOT checked"
+  if [ "$rootrc" = 124 ]; then
+    root_lost="root's view (5dive guard look posture) ran out of time after $ROOT_WAIT s: the server is busy"
+    notc "$root_lost. $unseen; run this again when it is quieter"
+  elif [ -e "$HAD" ]; then
+    root_lost="root's view (5dive guard look posture) failed with exit code $rootrc, and an earlier sweep here had it"
+    notc "$root_lost. $unseen; run that command by hand to see why"
+  else
+    notc "root's view (5dive guard look posture) did not run: this 5dive is older than the view, or this agent may not use guard. $unseen; ask the team lead to update 5dive"
+  fi
 fi
 
 # ---- 2. this seat's own reach (always: a file I can open, every account like me can)
@@ -154,7 +173,7 @@ if [ -n "$probe" ]; then
 fi
 
 jq -cs --slurpfile c <(jq -Rcs 'split("\n")|map(select(length>0))' "$T/checked") --slurpfile n <(jq -Rcs 'split("\n")|map(select(length>0))' "$T/not") \
-  '{at:(now|todate), items:(sort_by(if .sev=="high" then 0 elif .sev=="medium" then 1 else 2 end)), checked:$c[0], not_checked:$n[0]}' "$T/items" > "$L.t" && mv -f "$L.t" "$L"
+  --arg lost "$root_lost" '{at:(now|todate), root_lost:$lost, items:(sort_by(if .sev=="high" then 0 elif .sev=="medium" then 1 else 2 end)), checked:$c[0], not_checked:$n[0]}' "$T/items" > "$L.t" && mv -f "$L.t" "$L"
 note_ids
 chmod 600 "$L"
 

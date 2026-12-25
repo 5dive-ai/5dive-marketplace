@@ -70,6 +70,9 @@ Then do what the tools cannot:
 `posture.sh --ids` prints one line per finding; the watch runs it every 30 minutes (a new
 line is a sign). Root's view needs a 5dive with `guard look posture`: on an older one the
 report says what it could not see. Ask the team lead to update 5dive, never guess.
+If root's view ran out of time, or stopped working after an earlier sweep had it, `--ids`
+exits 3 and says which: the watch files a `could not check` sign and `recheck.sh` says it
+could not run. The server was too busy, or something took the view away: find out which.
 
 ## A `skill-…` finding: another agent's skill
 
