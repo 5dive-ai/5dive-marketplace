@@ -9,6 +9,7 @@
 #   R6  a fix can be recorded after a later sweep no longer lists it.
 #   L1  the leak probe asks a site published under a path, there and not only at the top.
 #   L2  a page that answers 200 to everything is not a leak.
+#   O1  the trading order scripts refuse what is above the owner's limits (their own test file).
 #   L3  a published address only root's view knows is asked too; the host is lower-cased, the path is not.
 # shellcheck disable=SC2016,SC2034
 set -u
@@ -75,4 +76,7 @@ check "L1 the site under /shop is asked, and what it leaks is named" \
   'grep -q "^leak https://box.example.com/shop/.htaccess " <<< "$L" && grep -qF "leak https://box.example.com/shop/?rest_route=/wp/v2/users " <<< "$L"' "$L"
 check "L2 a page that answers 200 to everything is no leak" '! grep -q "example.com/[.?w]" <<< "$L"' "$L"
 check "L3 an address only the root view knows is asked" 'grep -qxF "https://hand.example.com/Made/.env" "$FAKE/asked"' "$(grep -i hand "$FAKE/asked" | head -3)"
+
+O=$(python3 "$HERE/../packs/root/skills/trading-scripts/tools/test_order_scripts.py" 2>&1); o=$?
+check "O1 the order scripts: every limit holds on recorded data and on fake brokers (DIVE-11594)" '[ "$o" = 0 ]' "$O"
 echo "PASS=$pass FAIL=$fail"; [ "$fail" = 0 ]

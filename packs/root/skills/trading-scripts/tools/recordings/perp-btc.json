@@ -1,0 +1,15 @@
+{
+ "about": "BTC/USDT:USDT on Bybit: a real price and funding rate; the account is made up",
+ "symbol": "BTC/USDT:USDT",
+ "now": 1798170299.386,
+ "price": 49422.7,
+ "price_time": 1798170299.386,
+ "market_open": true,
+ "equity": 10000,
+ "day_start_equity": 10050,
+ "positions": [],
+ "open_orders": [],
+ "shortable": true,
+ "funding_rate": 8.15e-05,
+ "funding_hours": 8.0
+}
