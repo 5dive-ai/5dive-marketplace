@@ -8,9 +8,10 @@
 #
 # The same three faces sell it on 5dive.ai/hotels (lib/hotels-page.ts TEAM,
 # DIVE-11075): Theo on direct bookings, Desk on guests, Tally on suppliers and
-# invoices. Shape copied from the Ecommerce Team (DIVE-6901): one lead, the
-# others report to it, one optional channel, the owner's money setting decides
-# every spend.
+# invoices. Their job names are the page's too (DIVE-11677): Marketer, Receptionist,
+# Administrator. The app translates them, so a new name needs its word there first.
+# Shape copied from the Ecommerce Team (DIVE-6901): one lead, the others report to
+# it, one optional channel, the owner's money setting decides every spend.
 #
 # Theo leads (lodar, 2026-12-22): Desk is busy with guests all day, so the lead's
 # work sits with Theo: the day-one checklist, the money question, the house brief
@@ -59,7 +60,7 @@ defaults:
 agents:
   theo:
     pack: theo
-    role: "Marketing"
+    role: "Marketer"
     reports_to: []
     channels: telegram
     telegram_token: "${TEAM_TG_TOKEN}"
@@ -125,7 +126,7 @@ agents:
 
   desk:
     pack: desk
-    role: "Guest services"
+    role: "Receptionist"
     reports_to: [theo]
     model: sonnet
     email_inbound: open                      # a guest's first email reaches Desk at once, day or night
@@ -180,7 +181,7 @@ agents:
 
   tally:
     pack: tally
-    role: "Hotel admin"
+    role: "Administrator"
     reports_to: [theo]
     model: sonnet
     skills: [5dive-cli, chase-invoices]

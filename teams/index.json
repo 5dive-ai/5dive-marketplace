@@ -286,21 +286,21 @@
       "roster": [
         {
           "key": "theo",
-          "role": "Marketing",
+          "role": "Marketer",
           "model": "opus",
           "reports_to": null,
           "pack": "theo"
         },
         {
           "key": "desk",
-          "role": "Guest services",
+          "role": "Receptionist",
           "model": "sonnet",
           "reports_to": "theo",
           "pack": "desk"
         },
         {
           "key": "tally",
-          "role": "Hotel admin",
+          "role": "Administrator",
           "model": "sonnet",
           "reports_to": "theo",
           "pack": "tally"
