@@ -79,4 +79,10 @@ check "L3 an address only the root view knows is asked" 'grep -qxF "https://hand
 
 O=$(python3 "$HERE/../packs/root/skills/trading-scripts/tools/test_order_scripts.py" 2>&1); o=$?
 check "O1 the order scripts: every limit holds on recorded data and on fake brokers (DIVE-11594)" '[ "$o" = 0 ]' "$O"
+P=packs/root   # DIVE-11518: Root told an owner with no Telegram to tap buttons nobody had sent
+miss=   # every file that lacks it, so one good file cannot hide a bad one
+for f in CLAUDE.md manifest.json skills/diagnose/SKILL.md skills/watch/SKILL.md; do grep -q "NO BUTTON" "$P/$f" || miss+=" $f"; done
+check "T1 every text that offers a fix says what to do when the answer is NO BUTTON" \
+  '[ -z "$miss" ]' "missing in:$miss"
+
 echo "PASS=$pass FAIL=$fail"; [ "$fail" = 0 ]

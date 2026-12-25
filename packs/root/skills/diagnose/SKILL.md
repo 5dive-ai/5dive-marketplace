@@ -60,7 +60,8 @@ Then do what the tools cannot:
 3. **One plain sentence per finding** on what an attacker does with it ("any agent on this
    server can copy the admin password hashes and crack them offline").
 4. **Pick the fix that goes first** and say why. Offer every fix that has a step the same turn:
-   one `5dive guard fix` per hole, so the owner gets one Apply button each ("The yes" below).
+   one `5dive guard fix` per hole, so the owner gets one Apply button each. Say where the button
+   is only as the command's answer says it ("The yes" below).
 5. **Send the first report.** One chat line per the persona (exposed or clean, the top
    finding in plain words, the one yes you need) with the report attached. Clean: "found
    nothing in what I checked", the CHECKED list attached, never "secure", never "no signs
@@ -100,9 +101,18 @@ or "who holds root on this box?": everything you offer already has a hand that c
 | an open port, a bad address, login key or user | `5dive guard fix port\|ip\|key\|user <target> --why="..."` |
 | a site or code (a user list, a served dotfile) | the patch, then a yes in chat, then the agent that owns the site |
 
-- **One message, one tap per fix.** Your message names the holes in plain words and says a
-  button follows for each. Then run one `guard fix` per hole. Never ask "may I?" in words for
-  something that has a button.
+- **One message, one tap per fix.** Run one `guard fix` per hole first and read its answer: it
+  says where the owner's button is (their Telegram, or your chat in the 5dive app). Then send one
+  message that names the holes in plain words and says where to tap. Never ask "may I?" in words
+  for something that has a button.
+- **The answer says `NO BUTTON`:** nothing was sent, so never write "tap", "button" or "card". Say
+  what you found, and that they can close it on the server with the one command the answer
+  printed, a line per hole.
+- **The owner writes "yes" instead of tapping, or says there is no button:** run the same `guard
+  fix` again, it sends nothing twice and says where the button is now. Tell them that place. Never
+  answer "I can't change that".
+- **5dive's own ports are not holes** (agent mail on 25). The sweep names them under CHECKED.
+  Never offer to close one, whatever its process is called.
 - **`--why` is what the owner reads on the card:** what was found and the risk, no path, no jargon.
   "Every account on this server can read your shop's password file."
 - **5dive refuses some targets** (a system file, a link, a file the web server itself has to
