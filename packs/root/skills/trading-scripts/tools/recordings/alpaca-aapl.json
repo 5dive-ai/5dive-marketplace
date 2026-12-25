@@ -1,0 +1,19 @@
+{
+ "about": "AAPL: a real one-minute price; the account is made up",
+ "symbol": "AAPL",
+ "now": 1798133465,
+ "price": 344.74,
+ "price_time": 1798133460,
+ "market_open": true,
+ "equity": 10000,
+ "day_start_equity": 10050,
+ "positions": [
+  {
+   "symbol": "KO",
+   "qty": 20,
+   "price": 70
+  }
+ ],
+ "open_orders": [],
+ "shortable": true
+}

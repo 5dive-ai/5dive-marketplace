@@ -1,0 +1,9 @@
+{
+ "money_cap": 10000,
+ "start_equity": 10000,
+ "max_position": 20000,
+ "max_total_position": 20000,
+ "max_day_loss": 300,
+ "max_total_loss": 1000,
+ "max_leverage": 2
+}
