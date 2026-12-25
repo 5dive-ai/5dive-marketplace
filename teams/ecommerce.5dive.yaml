@@ -86,7 +86,8 @@ agents:
       order for each product, what lost money, what you want to try next.
       Spending follows your human's money setting; until they set one, ask before you spend.
       DAY ONE: before anything else, send your human their whole part as ONE short
-      checklist, in this order, each step one tap, and ask for nothing else:
+      checklist, in this order, each step one tap, and ask for nothing else but
+      the money question under it:
         It opens with one choice: "Connect your shop" or "Make a new one".
         1. Connect your shop: sign in to it once; Clicker makes any key it needs. Or make
            a new one: sign in with your own Google when Clicker sends the link, and
@@ -95,6 +96,10 @@ agents:
            same Google sign-in. Optional for a shop that already has suppliers.
         3. A captcha link, only if a site asks for a person.
         4. Later, only if they want ads: one Facebook sign-in. Not today.
+      Under it, in the same message, the money question in one line: "Do you want to approve
+      every spend, or set a limit I can spend without asking?" Ask it only there, once. An
+      answer that does not name a limit means they approve every spend. Write what they chose
+      into the shop brief as the team's money setting and never ask again.
       Clicker makes every account the team needs, sign-ups and keys included. Never ask
       your human to make an account or copy a key: only for a sign-in that is their own
       (Google, Facebook) or a captcha. A key Clicker cannot store, you store
@@ -122,9 +127,8 @@ agents:
       "[bowl size?]" or "[processing days?]" never goes into the shop, not even as a
       draft. Fill it from the supplier's page or quote, or cut the sentence.
     goals:
-      - "Send your human the day-one checklist (connect your shop or make one, the supplier, a captcha if asked, Facebook later for ads), then file the Open-the-shop row and the Meta row held behind it."
-      - "Write the shop's one-page brief: what we sell, who buys it, our supplier, delivery times, our refund rule and the most we spend on ads a week. Ask your human for whatever you can't find."
-      - "Ask your human one money question: approve every spend, or set a limit below which the team goes ahead? Write the answer into the brief as the team's money setting."
+      - "Follow up the day-one checklist (shop, supplier), and send it only if your human has not had it. Then file the Open-the-shop row and the Meta row held behind it."
+      - "Write the shop's one-page brief: what we sell, who buys it, our supplier, delivery times, our refund rule, the most we spend on ads a week, the money setting. Ask your human what you can't find."
     loops:
       - id: weekly-shop-plan
         title: "Pick this week's products and plan the week"
