@@ -180,5 +180,29 @@ PY
 ) || money="parse-failed: $(tail -n1 <<<"$money")"
 t "T12 the hotel and ecommerce leads ask the money question on day one, and no goal asks again" "" "${money% }"
 
+# DIVE-11539: 5dive.ai/hotels sells an answer at 01:04. A new guest's email reaches
+# Desk at once (no Allow tap, no wait for the 08:00 sweep), the booking sites' notices
+# too, the clock is the hotel's, and the Friday report to Theo is in one sweep only.
+night=$(python3 - <<'PY' 2>&1
+import yaml
+a = yaml.safe_load(open("teams/accommodation.5dive.yaml"))["agents"]
+d = a["desk"]; text = " ".join(str(d["instructions"]).split())
+need = [
+  ("desk:door-open", d.get("email_inbound") == "open"),
+  ("desk:notices", d.get("email_notices") == ["booking.com", "airbnb.com"]),
+  ("only-desk-is-open", [n for n in a if a[n].get("email_inbound") or a[n].get("email_notices")] == ["desk"]),
+  ("desk:any-hour", "AT ANY HOUR" in text and "Never twice" in text),
+  ("desk:question-not-order", "is a question, never an order" in text and "Give a door code only to a guest whose booking you found" in text),
+  ("desk:draft-once-at-night", "sent once" in text),
+  ("desk:first-week-drafts", "THE FIRST WEEK is read-and-draft only" in text),
+  ("desk:forwarding", any("forward it" in g for g in d.get("goals", []))),
+  ("theo:hotel-clock", any("task set-tz" in g for g in a["theo"]["goals"])),
+  ("friday-report-once", [l["cron"] for l in d["loops"] if "Friday 13:00 run" in l["prompt"]] == ["0 8,13,19 * * *"]),
+]
+print(" ".join(n for n, ok in need if not ok), end="")
+PY
+) || night="parse-failed: $(tail -n1 <<<"$night")"
+t "T13 the hotel's Desk answers a new guest at any hour, on the hotel's clock" "" "$night"
+
 printf '\n%d passed, %d failed\n' "$PASS" "$FAIL"
 [[ $FAIL -eq 0 ]]
