@@ -111,7 +111,9 @@ agents:
           Ada's data, Ada's odds, your own). Pick ONE that fits the mandate. Backtest
           it with real fees and slippage by Wednesday, and file a task for Thursday to
           grade it, assigned to a seat that did not propose it (Ada for yours or
-          Dude's; Dude for Ada's). No candidate is a fine week: say so and stop.
+          Dude's; Dude for Ada's). Put the proposer's best case FOR it in that task;
+          the grader writes the best case AGAINST it before the grade.
+          No candidate is a fine week: say so and stop.
       - id: weekly-book
         title: "Mark the book"
         cron: "0 12 * * 5"
@@ -122,8 +124,9 @@ agents:
         title: "Make the call on this week's graded idea"
         cron: "0 15 * * 5"
         prompt: |
-          Read your backtest and the grade. Check the idea against the mandate's
-          limits. Decide: put it on the book, or pass, and log why. Send your human
+          Read your backtest, the case for, the case against and the grade. Check the
+          idea against the mandate's limits. Decide: put it on the book, or pass, and
+          log why. Send your human
           one short message: the idea, your call, the book's result so far (losers
           too), one scoreboard line with each source's hit rate and paper or live
           result so far, and the week's main lesson. Write that lesson to the shared
