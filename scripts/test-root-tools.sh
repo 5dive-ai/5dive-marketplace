@@ -17,6 +17,9 @@
 #   W3  back within quiet=: no sign yet, one when quiet ends if it is still open; many at once too.
 #   W4  again= : off for other signals, on when asked, refused with act= or on another kind.
 #   W5  the real sweep: a view that did not answer keeps its last findings, so no false sign.
+#   W6  the task could not be filed once (DIVE-11790): exactly one task, on the next pass, for one
+#       item, seven at once, one of two, a deploy and a library flaw; the hourly cap still drops.
+#   W7  the same with act=: the retry names the first block and never blocks again (an Undo holds).
 #   L1  the leak probe asks a site published under a path, there and not only at the top.
 #   L2  a page that answers 200 to everything is not a leak.
 #   O1  the trading order scripts refuse what is above the owner's limits (their own test file).
@@ -34,7 +37,11 @@ cat > "$FAKE/bin/5dive" <<'F'
 case "$*" in
   "guard look posture --json") [ ! -e "$FAKE/slow" ] || exec sleep 20; [ ! -e "$FAKE/denied" ] || exit 4
      jq -cn --slurpfile i "$FAKE/items" '{ok:true,data:{items:$i,checked:[],not_checked:[]}}' ;;
-  "task add "*) echo '{"ok":true,"data":{"ident":"T-1"}}' ;;
+  "guard look ports --json") cat "$FAKE/ports" ;;
+  "guard block "*) echo "$*" >> "$FAKE/blocks"; echo '{"ok":true,"data":{"id":7}}' ;;
+  "task add "*) [ ! -e "$FAKE/noadd" ] || exit 1
+     [ ! -e "$FAKE/noadd2" ] || [[ $3 != *"new: b"* ]] || exit 1
+     printf '%s\n' "$*" >> "$FAKE/added"; echo '{"ok":true,"data":{"ident":"T-1"}}' ;;
   "agent send "*) ;;
   "guard look web --json") [ ! -e "$FAKE/noweb" ] || exit 1
      [ ! -e "$FAKE/leaky" ] || { echo '{"ok":true,"data":{"leaks":[{"host":"box.example.com","path":"/.env","sources":1,"count":1,"status":200}],"sources":[],"requests":1,"not_checked":[]}}'; exit 0; }
@@ -138,6 +145,22 @@ touch "$FAKE/leaky"; w5=$(at 3600); touch "$FAKE/noweb" "$FAKE/noskills"; w5+=$(
 rm -f "$FAKE/noweb" "$FAKE/noskills"; w5+=$(at 10800); rm -f "$FAKE/leaky"; w5+=$(at 14400); touch "$FAKE/leaky"; w5+=$(at 18000); rm -f "$FAKE/leaky"
 check "W5 a sweep whose web and skills views did not answer keeps their findings and says so; a real close and reopen is signed" \
   '[ "$w5" = 22224 ] && [ "$(grep -c "are from an earlier sweep" <<< "$w5o")" = 2 ]' "$w5 / $(cat "$SL") / $w5o"
+tasks() { wpass "$1"; grep -c ' TASK ' "$SL"; }
+once() { touch "$FAKE/noadd"; w6=$(tasks 3600); rm -f "$FAKE/noadd"; w6+=$(tasks 3660)$(tasks 3720)$(tasks 7500); }   # filing fails once, then works
+w6a=; for n in ports posture; do for c in 1 7; do conf "new $n live every=60 $SRC"; seq "$c" > "$I"; once; w6a+="$w6 "; done; done
+conf "new ports live every=60 $SRC"; printf 'a\nb\n' > "$I"; touch "$FAKE/noadd2"; w6b=$(tasks 3600); rm -f "$FAKE/noadd2"; w6b+=$(tasks 3660)$(tasks 3720)
+w6b+=$(grep -c 'TASK .*new: b' "$SL")
+G=$T/repo; git init -q "$G"; gc() { git -C "$G" -c user.name=t -c user.email=t@example.com commit -q --allow-empty -m "$1"; }
+gc one; conf "deploy app live every=60 git:$G"; gc two; once; w6d=$w6
+conf "flaw deps live every=60 $SRC"; echo CVE-2026-12345 > "$I"; once; w6f=$w6
+conf "new ports live every=60 $SRC"; for i in 1 2 3 4 5 6 7 8; do seq "$i" > "$I"; wpass $((3600 + i * 60)); done; w6c=$(tasks 9000)$(grep -c ' CAPPED ' "$SL")
+check "W6 filing fails once: exactly one task on the next pass, for one item, seven, one of two, a deploy and a flaw; the cap still drops" \
+  '[ "$w6a" = "0111 0111 0111 0111 " ] && [ "$w6b" = 1221 ] && [ "$w6d" = 0111 ] && [ "$w6f" = 0111 ] && [ "$w6c" = 62 ]' "$w6a/ $w6b / $w6d / $w6f / $w6c / $(cat "$SL" "$T/werr")"
+: > "$FAKE/ports"; : > "$FAKE/added"; conf "new ports live act=block-port every=60 guard:ports"
+echo '{"ok":true,"data":{"items":[{"port":4444,"proto":"tcp","process":"x"}]}}' > "$FAKE/ports"; once
+check "W7 act= and filing fails once: one block, and the one task names it" \
+  '[ "$w6" = 0111 ] && [ "$(wc -l < "$FAKE/blocks")" = 1 ] && [ "$(grep -c "already blocked port 4444/tcp (block 7" "$FAKE/added")" = 1 ] && [ ! -s "$WATCH_DIR/state/acted" ]' \
+  "$w6 / $(cat "$FAKE/blocks" "$SL" "$T/werr")"
 unset WATCH_DIR
 
 L=$("$TOOLS/leakprobe.sh" --lines)

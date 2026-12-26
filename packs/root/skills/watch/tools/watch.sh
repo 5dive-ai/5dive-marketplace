@@ -65,7 +65,16 @@ act() { # target why -> sets acted (the line for the task body)
   fi
 }
 
+# state/acted: "<hash>\t<acted line>", a block whose task was not filed. The retry says it and does
+# not block again: the owner may have tapped Undo in between.
+recall_act() { # hash -> sets acted and drops the line; non-zero if there is none
+  [ "$kind" = new ] && [ -s "$S/acted" ] || return 1
+  acted=$(awk -F'\t' -v k="$1" '$1==k {print $2; exit}' "$S/acted"); [ -n "$acted" ] || return 1
+  awk -F'\t' -v k="$1" '$1!=k' "$S/acted" > "$S/acted.t"; mv -f "$S/acted.t" "$S/acted"
+}
+
 # hit <key> <one line> [target] [detail] [quiet] [why]: one sign of the current signal.
+# Non-zero only when its task could not be filed: the caller must then not count it as seen.
 hit() {
   local blk=${O[act]:-} key=$1 msg target=${3:-} detail=${4:-} quiet=${5:-${O[quiet]:-3600}} why k id body acted=
   msg=$(printf '%s' "$2" | oneline 160); why=$(printf '%s' "${6:-$2}" | oneline 120)
@@ -73,7 +82,7 @@ hit() {
   seen "$k" && return 0
   remember "$k" "$quiet"
   if [ -z "${O[live]:-}" ]; then say "LOG-ONLY $name: $msg"; return 0; fi
-  [ -n "${O[act]:-}" ] && [ -n "$target" ] && act "$target" "$why"
+  [ -n "${O[act]:-}" ] && [ -n "$target" ] && { recall_act "$k" || act "$target" "$why"; }
   if [ "$(filed_this_hour)" -ge "$CAP" ]; then say "CAPPED $name: $msg (already $CAP tasks this hour, not filed)"; return 0; fi
   body="Live sign from your watch. Follow the watch skill, \"A live sign\".
 Signal: $name ($kind, $src)
@@ -95,6 +104,8 @@ Close with task done --result=\"<real|harmless|unsure>: <one line>\"."
     timeout 20 5dive agent send "$me" --message="New live sign $id from your watch: open it now." >/dev/null 2>&1 || true
   else
     forget "$k"; say "NOT-FILED $name: $msg (task add failed, retrying next pass)"
+    [ "$kind" = new ] && [[ $acted == "The watcher already blocked"* ]] && printf '%s\t%s\n' "$k" "$acted" >> "$S/acted"
+    return 1
   fi
 }
 
@@ -183,6 +194,7 @@ do_rate() {
 
 do_new() {
   local items base=$S/$name.base new=() line k shown again=${O[again]:-}
+  local -A got=()
   # a hole that is closed and opens again is a sign again (DIVE-11759)
   [ -z "$again" ] && case $name in posture|rebroken) again=yes ;; esac
   items=$(items_of) || { broken "source failed: $src"; return; }
@@ -197,20 +209,23 @@ do_new() {
   fi
   while IFS= read -r line; do
     [ -n "$line" ] || continue
-    k=$(h "$line"); grep -qxF "$k" "$base" && continue
+    k=$(h "$line"); [ -n "${got[$k]:-}" ] && continue
+    grep -qxF "$k" "$base" && continue
     # back within quiet=: left out of the base, so it is a sign once quiet ends if still there
     [ "$again" = yes ] && seen "$(h "$name|$k|${O[live]:-}")" && continue
-    echo "$k" >> "$base"; new+=("$line")
+    got[$k]=1; new+=("$line")
   done <<< "$items"
   [ "${#new[@]}" -eq 0 ] && return
+  # an item enters the base only once its sign is out: not filed, the next pass raises it (DIVE-11790)
   if [ "${#new[@]}" -gt 5 ]; then
-    hit "many:$(h "${new[*]}")" "${#new[@]} new items, first: ${new[0]}" "" "$(printf '%s\n' "${new[@]}")"
+    hit "many:$(h "${new[*]}")" "${#new[@]} new items, first: ${new[0]}" "" "$(printf '%s\n' "${new[@]}")" || return
+    for line in "${new[@]}"; do h "$line"; done >> "$base"
     [ "$again" = yes ] && for line in "${new[@]}"; do remember "$(h "$name|$(h "$line")|${O[live]:-}")" "${O[quiet]:-3600}"; done
   else for line in "${new[@]}"; do
     shown=$line; [ "${src%%:*}" = guard ] && shown=$(printf '%s' "$line" | jq -r 'if type=="object" then [to_entries[] | "\(.key)=\(.value | if type=="array" then join(",") else tostring end)"] | join(" ") else tostring end' 2>/dev/null || echo "$line")
     hit "$(h "$line")" "new: $shown" "$(printf '%s' "$line" | jq -r 'if has("port") then "\(.port)/\(.proto // "tcp")"
       elif has("sha256") then .sha256 elif has("ip") then .ip elif has("name") then .name else empty end' 2>/dev/null)" \
-      "$line" "" "new on this server: $shown"
+      "$line" "" "new on this server: $shown" && h "$line" >> "$base"
   done; fi
 }
 
@@ -219,11 +234,10 @@ do_deploy() {
   head=$(timeout 10 git -c safe.directory="$r" -C "$r" rev-parse HEAD 2>/dev/null) || { broken "cannot read the code at $r"; return; }
   [ -n "$check" ] && { echo "ok $name: code at ${head:0:7}"; return; }
   [ -s "$S/$name.head" ] && old=$(cat "$S/$name.head")
-  echo "$head" > "$S/$name.head"
-  [ -z "$old" ] && { say "BASELINE $name: code at ${head:0:7}"; return; }
+  [ -z "$old" ] && { echo "$head" > "$S/$name.head"; say "BASELINE $name: code at ${head:0:7}"; return; }
   [ "$old" = "$head" ] && return
   hit "$head" "code changed ${old:0:7}..${head:0:7}: review that change" "" \
-    "$(timeout 10 git -c safe.directory="$r" -C "$r" log --oneline "$old..$head" 2>/dev/null | head -n 10)"
+    "$(timeout 10 git -c safe.directory="$r" -C "$r" log --oneline "$old..$head" 2>/dev/null | head -n 10)" && echo "$head" > "$S/$name.head"
 }
 
 do_flaw() {
@@ -233,9 +247,9 @@ do_flaw() {
   ids=$(printf '%s' "$out" | grep -oE 'GHSA(-[0-9a-z]{4}){3}|CVE-[0-9]{4}-[0-9]{4,}|(PYSEC|GO|RUSTSEC|OSV)-[0-9]{4}-[0-9]+' | sort -u)
   [ -n "$check" ] && { echo "ok $name: $(printf '%s' "$ids" | grep -c .) known flaws now"; return; }
   if [ ! -f "$known" ]; then printf '%s\n' "$ids" | grep . > "$known"; say "BASELINE $name: $(wc -l < "$known") known flaws: $(paste -sd' ' "$known" | cut -c1-300)"; return; fi
-  while IFS= read -r id; do [ -n "$id" ] && ! grep -qxF "$id" "$known" && { echo "$id" >> "$known"; fresh+=("$id"); }; done <<< "$ids"
+  while IFS= read -r id; do [ -n "$id" ] && ! grep -qxF "$id" "$known" && fresh+=("$id"); done <<< "$ids"
   [ "${#fresh[@]}" -eq 0 ] && return
-  hit "$(h "${fresh[*]}")" "new known flaw in the app's libraries: ${fresh[*]}" "" "" 86400
+  hit "$(h "${fresh[*]}")" "new known flaw in the app's libraries: ${fresh[*]}" "" "" 86400 && printf '%s\n' "${fresh[@]}" >> "$known"
 }
 
 # ---- the pass ------------------------------------------------------------
