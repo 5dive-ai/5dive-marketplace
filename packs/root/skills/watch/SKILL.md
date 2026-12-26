@@ -70,6 +70,10 @@ Options:
 - `fields=a,b`: which fields make a guard item "new" (logins default to `user,ip`: a login from
   a new place, not every login).
 - `every=<seconds>`, `quiet=<seconds>` (dedup, default 3600).
+- `again=yes|no` (`new` only): `yes` makes an item that went away and came back a sign again;
+  a source that failed changes nothing, and one back within `quiet=` waits until that ends.
+  On by default for `posture` and `rebroken` only. Leave it off where items come and go by
+  themselves (logins, short-lived ports, one-time jobs). Not with `act=`.
 - `step=ip|key|user|port`: the block step this sign could use, for your triage.
 - `act=block-ip|block-port|block-user|block-key`: on a LIVE sign the watcher blocks at once,
   no AI, then files the task. Only `block-ip` on a rate of addresses, and `block-port`,

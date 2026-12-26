@@ -12,6 +12,11 @@
 #   B2  recheck.sh and --fixed then say they could not run, and record nothing.
 #   B3  the view refused: exit 3 only where an earlier sweep had it; an older 5dive stays exit 0.
 #   B4  the view back: exit 0 again, the same ids as before.
+#   W1  the watch (DIVE-11759): open, still open, closed, reopened: a sign on the first and last only.
+#   W2  a source that failed changes nothing: no sign when it answers again.
+#   W3  back within quiet=: no sign yet, one when quiet ends if it is still open; many at once too.
+#   W4  again= : off for other signals, on when asked, refused with act= or on another kind.
+#   W5  the real sweep: a view that did not answer keeps its last findings, so no false sign.
 #   L1  the leak probe asks a site published under a path, there and not only at the top.
 #   L2  a page that answers 200 to everything is not a leak.
 #   O1  the trading order scripts refuse what is above the owner's limits (their own test file).
@@ -29,8 +34,14 @@ cat > "$FAKE/bin/5dive" <<'F'
 case "$*" in
   "guard look posture --json") [ ! -e "$FAKE/slow" ] || exec sleep 20; [ ! -e "$FAKE/denied" ] || exit 4
      jq -cn --slurpfile i "$FAKE/items" '{ok:true,data:{items:$i,checked:[],not_checked:[]}}' ;;
-  "guard look web --json") jq -cn '{ok:true,data:{leaks:[],sources:[],requests:0,hosts:[{host:"box.example.com"}],routes:["https://Hand.Example.com/Made/"],not_checked:[]}}' ;;
-  "guard look skills --json") echo '{"ok":true,"data":{"items":[],"checked":[],"not_checked":[]}}' ;;
+  "task add "*) echo '{"ok":true,"data":{"ident":"T-1"}}' ;;
+  "agent send "*) ;;
+  "guard look web --json") [ ! -e "$FAKE/noweb" ] || exit 1
+     [ ! -e "$FAKE/leaky" ] || { echo '{"ok":true,"data":{"leaks":[{"host":"box.example.com","path":"/.env","sources":1,"count":1,"status":200}],"sources":[],"requests":1,"not_checked":[]}}'; exit 0; }
+     jq -cn '{ok:true,data:{leaks:[],sources:[],requests:0,hosts:[{host:"box.example.com"}],routes:["https://Hand.Example.com/Made/"],not_checked:[]}}' ;;
+  "guard look skills --json") [ ! -e "$FAKE/noskills" ] || exit 1
+     [ ! -e "$FAKE/leaky" ] || { echo '{"ok":true,"data":{"items":[{"sev":"high","check":"skill-pipe-shell","where":"dev/x:pipe:example.com","who":"w","why":"y","fix":"f","rebreak":""}],"checked":[],"not_checked":[]}}'; exit 0; }
+     echo '{"ok":true,"data":{"items":[],"checked":[],"not_checked":[]}}' ;;
   "route ls --json") echo '{"ok":true,"data":{"routes":[{"name":"/shop","port":8088,"url":"https://box.example.com/shop/","private":false}]}}' ;;
   *) exit 1 ;;
 esac
@@ -95,6 +106,39 @@ check "B3 refused: exit 3 where an earlier sweep had the view (read from the old
 rm -f "$FAKE/denied"; b4=$(sweep --ids --no-probe)
 check "B4 the view back: exit 0 and the same ids, nothing on stderr" '[ "$b0$b4" = 00 ] && [ "$i0" = "$(cat "$T/sout")" ] && [ "$i0" = "$ID" ] && [ ! -s "$T/serr" ]' "$b0 $b4 $i0"
 unset POSTURE_ROOT_WAIT; rm -f "$FX"
+
+WT=${ROOT_WATCH:-$HERE/../packs/root/skills/watch/tools}/watch.sh; export WATCH_DIR=$T/w; mkdir -p "$WATCH_DIR"
+W0=1800000000; I=$T/witems; SL=$WATCH_DIR/signs.log
+conf() { rm -rf "$WATCH_DIR/state" "$SL"; printf '%s\n' "$@" > "$WATCH_DIR/watch.conf"; : > "$I"; wpass 0; }
+wpass() { WATCH_NOW=$((W0 + $1)) bash "$WT" > /dev/null 2> "$T/werr"; }
+at() { wpass "$1"; grep -cE ' (TASK|LOG-ONLY) ' "$SL"; }                       # signs so far
+SRC="cmd:[ ! -e $T/wfail ] && cat $I"
+conf "new posture live every=60 $SRC"
+echo "$ID" > "$I"; w1=$(at 3600); w1+=$(at 7200); : > "$I"; w1+=$(at 10800); echo "$ID" > "$I"; w1+=$(at 14400); w1+=$(at 18000)
+check "W1 open, still open, closed, reopened, still open: signs on the first and the reopening only" \
+  '[ "$w1" = 11122 ] && [ "$(grep -c " TASK .*$ID" "$SL")" = 2 ]' "$w1 / $(cat "$SL" "$T/werr")"
+b=$(cat "$WATCH_DIR/state/posture.base"); touch "$T/wfail"; wpass 21600; bf=$(cat "$WATCH_DIR/state/posture.base"); rm -f "$T/wfail"
+wpass 25200
+check "W2 a failed read is said, keeps the base and raises nothing when the source answers again" \
+  '[ -n "$b" ] && [ "$b" = "$bf" ] && [ "$(grep -c "TASK .*$ID" "$SL")" = 2 ] && grep -q "could not check: source failed" "$SL"' "$b / $bf / $(cat "$SL")"
+conf "new rebroken every=60 $SRC"
+echo a > "$I"; w3=$(at 60); : > "$I"; w3+=$(at 120); echo a > "$I"; w3+=$(at 180); w3+=$(at 3720); w3+=$(at 3780)
+conf "new rebroken every=60 $SRC"
+seq 7 > "$I"; w3m=$(at 60); : > "$I"; w3m+=$(at 120); seq 7 > "$I"; w3m+=$(at 180); w3m+=$(at 3720); w3m+=$(at 3780)
+check "W3 back within the quiet hour: one sign when it ends, not none and not two; seven at once the same" \
+  '[ "$w3" = 11122 ] && [ "$w3m" = 11122 ]' "$w3 $w3m / $(cat "$SL")"
+flap() { conf "$1"; echo a > "$I"; at 3600; : > "$I"; at 7200; echo a > "$I"; at 10800; }
+w4=$(flap "new ports every=60 $SRC" | paste -sd ''); w4y=$(flap "new ports again=yes every=60 $SRC" | paste -sd ''); w4n=$(flap "new posture again=no every=60 $SRC" | paste -sd '')
+printf '%s\n' "new keys again=yes act=block-key guard:keys" "rate r again=yes guard:auth-fails" "new x again=maybe $SRC" > "$WATCH_DIR/watch.conf"
+w4c=$(bash "$WT" --check 2>&1)
+check "W4 again= is off for other signals, on when asked, off when told, refused with act=, on a rate and with another value" \
+  '[ "$w4 $w4y $w4n" = "111 112 111" ] && [ "$(grep -c "^BAD line .*again" <<< "$w4c")" = 3 ]' "$w4 $w4y $w4n / $w4c"
+closed; rm -f "$P/latest.json"; conf "new posture live every=60 cmd:$TOOLS/posture.sh --ids --no-probe"
+touch "$FAKE/leaky"; w5=$(at 3600); touch "$FAKE/noweb" "$FAKE/noskills"; w5+=$(at 7200); w5o=$("$TOOLS/posture.sh" --no-probe)
+rm -f "$FAKE/noweb" "$FAKE/noskills"; w5+=$(at 10800); rm -f "$FAKE/leaky"; w5+=$(at 14400); touch "$FAKE/leaky"; w5+=$(at 18000); rm -f "$FAKE/leaky"
+check "W5 a sweep whose web and skills views did not answer keeps their findings and says so; a real close and reopen is signed" \
+  '[ "$w5" = 22224 ] && [ "$(grep -c "are from an earlier sweep" <<< "$w5o")" = 2 ]' "$w5 / $(cat "$SL") / $w5o"
+unset WATCH_DIR
 
 L=$("$TOOLS/leakprobe.sh" --lines)
 check "L1 the site under /shop is asked, and what it leaks is named" \

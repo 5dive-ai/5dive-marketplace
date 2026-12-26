@@ -182,21 +182,30 @@ do_rate() {
 }
 
 do_new() {
-  local items base=$S/$name.base new=() line k shown
+  local items base=$S/$name.base new=() line k shown again=${O[again]:-}
+  # a hole that is closed and opens again is a sign again (DIVE-11759)
+  [ -z "$again" ] && case $name in posture|rebroken) again=yes ;; esac
   items=$(items_of) || { broken "source failed: $src"; return; }
   [ -n "$check" ] && { echo "ok $name: $(printf '%s' "$items" | grep -c .) items now"; return; }
   if [ ! -f "$base" ]; then
     printf '%s\n' "$items" | grep . | while IFS= read -r line; do h "$line"; done | sort -u > "$base"
     say "BASELINE $name: $(wc -l < "$base") items"; return
   fi
+  if [ "$again" = yes ] && [ -s "$base" ]; then   # the read worked: forget what is gone
+    grep -xF -f <(printf '%s\n' "$items" | grep . | while IFS= read -r line; do h "$line"; done) "$base" > "$S/.keep"
+    [ $? -le 1 ] && ! cmp -s "$S/.keep" "$base" && mv -f "$S/.keep" "$base"
+  fi
   while IFS= read -r line; do
     [ -n "$line" ] || continue
     k=$(h "$line"); grep -qxF "$k" "$base" && continue
+    # back within quiet=: left out of the base, so it is a sign once quiet ends if still there
+    [ "$again" = yes ] && seen "$(h "$name|$k|${O[live]:-}")" && continue
     echo "$k" >> "$base"; new+=("$line")
   done <<< "$items"
   [ "${#new[@]}" -eq 0 ] && return
   if [ "${#new[@]}" -gt 5 ]; then
     hit "many:$(h "${new[*]}")" "${#new[@]} new items, first: ${new[0]}" "" "$(printf '%s\n' "${new[@]}")"
+    [ "$again" = yes ] && for line in "${new[@]}"; do remember "$(h "$name|$(h "$line")|${O[live]:-}")" "${O[quiet]:-3600}"; done
   else for line in "${new[@]}"; do
     shown=$line; [ "${src%%:*}" = guard ] && shown=$(printf '%s' "$line" | jq -r 'if type=="object" then [to_entries[] | "\(.key)=\(.value | if type=="array" then join(",") else tostring end)"] | join(" ") else tostring end' 2>/dev/null || echo "$line")
     hit "$(h "$line")" "new: $shown" "$(printf '%s' "$line" | jq -r 'if has("port") then "\(.port)/\(.proto // "tcp")"
@@ -242,6 +251,7 @@ while IFS= read -r raw || [ -n "$raw" ]; do
     case $tok in
       live) O[live]=1 ;;
       max=*|window=*|every=*|quiet=*) [[ ${tok#*=} =~ ^[0-9]+$ ]] && O[${tok%%=*}]=${tok#*=} || bad="$tok is not a number" ;;
+      again=*) case $kind:${tok#*=} in new:yes|new:no) O[again]=${tok#*=} ;; *) bad="again must be yes or no, on a new signal" ;; esac ;;
       by=*|n=*|match=*|fields=*) O[${tok%%=*}]=${tok#*=} ;;
       act=*) case ${tok#*=} in block-ip|block-port|block-user|block-key) O[act]=${tok#*=} ;; *) bad="act must be block-ip, block-port, block-user or block-key" ;; esac ;;
       step=*) case ${tok#*=} in ip|key|user|port|url) O[step]=${tok#*=} ;; *) bad="step must be ip, key, user, port or url" ;; esac ;;
@@ -258,6 +268,8 @@ while IFS= read -r raw || [ -n "$raw" ]; do
     block-ip:rate:file:*) [ "${O[by]:-}" = ip ] || bad=${bad:-"act=block-ip on a log needs by=ip"} ;;
     *) bad=${bad:-"act=${O[act]} does not fit a $kind signal on $src"} ;;
   esac
+  # an owner's Undo brings the item back: that must not be blocked again
+  [ "${O[again]:-}" = yes ] && [ -n "${O[act]:-}" ] && bad=${bad:-"again=yes does not go with act="}
   case "$kind:${src%%:*}" in
     rate:guard|rate:file|new:guard|new:files|new:cmd|deploy:git|flaw:cmd) ;;
     *) bad=${bad:-"kind $kind does not take a ${src%%:*}: source"} ;;
