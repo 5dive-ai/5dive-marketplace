@@ -59,6 +59,13 @@ item() { jq -cn --arg s "$1" --arg c "$2" --arg w "$3" --arg o "$4" --arg y "$5"
            '{sev:$s, check:$c, where:$w, who:$o, why:$y, fix:$f, rebreak:$r}' >> "$T/items"; }
 checked() { printf '%s\n' "$1" >> "$T/checked"; }
 notc() { printf '%s\n' "$1" >> "$T/not"; }
+# A view that did not answer proves nothing closed: its findings from the last sweep stay
+# listed, or the watch would read them as closed now and opened again next time.
+keep() { # regex of the view's checks, the view's name
+  local k; k=$(jq -c --arg r "$1" '.items[] | select(.check | test($r))' "$L" 2>/dev/null)
+  [ -n "$k" ] || return 0
+  printf '%s\n' "$k" >> "$T/items"; notc "$2: $(grep -c . <<< "$k") finding(s) above are from an earlier sweep, not looked at again now"
+}
 
 # ---- 1. root's view
 root_ok=; root_lost=
@@ -147,6 +154,7 @@ if w=$(timeout 120 5dive guard look web --json 2>/dev/null) && printf '%s' "$w" 
   printf '%s' "$w" | jq -r '.data.not_checked[]?' >> "$T/not"
 else
   notc "web log (5dive guard look web) did not run: older 5dive or no guard rights; traffic was NOT read"
+  keep '^(leak-served|refused-source)$' "web log"
 fi
 
 # ---- 4. the skills the other agents installed (root reads them; nothing in them is run)
@@ -156,6 +164,7 @@ if k=$(timeout 150 5dive guard look skills --json 2>/dev/null) && printf '%s' "$
   printf '%s' "$k" | jq -r '.data.not_checked[]' >> "$T/not"
 else
   notc "the agents' installed skills (5dive guard look skills) were not read: this 5dive is older than the view, or it did not answer"
+  keep '^skill-' "installed skills"
 fi
 
 # ---- 5. the HTTP leak probe
@@ -168,7 +177,7 @@ if [ -n "$probe" ]; then
     checked "leak probe: $(printf '%s' "$p" | jq -r '"\(.sites|length) sites, \(.probes) requests (dotfiles, .git, .htaccess, WordPress users by ?rest_route= ?rest.route= /index.php?rest_route= /wp-json and ?author=, debug.log, backups)"')"
     notc "the leak probe runs FROM this server: a CDN or firewall in front of a site can answer differently to the outside"
   else
-    notc "leak probe did not run"
+    notc "leak probe did not run"; keep '^leak$' "leak probe"
   fi
 fi
 
