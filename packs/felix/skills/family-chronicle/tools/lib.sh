@@ -54,6 +54,35 @@ for k, p in (d.get("people") or {}).items():
     if (p.get("src") or "doc") == "doc" and not [x for x in (p.get("docs") or []) if isinstance(x, list) and len(x) > 1 and x[1]]:
         print("%s: %s" % (k, p.get("n", "")))
 ' "$d"; }
+# downloads that fell behind (owner-tested 12.2026: five new ancestors were on the tree, but not in the files relatives
+# download): the GEDCOM older than tree-data.js, a wiki archive (wiki-export.py, names in wiki/.export-name*) older than
+# the newest wiki page. Only files that were made once; the example tree is skipped. Prints the command for each.
+downloads_stale() { local n z b
+  [ -f "$S/$GED" ] && [ "$S/tree-data.js" -nt "$S/$GED" ] && ! grep -q '"demo": *true' "$S/tree-data.js" \
+    && echo "$GED is older than tree-data.js: $H/gedcom-export.py"
+  for n in "$F"/wiki/.export-name*; do [ -f "$n" ] || continue; z=$S/$(cat "$n"); [ -f "$z" ] || continue
+    [ -n "$(find "$F/wiki" -name '*.md' -newer "$z" -print -quit)" ] || continue
+    b=${n##*/.export-name}; b=${b#-}
+    echo "$(basename "$z") is older than the wiki: python3 -I $H/wiki-export.py --family $F${b:+ --branch $b}"; done; return 0; }
+# people on the full tree with only ONE parent: the other is often already named in a record we hold (owner-tested
+# 12.2026: "why is his mother missing?" — her name stood in his baptism record). Skipped: ids listed in
+# $F/tree-gaps-checked.txt ("id | why unknown, which record would tell | date"). Prints "id: name: no mother|father".
+tree_gaps() { local d=$S/tree-data.js; [ -f "$d" ] || return 0
+  python3 -I -c '
+import json, os, re, sys
+t = open(sys.argv[1], encoding="utf-8").read()
+m = re.search(r"^\s*window\.FAMILY\s*=\s*", t, re.M)
+if not m: sys.exit()
+try: d, _ = json.JSONDecoder().raw_decode(t, m.end())
+except ValueError: sys.exit()
+if d.get("demo") is True: sys.exit()
+ok = set()
+if os.path.exists(sys.argv[2]):
+    ok = {l.split("|")[0].strip() for l in open(sys.argv[2], encoding="utf-8") if not l.startswith("#")}
+for k, p in (d.get("people") or {}).items():
+    if k not in ok and bool(p.get("f")) != bool(p.get("m")):
+        print("%s: %s: no %s" % (k, p.get("n", ""), "mother" if p.get("f") else "father"))
+' "$d" "$F/tree-gaps-checked.txt"; }
 # page hygiene (owner 11.12: enforced by the hook, not by instructions): pages-lint.py over every top-level *.html of the site —
 # junk phrases from $F/pages-junk.txt (dropped versions, "descendant's guess", research chatter, "to avoid confusion" lists),
 # a date stamp on a family-memory label, mutually exclusive versions over 100%, a version at ~5% or less.

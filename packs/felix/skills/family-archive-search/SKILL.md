@@ -34,7 +34,7 @@ Every case is different; most finds came on the second or third pass, not the fi
 - **New family information reopens closed searches**: a new spelling, village, year or relative → re-run the rows it touches.
 
 ## Never without the owner's yes
-The chronicler never sends letters or requests to archives, civil registry offices, military or security archives (ZAGS, TsAMO, FSB, MVD): only the "where to write" list and drafts (below). Also never: payments, ordering scans, contacting people outside the team, publishing. Never open Google in the box browser (it gives the owner captchas); web search only through WebSearch, or Yandex one query at a time.
+The chronicler never sends letters or requests to archives, civil registry offices, military or security archives (ZAGS, TsAMO, FSB, MVD): only the "where to write" list and drafts (below). Also never: payments, ordering scans, contacting people outside the team, publishing. Web search: WebSearch first, or Yandex one query at a time. Google in the box browser only a few searches at a time, never in batches, and stop at its first captcha: the box shares its address with the owner's browser, so heavy use gives the owner captchas too.
 
 ## Archive letters: only the "where to write" list
 The chronicler does not send letters and does not ask "shall I send it?". The family sends them. Templates and order: `references/pisma-v-arhivy.md` (in Russian, for archives that answer in Russian; translate for others).

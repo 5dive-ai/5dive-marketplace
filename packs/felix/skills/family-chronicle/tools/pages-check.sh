@@ -45,6 +45,9 @@ done
 # full tree data: every "document" needs a link to the record (shown by the daily check; pages-ack.sh refuses)
 nd=$(doc_nolink); [ -n "$nd" ] && [ "$mode" = --print ] && { echo "\"document\" without a link to the record in tree-data.js (add docs, or relabel mem / ver):"; echo "$nd" | sed 's/^/  /'; }
 
+# one parent on the tree, the other missing: shown by the daily check only
+tg=$(tree_gaps); [ -n "$tg" ] && [ "$mode" = --print ] && { echo "Only one parent on the full tree (grep the wiki and reports for the child's own records: baptism, marriage, death; named there → add with its label; not named → a line in $F/tree-gaps-checked.txt: \"id | why unknown, which record would tell | date\"):"; echo "$tg" | sed 's/^/  /'; }
+
 # page hygiene (owner 11.12, "I shouldn't have to remind"): dropped versions, research chatter, dated memory labels,
 # versions over 100%, ~5% leftovers. Blocks like a finding; pages-ack.sh refuses while any is left.
 jh=$(junk_hits); lim=15; [ "$mode" = --print ] && lim=400   # the daily check sees the whole list
@@ -63,6 +66,16 @@ op=$(online_pending)
 $(printf '%s\n' "$op" | head -15 | cut -c1-180 | sed 's/^/    /')
   Now, free: one research task (the archive's online viewer; its digitised-files list through the box browser; FamilySearch catalogue) → each mark into $F/online-filed.txt as \"mark | task | date\".
   Task closed → $F/online-checked.txt \"mark | online yes/no + link | date\". A letter or an archive visit only after this check.")
+
+# the files relatives download (GEDCOM, wiki archives): behind the tree or the wiki → rebuild. Alone: a short message.
+ds=$(downloads_stale)
+if [ -n "$ds" ] && [ ${#msgs[@]} -eq 0 ]; then
+  reason="The download files are behind the site. Rebuild them now, then end the turn:
+$ds"
+  if [ "$mode" = --print ]; then echo "$reason"; else jq -n --arg r "$reason" '{decision:"block", reason:$r}'; fi; exit 0
+fi
+[ -n "$ds" ] && msgs+=("• download files behind the site, rebuild them last:
+$(printf '%s\n' "$ds" | sed 's/^/    /')")
 
 if [ ${#msgs[@]} -eq 0 ]; then [ "$mode" = --print ] && echo "All moved."; exit 0; fi
 
