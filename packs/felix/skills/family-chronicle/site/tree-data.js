@@ -5,6 +5,7 @@
    ui      every word the charts show (full tree and the short trees): translate these and the names.
            gen = generation rows, index 0 = parents, 1 = grandparents, 2 = great-grandparents, …;
            deeper rows use genMore, where {n} = how many "great-" (3 → "3× great-grandparents").
+           fan = the words of the fan view (tree-fan.js); without this block the page has no fan.
            oneM / oneF = the same for one man / one woman (details panel), oneMoreM / oneMoreF past the arrays.
    colors  family line → colour of the stripe on top of each card (a line not listed: grey, "other lines").
    trees   one chart per couple (or per single person) at the bottom; their ancestors above them. Short trees on the
@@ -69,7 +70,25 @@ window.FAMILY = {
   "close": "Close",
   "docs": "Documents:",
   "inRecords": "in the records:",
-  "hintMini": "Tap a person for details, documents, brothers and sisters"
+  "hintMini": "Tap a person for details, documents, brothers and sisters",
+  "fan": {
+   "cards": "Cards",
+   "fan": "Fan",
+   "lede": "The couple in the middle, each ring one generation further back: father on the left, mother on the right. Tap a name to see the records. Living people are not shown.",
+   "hint": "Tap a name for details, documents, brothers and sisters. Closer: two fingers or the button.",
+   "all": "All generations",
+   "near": "Near generations",
+   "back": "← Whole family",
+   "plus": "Closer",
+   "minus": "Further",
+   "whole": "Show all of it",
+   "more": "Show these ancestors as a fan",
+   "anc": "Ancestors: {name}",
+   "link": "the link is a version",
+   "unknown": "name not known",
+   "deeper": "more ancestors further back",
+   "colour": "colour: family line"
+  }
  },
  "colors": {"Hollins": "#3f6b45", "Marrows": "#2f7a8a", "Pikes": "#6b4a9b", "Fennicks": "#a5691b"},
  "trees": [

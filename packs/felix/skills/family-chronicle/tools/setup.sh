@@ -46,7 +46,7 @@ if [ ! -f "$C" ]; then
 fi
 . "$H/lib.sh"
 mkdir -p "$S"
-[ -f "$S/index.html" ] || { for f in index.html tree.html tree-data.js tree-chart.js style.css news.js invite.js site.js news.json; do cp "$T/$f" "$S/"; done
+[ -f "$S/index.html" ] || { for f in index.html tree.html tree-data.js tree-chart.js tree-fan.js style.css news.js invite.js site.js news.json; do cp "$T/$f" "$S/"; done
   mkdir -p "$S/img"; cp "$T"/img/* "$S/img/"; cp "$T/branch.html" "$S/.branch-template.html"; new_site=1; }
 # sites made before site.js / img/ existed: add the shared script and the quill picture (never overwrite)
 "$H/site-refresh.sh" "$S"   # shared look: template fixes reach this site
