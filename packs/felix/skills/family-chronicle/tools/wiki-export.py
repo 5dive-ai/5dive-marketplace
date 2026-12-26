@@ -7,7 +7,8 @@ Without <out.zip>: writes <site_dir>/family-archive-<random>.zip (semya-baza-…
 and remembers the name in <family>/wiki/.export-name so later runs overwrite it.
 --branch <id>: one branch only — index-<id>.md, voprosy-<id>.md and the files that index links to
 (name kept in wiki/.export-name-<id>; a "Download this branch archive" button at the bottom of that branch page).
-Drops: every line naming a person from living.txt or marked ЖИВОЙ/ЖИВАЯ/ЖИВЫЕ or LIVING,
+Drops: every line marked "not for the pages" / «на страницы не выносить» (our working notes),
+       every line naming a person from living.txt or marked ЖИВОЙ/ЖИВАЯ/ЖИВЫЕ or LIVING,
        links to memories/ (file names often carry a relative's name),
        every image that is not already published under site_dir.
 Copies kept images into img/ (big ones shrunk with ImageMagick if present)
@@ -39,7 +40,8 @@ if os.path.exists(lp):
         l = l.strip()
         if l and not l.startswith('#'):
             living += [w for w in re.split(r'\s+', l) if len(w) > 2]
-LIVE = r'ЖИВ(ОЙ|АЯ|ЫЕ|ЫХ)|\bLIVING\b'
+# working notes to ourselves never leave the house either: mark such a line "not for the pages" / «на страницы не выносить»
+LIVE = r'ЖИВ(ОЙ|АЯ|ЫЕ|ЫХ)|\bLIVING\b|not for the pages|на страницы не выносить'
 drop = re.compile(LIVE + '|' + '|'.join(re.escape(w) for w in sorted(set(living))) if living else LIVE, re.I)
 ru = conf.get('lang', '').lower().startswith('ru') or (not conf.get('lang') and os.path.exists(os.path.join(wiki, 'index.md')) and re.search('[А-Яа-я]', open(os.path.join(wiki, 'index.md'), encoding='utf-8').read()))
 mem_ref = re.compile(r'memories/[^\s|;,)]*')
@@ -60,6 +62,8 @@ start = f'index-{branch}.md' if branch else 'index.md'
 
 if args:
     out = args[0]
+    if os.path.dirname(os.path.realpath(out)) == site_dir:   # remember it, so pages-check.sh sees when it falls behind
+        open(os.path.join(wiki, '.export-name' + (f'-{branch}' if branch else '')), 'w').write(os.path.basename(out))
 else:
     np = os.path.join(wiki, '.export-name' + (f'-{branch}' if branch else ''))
     name = open(np).read().strip() if os.path.exists(np) else f'{"semya-baza" if ru else "family-archive"}-{branch + "-" if branch else ""}{secrets.token_hex(4)}.zip'
