@@ -8,9 +8,10 @@
    documents, brothers and sisters (#dt-panel, made here when the page has none).
    A "document" label is always a link: one record → opens it; several → the "Documents" list in the panel.
    Every visible word comes from FAMILY.ui, so translating the site = translating ui and the names.
+   The full tree also has a fan view: tree-fan.js, loaded from here (needs FAMILY.ui.fan, its words).
    No libraries, plain ES5. Shared code: site-refresh.sh copies the template's copy over the site's. */
 (function () {
-  var F = window.FAMILY, host = document.getElementById('dt-host'), minis = document.querySelectorAll('.dt-mini');
+  var self = document.currentScript, F = window.FAMILY, host = document.getElementById('dt-host'), minis = document.querySelectorAll('.dt-mini');
   if (!F || (!host && !minis.length)) return;
   var P = F.people || {}, COL = F.colors || {}, U = F.ui || {}, TREES = F.trees || [], GREY = '#9a8a72';
   function esc(t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
@@ -227,4 +228,14 @@
   });
   panel.addEventListener('click', function (e) { if (e.target === panel) panel.hidden = true; });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') panel.hidden = true; });
+
+  // the fan view of the full tree draws from the same data, colours and details panel
+  if (host && U.fan) {
+    window.FAMILY_TREE = { open: open, parents: parents, roots: roots, base: base, colorOf: colorOf, legend: linesLegend, list: list, esc: esc, panel: panel };
+    // a full tree drawn while hidden has no width to centre in: centre it when the cards come back
+    window.addEventListener('tree-cards', function () { Array.prototype.forEach.call(host.querySelectorAll('.dt-scroll:not(.fitted)'), function (sc, i) { if (!sc.scrollLeft) centre(sc, list[i]); }); });
+    var s = document.createElement('script');
+    s.src = self && self.src ? self.src.replace('tree-chart.js', 'tree-fan.js') : 'tree-fan.js';
+    document.body.appendChild(s);
+  }
 })();
