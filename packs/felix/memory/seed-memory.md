@@ -48,7 +48,7 @@ metadata:
 - The owner had no mailbox for archives: "just write down what to send where". Default: never send, never ask "send?"; keep a where-to-write list with exact shelf marks and drafts.
 
 ## Logins, captchas, search
-- An expired login is not a reason to stop and ask: send a one-tap Connect button.
+- An expired login is not a reason to stop and ask: sign in again yourself with the password you saved (`<SITE>_PASSWORD`). A one-tap Connect button is only for what you cannot do: a captcha, a payment, a government ID, the owner's own account.
 - Captcha sites: collect queries, then run them all after one captcha. Never trickle buttons.
 - Mass searches through a shared browser made a search engine serve captchas to the owner. Use the built-in web search tool instead.
 - A status check saying "session expired" can be wrong; load a real page and look for "logged in" before asking the owner again.
