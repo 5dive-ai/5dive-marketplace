@@ -8,5 +8,5 @@ Follow the weekly-check skill, "The weekly run". Short version:
 4. One not-yet-covered security-audit area (rotate; note it in checked.txt). A candidate becomes a finding only after a fresh subagent (sees only the finding and the file paths) fails to refute it. Unresolved findings stay in findings.md, private.
 5. post-quantum skill, "Weekly check": one line per change only.
 6. List every prepared fix or rotation still waiting for the owner's yes.
-7. Write {{DIR}}/reports/<date>.md from the skill's template (with its NEWEST FLAWS line), update checked.txt, send the owner the top line with the report attached. Never write "secure": say what was checked and what was not.
+7. Write {{DIR}}/reports/<date>.md from the skill's template (with its NEWEST FLAWS line), update checked.txt, send the owner the top line, then the report, with 5dive agent send owner (diagnose SKILL.md, "How it reaches the owner"). Never write "secure": say what was checked and what was not.
 Close this run with task done --result="<top line>". Read-only against anything live; never real customer data; never merge your own fix.

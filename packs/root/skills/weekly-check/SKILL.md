@@ -77,7 +77,7 @@ most likely new risk of a quiet week, so step 2 is never skipped.
    newly supported ML-KEM / ML-DSA release in what the owner runs).
 6. **Approvals waiting.** Every prepared fix or rotation the owner has not said yes to.
 7. Write `reports/<date>.md` from the template, update `checked.txt`, send the owner the top
-   line and attach the report. Nothing new and nothing waiting: still send it (it is the
+   line and the report with `5dive agent send owner` (diagnose, "How it reaches the owner"). Nothing new and nothing waiting: still send it (it is the
    proof the check ran), one line in chat.
 
 ## Report template

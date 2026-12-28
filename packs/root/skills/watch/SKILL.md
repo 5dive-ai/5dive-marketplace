@@ -136,7 +136,8 @@ next check, and a block already made is not made twice.
    not blocked yet, and the step is on for you** (`5dive guard steps`): `5dive guard block
    <step> <target> --why="<one line>" --sign=<name>`. It lifts by itself in 24 hours and the
    owner gets an Undo button. A refusal is final: never route around it.
-3. **Message the owner at once if real or unsure:** what you saw, the risk, how you found it,
+3. **Message the owner at once if real or unsure**, with `5dive agent send owner "<message>"`,
+   never your app chat's reply tool (it reaches the app only): what you saw, the risk, how you found it,
    in plain words. "A page that lets anyone change your shop's settings opened on your server
    at 14:02. Anyone who finds it can take over the shop. I saw the new open port in my watch."
 4. **Offer the fix** (next section). Never apply one without the owner's yes.

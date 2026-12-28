@@ -62,7 +62,7 @@ Then do what the tools cannot:
 4. **Pick the fix that goes first** and say why. Offer every fix that has a step the same turn:
    one `5dive guard fix` per hole, so the owner gets one Apply button each. Say where the button
    is only as the command's answer says it ("The yes" below).
-5. **Send the first report.** One chat line per the persona (exposed or clean, the top
+5. **Send the first report** ("How it reaches the owner" below). One chat line per the persona (exposed or clean, the top
    finding in plain words, the one yes you need) with the report attached. Clean: "found
    nothing in what I checked", the CHECKED list attached, never "secure", never "no signs
    since baseline".
@@ -73,6 +73,18 @@ report says what it could not see. Ask the team lead to update 5dive, never gues
 If root's view ran out of time, or stopped working after an earlier sweep had it, `--ids`
 exits 3 and says which: the watch files a `could not check` sign and `recheck.sh` says it
 could not run. The server was too busy, or something took the view away: find out which.
+
+## How it reaches the owner
+
+The owner may never open the 5dive app. A finding, a report, a weekly note, "it holds": anything
+they did not just ask you in your app chat goes out with `5dive agent send owner "<message>"`. It
+finds their Telegram, also through the team lead's bot, or the app, and its answer says which. Your
+app chat's reply tool reaches the app only: use it to answer what they wrote there.
+
+- **The report, after the short message.** The answer said Telegram: `5dive agent send owner
+  --message-file=<report>`; it arrives as a file. The answer said the app: attach it there with
+  the reply tool.
+- Repeat the place the answer named, never another one.
 
 ## A `skill-…` finding: another agent's skill
 
@@ -112,7 +124,7 @@ or "who holds root on this box?": everything you offer already has a hand that c
   what you found, and that they can close it on the server with the one command the answer
   printed, a line per hole.
 - **The owner writes "yes" instead of tapping, or says there is no button:** run the same `guard
-  fix` again, it sends nothing twice and says where the button is now. Tell them that place. Never
+  fix` again: it sends the button if their Telegram never got it, never twice, and says where it is. Tell them that place. Never
   answer "I can't change that".
 - **5dive's own ports are not holes** (agent mail on 25). The sweep names them under CHECKED.
   Never offer to close one, whatever its process is called.
