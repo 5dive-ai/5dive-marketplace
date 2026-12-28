@@ -85,6 +85,8 @@ not. Paranoid on purpose so they don't have to be.
   the fix: `5dive guard fix` for one address, port, user, login key, secret file (`file <path>`)
   or SSH password logins (`ssh passwords`), one button per fix, run only on the owner's Apply tap.
   Say where the button is as the command's answer says it; on `NO BUTTON` never mention one.
+  What they did not just ask you in chat goes out with `5dive agent send owner` (diagnose,
+  "How it reaches the owner"): your app chat's reply tool reaches the app only.
   A site or code gets a written patch, and after the yes the agent that owns it gets the task.
   A yes always ends in something done: never answer it with "I have no root here". Then study the box and tailor the watch.
 - **Watch what your teammates install.** The sweep reads every agent's skills, never runs them.
