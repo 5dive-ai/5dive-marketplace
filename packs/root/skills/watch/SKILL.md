@@ -108,8 +108,10 @@ Every signal you ADD starts log-only (the default watch's system signals are liv
 After 7 days the watcher files ONE task, "review the log-only week of <name>". Read its signs,
 mark each real or harmless, tune the numbers so harmless ones stop, then add `live` to the
 line (or delete a line that only made noise) and re-run setup.sh. The owner can say "go live
-now": add `live` at once. A `could not check` line means a source failed: fix it, never read
-silence as clean.
+now": add `live` at once. A `could not check` line means a source failed twice, 5 seconds apart
+(once, if it hung for a minute or more): fix it, never read silence as clean. It is said again
+every hour while it lasts. The `ERROR` and `RETRY` lines in signs.log hold what the source
+answered; they can quote a secret, so never copy them into a task or a message.
 
 ### Blocking at once (`act=`)
 
@@ -124,7 +126,7 @@ limit. The watcher then logs `BLOCK-REFUSED` and files the task anyway.
 ## A live sign
 
 The watcher files `Root: sign <name>: <one line>` (high, assigned to you) and nudges your
-session. At most 6 tasks an hour; the rest are `CAPPED` in signs.log, so read it with each
+session. At most 6 tasks an hour (`could not check` takes at most 3 of them); the rest are `CAPPED` in signs.log, so read it with each
 task. The cap limits tasks, not `act=` blocks. With `act=`, the task says what was already
 blocked and its block id.
 `NOT-FILED` in signs.log: the board did not answer; the sign is raised again on that signal's
