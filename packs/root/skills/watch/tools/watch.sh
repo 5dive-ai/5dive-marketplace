@@ -12,9 +12,10 @@ export LC_ALL=C
 W=${WATCH_DIR:-$HOME/security/watch}
 CONF=$W/watch.conf; S=$W/state; LOG=$W/signs.log
 now=${WATCH_NOW:-$(date +%s)}
-CAP=6; WEEK=604800; MAXREAD=4194304
+CAP=6; WEEK=604800; MAXREAD=4194304; RETRY=${WATCH_RETRY:-5}
 me=$(id -un); me=${me#agent-}
 check=; [ "${1:-}" = --check ] && check=1
+E=$S/.err$check   # what the last source said when it failed; --check can run beside a pass
 
 [ -r "$CONF" ] || { echo "no $CONF: write it first (watch SKILL.md)" >&2; exit 2; }
 mkdir -p "$S" || exit 1
@@ -76,14 +77,15 @@ recall_act() { # hash -> sets acted and drops the line; non-zero if there is non
 # hit <key> <one line> [target] [detail] [quiet] [why]: one sign of the current signal.
 # Non-zero only when its task could not be filed: the caller must then not count it as seen.
 hit() {
-  local blk=${O[act]:-} key=$1 msg target=${3:-} detail=${4:-} quiet=${5:-${O[quiet]:-3600}} why k id body acted=
+  local blk=${O[act]:-} key=$1 msg target=${3:-} detail=${4:-} quiet=${5:-${O[quiet]:-3600}} cap=$CAP why k id body acted=
+  [ "$key" = could-not-check ] && cap=$((CAP / 2))   # hourly repeats must leave room for real signs
   msg=$(printf '%s' "$2" | oneline 160); why=$(printf '%s' "${6:-$2}" | oneline 120)
   k=$(h "$name|$key|${O[live]:-}")   # turning a signal live starts its dedup afresh
   seen "$k" && return 0
   remember "$k" "$quiet"
   if [ -z "${O[live]:-}" ]; then say "LOG-ONLY $name: $msg"; return 0; fi
   [ -n "${O[act]:-}" ] && [ -n "$target" ] && { recall_act "$k" || act "$target" "$why"; }
-  if [ "$(filed_this_hour)" -ge "$CAP" ]; then say "CAPPED $name: $msg (already $CAP tasks this hour, not filed)"; return 0; fi
+  if [ "$(filed_this_hour)" -ge "$cap" ]; then say "CAPPED $name: $msg (already $cap tasks this hour, not filed)"; return 0; fi
   body="Live sign from your watch. Follow the watch skill, \"A live sign\".
 Signal: $name ($kind, $src)
 When:   $(stamp)
@@ -111,14 +113,32 @@ Close with task done --result=\"<real|harmless|unsure>: <one line>\"."
 
 broken() { # a source that did not run is "could not check", never clean
   if [ -n "$check" ]; then echo "FAIL $name: $1"; rc=3; return; fi
-  hit "could-not-check" "could not check: $1" "" "" 86400
+  # The error text stays in signs.log: it can quote a secret, and every agent reads the board.
+  seen "$(h "$name|could-not-check|${O[live]:-}")" || say "ERROR $name: $(oneline 300 < "$E")"
+  hit "could-not-check" "could not check: $1" "" "" 3600   # said again every hour while it lasts
+}
+
+# twice <command...>: run a source; if it failed, once more after $RETRY s (DIVE-12218: one slow
+# answer is no sign). Prints only the last run's output, so a half answer never mixes in.
+twice() {
+  local out st t0=$SECONDS
+  out=$("$@" 2>"$E"); st=$?
+  # not again: a flaw check that found flaws exits non-zero, and a source that hung for a minute
+  # or more would hold up every other signal twice
+  if [ "$st" -ne 0 ] && ! { [ "$kind" = flaw ] && [ -n "$out" ]; } && [ $((SECONDS - t0)) -lt 60 ]; then
+    [ -n "$check" ] || say "RETRY $name: exit $st after $((SECONDS - t0)) s: $(oneline 300 < "$E")"
+    sleep "$RETRY"
+    out=$("$@" 2>"$E"); st=$?
+  fi
+  [ "$st" -eq 0 ] || echo "(exit $st)" >> "$E"
+  printf '%s\n' "$out"; return "$st"
 }
 
 # ---- sources -------------------------------------------------------------
 guard_items() { # view [since] -> one compact JSON object per line
-  local out f=${O[fields]:-}
+  local out st f=${O[fields]:-}
   [ -z "$f" ] && [ "$1" = logins ] && f=user,ip   # "a login from a new place", not every login
-  out=$(timeout 30 5dive guard look "$1" ${2:+--since="$2"} --json 2>/dev/null) || return 1
+  out=$(timeout 30 5dive guard look "$1" ${2:+--since="$2"} --json) || { st=$?; printf '%s\n' "$out" >&2; return "$st"; }
   printf '%s' "$out" | jq -c -S --arg f "$f" '
     def items: if type=="array" then .[]
       elif type=="object" then (if has("data") then .data|items elif has("items") then .items|items
@@ -150,7 +170,7 @@ items_of() { # the current signal's items, one per line
     guard:*) guard_items "${src#guard:}" ;;
     files:*) local d=${src#files:}; [ -d "$d" ] && [ -r "$d" ] || return 1
              find "$d" -xdev -type f -printf '%p %s %T@\n' 2>/dev/null | head -n 50000 ;;
-    cmd:*)   timeout 300 bash -c "${src#cmd:}" 2>/dev/null ;;
+    cmd:*)   timeout 300 bash -c "${src#cmd:}" ;;
   esac
 }
 
@@ -158,7 +178,7 @@ items_of() { # the current signal's items, one per line
 do_rate() {
   local max=${O[max]:-20} win=${O[window]:-60} by=${O[by]:-} key n sums
   if [ "${src%%:*}" = guard ]; then
-    local items; items=$(guard_items "${src#guard:}" "$((now - win))") || { broken "5dive guard look ${src#guard:} failed"; return; }
+    local items; items=$(twice guard_items "${src#guard:}" "$((now - win))") || { broken "5dive guard look ${src#guard:} failed"; return; }
     [ -n "$check" ] && { echo "ok $name: rate on ${src#guard:}"; return; }
     by=${by:-ip}
     while IFS=$'\t' read -r key n; do
@@ -169,7 +189,7 @@ do_rate() {
     return
   fi
   local f=${src#file:} lines
-  lines=$(read_new "$f") || { broken "cannot read $f"; return; }
+  lines=$(twice read_new "$f") || { broken "cannot read $f"; return; }
   [ -n "$check" ] && { echo "ok $name: rate on $f"; return; }
   by=${by:-all}
   # this pass's matches per key -> state/<name>.ev ("<ts> <key> <n>"), then sum the window
@@ -197,7 +217,7 @@ do_new() {
   local -A got=()
   # a hole that is closed and opens again is a sign again (DIVE-11759)
   [ -z "$again" ] && case $name in posture|rebroken) again=yes ;; esac
-  items=$(items_of) || { broken "source failed: $src"; return; }
+  items=$(twice items_of) || { broken "source failed: $src"; return; }
   [ -n "$check" ] && { echo "ok $name: $(printf '%s' "$items" | grep -c .) items now"; return; }
   if [ ! -f "$base" ]; then
     printf '%s\n' "$items" | grep . | while IFS= read -r line; do h "$line"; done | sort -u > "$base"
@@ -231,7 +251,7 @@ do_new() {
 
 do_deploy() {
   local r=${src#git:} head old=
-  head=$(timeout 10 git -c safe.directory="$r" -C "$r" rev-parse HEAD 2>/dev/null) || { broken "cannot read the code at $r"; return; }
+  head=$(twice timeout 10 git -c safe.directory="$r" -C "$r" rev-parse HEAD) || { broken "cannot read the code at $r"; return; }
   [ -n "$check" ] && { echo "ok $name: code at ${head:0:7}"; return; }
   [ -s "$S/$name.head" ] && old=$(cat "$S/$name.head")
   [ -z "$old" ] && { echo "$head" > "$S/$name.head"; say "BASELINE $name: code at ${head:0:7}"; return; }
@@ -242,7 +262,7 @@ do_deploy() {
 
 do_flaw() {
   local out ids known=$S/$name.known id fresh=()
-  out=$(items_of); local st=$?
+  out=$(twice items_of); local st=$?
   [ "$st" -ne 0 ] && [ -z "$out" ] && { broken "advisory check failed: ${src#cmd:}"; return; }
   ids=$(printf '%s' "$out" | grep -oE 'GHSA(-[0-9a-z]{4}){3}|CVE-[0-9]{4}-[0-9]{4,}|(PYSEC|GO|RUSTSEC|OSV)-[0-9]{4}-[0-9]+' | sort -u)
   [ -n "$check" ] && { echo "ok $name: $(printf '%s' "$ids" | grep -c .) known flaws now"; return; }

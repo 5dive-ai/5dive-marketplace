@@ -20,6 +20,11 @@
 #   W6  the task could not be filed once (DIVE-11790): exactly one task, on the next pass, for one
 #       item, seven at once, one of two, a deploy and a library flaw; the hourly cap still drops.
 #   W7  the same with act=: the retry names the first block and never blocks again (an Undo holds).
+#   W8  a source that fails once (DIVE-12218): asked again in the same pass, no sign, the error text in
+#       signs.log, a new item still signed; a flaw check that found flaws is not run twice.
+#   W9  a source that keeps failing: a sign at once, none within the hour, one again after it; the error
+#       text is in signs.log and never in the task.
+#   W10 six broken sources take at most 3 of the 6 tasks an hour, so a real sign is still filed.
 #   L1  the leak probe asks a site published under a path, there and not only at the top.
 #   L2  a page that answers 200 to everything is not a leak.
 #   O1  the trading order scripts refuse what is above the owner's limits (their own test file).
@@ -37,7 +42,8 @@ cat > "$FAKE/bin/5dive" <<'F'
 case "$*" in
   "guard look posture --json") [ ! -e "$FAKE/slow" ] || exec sleep 20; [ ! -e "$FAKE/denied" ] || exit 4
      jq -cn --slurpfile i "$FAKE/items" '{ok:true,data:{items:$i,checked:[],not_checked:[]}}' ;;
-  "guard look ports --json") cat "$FAKE/ports" ;;
+  "guard look ports --json") [ ! -e "$FAKE/once" ] || { rm "$FAKE/once"; echo '{"ok":false,"error":{"message":"guard-busy"}}'; exit 1; }
+     cat "$FAKE/ports" ;;
   "guard block "*) echo "$*" >> "$FAKE/blocks"; echo '{"ok":true,"data":{"id":7}}' ;;
   "task add "*) [ ! -e "$FAKE/noadd" ] || exit 1
      [ ! -e "$FAKE/noadd2" ] || [[ $3 != *"new: b"* ]] || exit 1
@@ -114,7 +120,7 @@ rm -f "$FAKE/denied"; b4=$(sweep --ids --no-probe)
 check "B4 the view back: exit 0 and the same ids, nothing on stderr" '[ "$b0$b4" = 00 ] && [ "$i0" = "$(cat "$T/sout")" ] && [ "$i0" = "$ID" ] && [ ! -s "$T/serr" ]' "$b0 $b4 $i0"
 unset POSTURE_ROOT_WAIT; rm -f "$FX"
 
-WT=${ROOT_WATCH:-$HERE/../packs/root/skills/watch/tools}/watch.sh; export WATCH_DIR=$T/w; mkdir -p "$WATCH_DIR"
+WT=${ROOT_WATCH:-$HERE/../packs/root/skills/watch/tools}/watch.sh; export WATCH_DIR=$T/w WATCH_RETRY=0; mkdir -p "$WATCH_DIR"
 W0=1800000000; I=$T/witems; SL=$WATCH_DIR/signs.log
 conf() { rm -rf "$WATCH_DIR/state" "$SL"; printf '%s\n' "$@" > "$WATCH_DIR/watch.conf"; : > "$I"; wpass 0; }
 wpass() { WATCH_NOW=$((W0 + $1)) bash "$WT" > /dev/null 2> "$T/werr"; }
@@ -161,7 +167,21 @@ echo '{"ok":true,"data":{"items":[{"port":4444,"proto":"tcp","process":"x"}]}}' 
 check "W7 act= and filing fails once: one block, and the one task names it" \
   '[ "$w6" = 0111 ] && [ "$(wc -l < "$FAKE/blocks")" = 1 ] && [ "$(grep -c "already blocked port 4444/tcp (block 7" "$FAKE/added")" = 1 ] && [ ! -s "$WATCH_DIR/state/acted" ]' \
   "$w6 / $(cat "$FAKE/blocks" "$SL" "$T/werr")"
-unset WATCH_DIR
+ONCE="cmd:[ ! -e $T/wonce ] || { rm $T/wonce; echo half; echo cmd-busy >&2; exit 1; }; cat $I"
+conf "new ports live every=60 guard:ports" "new disk live every=60 $ONCE"; echo a > "$I"; touch "$FAKE/once" "$T/wonce"
+echo '{"ok":true,"data":{"items":[{"port":5555,"proto":"tcp"}]}}' > "$FAKE/ports"; w8=$(tasks 3600)$(grep -c 'could not check' "$SL")$(grep -c half "$SL")
+w8+=$(grep -cE ' RETRY (ports: .*guard-busy|disk: .*cmd-busy)' "$SL")
+: > "$T/runs"; conf "flaw deps live every=60 cmd:echo x >> $T/runs; echo CVE-2026-1111; exit 1"; w8+=$(wc -l < "$T/runs")
+check "W8 a source that fails once is asked again at once: no could-not-check sign, the new items signed, the error text kept; flaws found is no failure" \
+  '[ "$w8" = 20021 ]' "$w8 / $(cat "$SL" "$T/werr")"
+: > "$FAKE/added"; conf "new disk live every=60 cmd:echo tok-123 >&2; exit 7"; w9=$(tasks 0)$(tasks 60)$(tasks 3540)$(tasks 3600)$(tasks 3660)$(tasks 7200)
+check "W9 a source that keeps failing: one sign, quiet for the hour, then one each hour; the error text only in signs.log" \
+  '[ "$w9" = 111223 ] && [ "$(grep -c "ERROR disk: tok-123 (exit 7)" "$SL")" = 3 ] && ! grep -q tok-123 <(grep -v "^Signal: " "$FAKE/added" | sed "s/source failed: cmd:.*//")' "$w9 / $(cat "$SL" "$FAKE/added" "$T/werr")"
+conf "new a live every=60 cmd:false" "new b live every=60 cmd:false" "new c live every=60 cmd:false" "new d live every=60 cmd:false" \
+  "new e live every=60 cmd:false" "new f live every=60 cmd:false" "new ports live every=60 $SRC"
+echo x > "$I"; w10=$(tasks 3600)$(tasks 3660)$(grep -c 'TASK .*new: x' "$SL")
+check "W10 six broken sources leave room for a real sign, also an hour later" '[ "$w10" = 771 ]' "$w10 / $(cat "$SL")"
+unset WATCH_DIR WATCH_RETRY
 
 L=$("$TOOLS/leakprobe.sh" --lines)
 check "L1 the site under /shop is asked, and what it leaks is named" \
