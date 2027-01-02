@@ -31,10 +31,11 @@ done < <(branches)
 # newer than the last memories ack: compared to the ack file's own mtime (nanoseconds), so a note written in the same
 # second just before the ack is not counted again. A note that needs no page (a status question, a living-only lead)
 # carries the line "pages: none — <why>" in its first 15 lines and is skipped.
-nm=; for m in "$F"/memories/*.md; do [ -f "$m" ] || continue
+# Subfolders count too (an archive's letter with its scans often gets its own folder; 12.2026: one was missed there).
+nm=; while IFS= read -r m; do [ -f "$m" ] || continue
   [ -f "$A/memories" ] && ! [ "$m" -nt "$A/memories" ] && continue
   head -15 "$m" | grep -qiE '^[*_ ]*pages:[*_ ]* *none' && continue
-  nm+="$(basename "$m") "; done
+  nm+="${m#"$F"/memories/} "; done < <(find "$F/memories" -name '*.md' 2>/dev/null | sort)
 [ -n "$nm" ] && msgs+=("• memories: new/changed memories: $nm(a note that needs no page: add the line \"pages: none — <why>\" to it)")
 
 for r in "$F"/reports/*.md; do
